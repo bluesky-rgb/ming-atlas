@@ -1,0 +1,36 @@
+import json, sys
+from pathlib import Path
+HERE = Path(__file__).resolve().parent
+sys.path.insert(0, str(HERE.parent))
+import geo as G
+import numpy as np
+def cat(pts, n=6):
+    P=[pts[0]]+pts+[pts[-1]]; out=[]
+    for i in range(1,len(P)-2):
+        p0,p1,p2,p3=[np.array(v,float) for v in (P[i-1],P[i],P[i+1],P[i+2])]
+        for k in range(n):
+            u=k/n; out.append(.5*((2*p1)+(-p0+p2)*u+(2*p0-5*p1+4*p2-p3)*u*u+(-p0+3*p1-3*p2+p3)*u**3))
+    out.append(np.array(pts[-1],float)); return [list(map(float,p)) for p in out]
+r=lambda L:[[round(a,2),round(b,2)] for a,b in L]
+JIAOZHI=[(108.0,21.5),(107.2,21.0),(106.6,20.6),(105.9,19.6),(105.8,18.9),(106.5,17.6),(107.2,16.8),(106.2,16.9),(105.0,18.3),(104.0,19.4),(103.4,20.6),(102.4,21.6),(103.4,22.6),(104.4,22.8),(105.8,22.9),(106.7,22.0)]
+geo={'P':{k:list(v) for k,v in G.P.items()},'LANDS':[r(G.ASIA)]+[r(v) for v in G.ISLANDS.values()],'MING':r(G.MING),'JIAOZHI':r(JIAOZHI),
+ 'JURCHEN':r(G.JURCHEN),'LIAO_LOST':r(G.LIAO_LOST),'HUANGHE':r(cat(G.HUANGHE)),'CHANGJIANG':r(cat(G.CHANGJIANG)),'MING_BORDER':r(G.MING_BORDER),
+ 'WALL':r(G.GREAT_WALL+G.LIAO_WALL[1:]),'CANAL':r(G.CANAL),'COAST':r(G.CHINA_COAST),'MN':[[111.3,40.1],[112.5,40.65],[113.8,41.15],[115.0,41.35],[116.3,41.05],[117.6,40.75],[118.9,40.5],[119.6,40.3],[120.7,41.25],[121.1,41.65],[122.0,42.25],[123.0,42.65],[124.0,42.85],[123.0,44.0],[121.0,45.5],[117.0,46.2],[113.0,45.3],[110.0,43.5],[109.5,41.5]]}
+story=json.load(open(HERE / 'story.json', encoding='utf-8'))
+places=dict(geo['P']); places.update(story['places'])
+missing=set()
+def chk(k):
+    if isinstance(k,str) and k not in places: missing.add(k)
+for ch in story['chapters']:
+    for s in ch['segs']:
+        for st in s.get('steps',[]): chk(st[2])
+        for a in s['a']:
+            for f in ('c','b','x','ring'):
+                if f in a and isinstance(a[f],str): chk(a[f])
+            if 'at' in a: chk(a['at'])
+            if 'r' in a: [chk(k) for k in a['r']]
+print('missing:',missing)
+n=sum(len(ch['segs']) for ch in story['chapters']); c=sum(len(s['text']) for ch in story['chapters'] for s in ch['segs'])
+print('segs',n,'chars',c,'est min',round(c*0.235/60,1))
+html=open(HERE / 'template.html', encoding='utf-8').read().replace('/*GEO*/null',json.dumps(geo,ensure_ascii=False,separators=(',',':'))).replace('/*STORY*/null',json.dumps(story,ensure_ascii=False,separators=(',',':')))
+open(HERE / 'index.html', 'w', encoding='utf-8').write(html); print(len(html))

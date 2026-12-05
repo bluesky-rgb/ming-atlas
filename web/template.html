@@ -1,0 +1,689 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>明朝兴衰图鉴</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Noto+Serif+SC:wght@500;700;900&display=swap" rel="stylesheet">
+<style>
+/* VOICE: 纪录片解说，庄重而有温度
+   IDEA: 一张会说话的明代舆图，镜头随旁白在地图上移动
+   PICTURE: 宣纸舆图占满中央，红色行军线、蓝灰敌军线、航线随时间画出
+   COLOUR and TYPE: 墨色外框 #1d1613、宣纸地图、明红 #a8281e、金 #c9a25a；Noto Serif SC
+   LAYOUT: 上为年号时代轴，中为地图+右侧章节卡，下为字幕与播放控制 */
+:root{color-scheme:dark;--ink:#1d1613;--ink2:#2a201b;--line:#4a3a30;--paper:#efe4cf;--dim:#b9a88f;--red:#a8281e;--red2:#c23b2c;--gold:#c9a25a;--serif:"Noto Serif SC","Songti SC","STSong",serif}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0;height:100%;background:var(--ink);color:var(--paper);font:16px/1.6 var(--serif);overflow:hidden}
+button,select{font:inherit;color:inherit}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+.app{display:grid;grid-template-rows:auto 1fr auto auto;height:100vh;height:100dvh}
+.seek{position:relative;height:12px;background:#2d221d;cursor:pointer;display:flex;border-top:1px solid var(--line)}
+.seek span{height:100%;border-right:2px solid var(--ink);background:#3d2e26}.seek span.on{background:#4d382d}
+.seek .fill{position:absolute;left:0;top:0;bottom:0;background:linear-gradient(90deg,#8f2a20,#c23b2c);pointer-events:none;opacity:.9}
+.seek .knob{position:absolute;top:-3px;width:4px;height:18px;background:#f3e8d2;pointer-events:none}
+.seek:hover{height:16px}
+</style>
+</head>
+<body>
+<div class="app">
+<style>
+.top{display:grid;grid-template-columns:auto 1fr auto;align-items:center;gap:18px;padding:10px 18px;background:var(--ink);border-bottom:1px solid var(--line)}
+.brand{display:flex;align-items:center;gap:12px}
+.seal{width:44px;height:44px;background:var(--red);color:var(--paper);display:grid;place-items:center;font-weight:900;font-size:26px;border-radius:4px;box-shadow:inset 0 0 0 3px var(--red),inset 0 0 0 5px rgba(239,228,207,.85)}
+.brand h1{margin:0;font-size:24px;font-weight:900;letter-spacing:.12em;white-space:nowrap}
+.era{position:relative;height:34px;display:flex;border-radius:3px;overflow:hidden;cursor:pointer;background:#3a2c24}
+.era span{display:flex;align-items:center;justify-content:center;font-size:13px;font-weight:700;white-space:nowrap;overflow:hidden;color:#f4e6cc;border-right:1px solid rgba(0,0,0,.25)}
+.era .ph{position:absolute;top:-3px;bottom:-3px;width:3px;background:#fff;box-shadow:0 0 0 1px rgba(0,0,0,.4);pointer-events:none;transition:left .25s linear}
+.now{display:flex;align-items:baseline;gap:10px;white-space:nowrap}
+.now .reign{border:1px solid var(--gold);color:var(--gold);padding:2px 10px;font-size:15px;font-weight:700}
+.now .yr{font-size:15px;color:var(--dim)}.now b{font-size:clamp(30px,3.2vw,46px);font-weight:900;color:var(--paper);line-height:1}
+</style>
+<header class="top">
+  <div class="brand"><div class="seal">明</div><h1>明朝兴衰图鉴</h1></div>
+  <div class="era" id="era" title="点击跳到对应年份"></div>
+  <div class="now"><span class="reign" id="reign">至正</span><span class="yr">公元</span><b id="year">1351</b><span class="yr">年</span></div>
+</header>
+
+<style>
+.mid{display:grid;grid-template-columns:minmax(0,1fr) 380px;min-height:0}
+.mapwrap{position:relative;min-height:0;background:#cfd0c2}
+#map{position:absolute;inset:0;width:100%;height:100%;display:block}
+.sub{position:absolute;left:50%;bottom:18px;transform:translateX(-50%);width:min(92%,980px);background:rgba(29,22,19,.88);border:1px solid var(--line);padding:12px 22px;font-size:19px;line-height:1.65;text-align:center;border-radius:3px}
+.lyr{position:absolute;left:0;right:0;bottom:0;height:min(40%,290px);display:none;z-index:3;pointer-events:none;background:linear-gradient(to top,rgba(29,22,19,.95) 0%,rgba(29,22,19,.88) 55%,rgba(29,22,19,.55) 82%,rgba(29,22,19,0) 100%)}
+.lyrOn .lyr{display:block}.lyrOn .sub{display:none}
+.lyr .sc{position:absolute;inset:0;overflow-y:auto;scrollbar-width:none;pointer-events:auto;-webkit-mask-image:linear-gradient(to bottom,transparent 0,#000 30%,#000 82%,transparent 100%);mask-image:linear-gradient(to bottom,transparent 0,#000 30%,#000 82%,transparent 100%);overscroll-behavior:contain}
+.lyr .sc::-webkit-scrollbar{display:none}.lyr .pad{height:50%}
+.lyr p{margin:0 auto;width:min(90%,880px);text-align:center;font-size:17px;line-height:1.6;padding:5px 0;color:rgba(239,228,207,.4);cursor:pointer;transition:color .35s,transform .35s;transform-origin:50% 50%}
+.lyr p:hover{color:rgba(239,228,207,.72)}
+.lyr p.on{transform:scale(1.12);font-weight:700;color:rgba(246,231,200,.5)}.lyr p.on .r{color:#ffe7b0;text-shadow:0 0 12px rgba(201,162,90,.55)}
+.lyr p.past{color:rgba(239,228,207,.32)}
+.lyr h5{margin:16px auto 4px;text-align:center;color:var(--gold);font-size:13px;font-weight:700;letter-spacing:.22em;opacity:.85}
+.lyr h5 small{color:var(--dim);font-weight:400;letter-spacing:.05em;margin-left:8px}
+.lyr .back{position:absolute;right:14px;bottom:12px;pointer-events:auto;background:rgba(29,22,19,.9);border:1px solid var(--gold);color:var(--gold);font-size:13px;padding:6px 12px;border-radius:14px;cursor:pointer;display:none;z-index:2}
+.lyr .back.on{display:block}
+#lbtn[aria-pressed=true]{background:var(--gold);border-color:var(--gold);color:var(--ink);font-weight:700}
+@media(max-width:860px){.lyr{height:44%}.lyr p{font-size:14.5px;padding:3px 0;width:92%}.lyr p.on{transform:none;font-size:15.5px}.lyr h5{font-size:12px;margin-top:10px}}
+.sub .r{color:#f6e7c8}.sub .u{color:#8f7f6a}
+.legend{margin-top:16px;border-top:1px solid var(--line);padding-top:12px;font-size:13px;display:grid;grid-template-columns:1fr 1fr;gap:6px 12px;color:var(--dim)}
+.legend i{display:inline-block;width:18px;height:0;border-top:3px solid;vertical-align:middle;margin-right:6px}
+.legend i.f{height:10px;border:0}
+.mcard{position:absolute;right:16px;top:16px;background:#f3e8d2;color:#2a1f19;border:2px solid #2a1f19;padding:10px 18px 12px;box-shadow:0 0 0 4px #f3e8d2,0 0 0 5px #2a1f19;opacity:0;transform:translateY(-6px);transition:.4s}
+.mcard.on{opacity:1;transform:none}.mcard b{display:block;color:var(--red);font-size:26px;font-weight:900}.mcard span{font-size:15px}
+.who{position:absolute;left:16px;top:16px;display:flex;gap:12px;align-items:center;background:rgba(29,22,19,.9);border:1px solid var(--gold);padding:10px 16px 10px 10px;opacity:0;transform:translateX(-8px);transition:.45s;max-width:min(360px,70%)}
+.who.on{opacity:1;transform:none}.who .av{width:52px;height:52px;flex:none;border-radius:50%;background:#6b2219;display:grid;place-items:center;font-size:26px;font-weight:900;box-shadow:inset 0 0 0 2px var(--gold)}
+.who b{display:block;font-size:20px;line-height:1.2}.who small{color:var(--gold);font-size:13px}.who span{display:block;font-size:13.5px;color:#d9c8aa}
+.intro{position:absolute;left:50%;top:18%;transform:translate(-50%,-10px);text-align:center;pointer-events:none;opacity:0;transition:opacity .5s,transform .5s}
+.intro.on{opacity:1;transform:translate(-50%,0)}.intro .act{display:inline-block;background:var(--ink);color:var(--gold);border:1px solid var(--gold);padding:2px 14px;font-size:15px;font-weight:700;letter-spacing:.1em}
+.intro h3{white-space:nowrap;margin:10px 0 0;font-size:clamp(34px,4.6vw,60px);font-weight:900;color:#2a1f19;letter-spacing:.12em;line-height:1.1;text-shadow:0 0 18px #f3e8d2,0 0 6px #f3e8d2}
+.intro p{margin:6px 0 0;font-size:18px;font-weight:700;color:#7a2018;text-shadow:0 0 8px #f3e8d2}
+.sub .pos{display:inline-block;margin-right:10px;padding:0 8px;background:var(--red);color:#fff;font-size:13px;border-radius:2px;vertical-align:2px}
+.steps{position:absolute;right:16px;top:16px;width:min(330px,46%);background:rgba(29,22,19,.92);border:1px solid var(--gold);padding:10px 14px 8px;opacity:0;transition:opacity .4s}
+.steps.on{opacity:1}.steps h4{margin:0 0 6px;font-size:15px;color:var(--gold);letter-spacing:.1em}
+.steps ol{margin:0;padding:0;list-style:none;counter-reset:st}.steps li{counter-increment:st;display:flex;gap:8px;padding:4px 0;font-size:14px;color:#8f7f6a;transition:color .3s}
+.steps li::before{content:counter(st);flex:none;width:20px;height:20px;border-radius:50%;background:#3a2a22;color:#cdb68f;display:grid;place-items:center;font-size:12px;font-weight:700}
+.steps li.on{color:#f6e7c8}.steps li.on::before{background:var(--red);color:#fff}.steps li.cur{font-weight:700}
+.toast{position:absolute;left:50%;top:14px;transform:translateX(-50%);background:#5a1f18;border:1px solid var(--gold);padding:8px 16px;font-size:14px;opacity:0;transition:.3s;pointer-events:none;z-index:6;max-width:90%}.toast.on{opacity:1}
+.start{position:absolute;inset:0;display:grid;place-items:center;background:rgba(29,22,19,.55);z-index:5}
+.start .box{background:var(--ink);border:1px solid var(--gold);padding:30px 38px;text-align:center;max-width:min(520px,90%)}
+.start h2{margin:0 0 6px;font-size:34px;font-weight:900;letter-spacing:.1em}.start p{margin:0 0 18px;color:var(--dim);font-size:15px}
+.ghost{background:transparent;border:1px solid var(--gold);color:var(--gold);padding:10px 20px;font-size:16px;border-radius:3px;cursor:pointer;min-height:44px}
+.big{background:var(--red);border:0;padding:12px 30px;font-size:18px;font-weight:700;border-radius:3px;cursor:pointer;min-height:48px}
+.big:focus-visible,.cbar button:focus-visible{outline:2px solid var(--gold);outline-offset:2px}
+</style>
+<div class="mid">
+  <div class="mapwrap" id="mapwrap">
+    <canvas id="map"></canvas>
+    <div class="mcard" id="mcard"><b></b><span></span></div>
+    <div class="steps" id="steps"><h4>战役经过</h4><ol></ol></div>
+    <div class="who" id="who"><div class="av"></div><div><b></b><small></small><span></span></div></div>
+    <div class="intro" id="intro"><span class="act"></span><h3></h3><p></p></div>
+
+    <div class="toast" id="toast"></div>
+    <div class="lyr" id="lyr" aria-label="全文稿"><div class="sc" id="lsc"></div><button class="back" id="lback">回到当前 ↓</button></div>
+    <div class="sub" id="sub">点击开始，跟随旁白走完明朝二百七十六年。</div>
+    <div class="start" id="start"><div class="box">
+      <h2>明朝兴衰图鉴</h2>
+      <p id="intro"><span id="nch">十四章</span> · 语音讲解与动态地图 · 一键连续播放到底<br>默认用浏览器朗读；也可在“配音”里导入你生成的音频文件</p>
+      <button class="big" id="go">▶ 播放全部</button>
+      <div id="resume" style="margin-top:12px"></div>
+    </div></div>
+  </div>
+
+<style>
+.side{background:var(--ink2);border-left:1px solid var(--line);overflow:auto;padding:20px 20px 16px}
+.chead{display:flex;gap:14px;align-items:center;margin-bottom:12px}
+.cnum{min-width:58px;height:58px;padding:0 6px;background:var(--red);display:grid;place-items:center;font-size:26px;font-weight:900;border-radius:3px;box-shadow:inset 0 0 0 3px var(--red),inset 0 0 0 5px rgba(239,228,207,.85)}
+.chead h2{margin:0;font-size:30px;font-weight:900;line-height:1.15;letter-spacing:.06em}.chead p{margin:2px 0 0;color:var(--gold);font-size:15px;font-weight:700}
+.sum{font-size:15.5px;line-height:1.8;color:#e6d8bd;margin:0 0 14px}
+.actl{color:var(--gold);font-size:13px;font-weight:700;letter-spacing:.12em;margin-bottom:6px}
+.curve{position:relative;height:118px;margin:0 0 16px;background:#231a16;border:1px solid var(--line)}.curve svg{position:absolute;inset:0;width:100%;height:100%}
+.curve .cap{position:absolute;left:8px;top:4px;font-size:12px;color:var(--dim)}
+.link{margin-top:14px;background:#33241d;border-left:3px solid var(--gold);padding:10px 12px;font-size:14.5px;line-height:1.75;color:#eadcc2}
+.link b{color:var(--gold)}.link .nx{display:block;margin-top:6px;color:var(--gold);font-weight:700;cursor:pointer}
+.evs{list-style:none;margin:0;padding:0;border-top:1px solid var(--line)}
+.evs li{display:grid;grid-template-columns:5.6em 1fr;gap:8px;padding:9px 10px;border-bottom:1px solid rgba(74,58,48,.6);cursor:pointer;font-size:15px;border-left:3px solid transparent}
+.evs li b{color:var(--gold);font-weight:700;white-space:nowrap}
+.evs li.on{background:#5a1f18;border-left-color:var(--gold)}.evs li:hover{background:#3a2a22}
+</style>
+  <aside class="side" id="side">
+    <div class="curve" id="curve"><span class="cap">国势走向（示意，非量化数据）</span><svg id="csvg"></svg></div>
+    <div class="actl" id="actl"></div>
+    <div class="chead"><div class="cnum" id="cnum">壹</div><div><h2 id="ctitle"></h2><p id="csub"></p></div></div>
+    <p class="sum" id="csum"></p>
+    <ul class="evs" id="evs"></ul>
+    <div class="link" id="link"></div>
+    <div class="legend" id="legend">
+      <span><i class="f" style="background:rgba(214,150,80,.55)"></i>明朝疆域</span><span><i style="border-color:#b3261e"></i>明军行军</span>
+      <span><i class="f" style="background:rgba(70,96,120,.45)"></i>后金 / 清</span><span><i style="border-color:#3f5f7a"></i>北方 / 后金军</span>
+      <span><i style="border-color:#d06a24"></i>起义军</span><span><i style="border-color:#b3261e;border-top-style:dashed"></i>航线</span>
+      <span><i style="border-color:#7a6aa8"></i>日军</span><span><i style="border-color:#9aa0a8;border-top-style:dotted"></i>白银流向</span>
+    </div>
+  </aside>
+</div>
+
+<style>
+.cbar{display:flex;align-items:center;gap:10px;padding:8px 14px;background:var(--ink);border-top:1px solid var(--line)}
+.cbar button{background:#3a2a22;border:1px solid var(--line);border-radius:3px;min-width:44px;min-height:44px;cursor:pointer;font-size:16px}
+.cbar #play{background:var(--red);border-color:var(--red);border-radius:50%;width:50px;height:50px;font-size:18px}
+.chips{display:flex;gap:4px;overflow-x:auto;flex:1;scrollbar-width:thin}
+.chips button{flex:none;min-width:48px;font-weight:700;color:#d9c6a6;background:#2d221d}
+.chips button.done{background:#6b2219;color:#f2dcc0}.chips button.on{background:var(--red);color:#fff;border-color:var(--gold)}
+.cbar select{background:#2d221d;border:1px solid var(--line);min-height:44px;padding:0 8px;border-radius:3px}
+.time{font-variant-numeric:tabular-nums;color:var(--dim);white-space:nowrap;font-size:15px}
+.pop{position:absolute;right:14px;bottom:70px;width:min(420px,94vw);background:var(--ink);border:1px solid var(--gold);padding:16px 18px;z-index:9;display:none;font-size:15px}
+.pop.on{display:block}.pop h3{margin:0 0 8px;font-size:18px}.pop label{display:flex;gap:8px;align-items:center;margin:6px 0;cursor:pointer}
+.pop .hint{color:var(--dim);font-size:13.5px;margin:6px 0}.pop code{background:#3a2a22;padding:1px 5px;font-size:13px}
+.pop select,.pop input[type=file]{width:100%;margin:4px 0 8px;background:#2d221d;border:1px solid var(--line);padding:8px;border-radius:3px;font-size:14px}
+@media(max-width:860px){
+  .top{grid-template-columns:1fr auto;gap:8px 12px;padding:8px 12px}.era{grid-column:1/-1;order:3;height:28px}.brand h1{font-size:19px}.seal{width:36px;height:36px;font-size:20px}
+  .mid{grid-template-columns:1fr;grid-template-rows:minmax(0,1fr) 34%}.side{border-left:0;border-top:1px solid var(--line);padding:12px 14px}
+  .chead h2{font-size:22px}.cnum{min-width:44px;height:44px;font-size:20px}.legend{display:none}
+  .sub{font-size:14px;line-height:1.55;padding:6px 10px;bottom:6px;width:96%}.cbar{gap:6px;padding:6px 8px}.time{display:none}
+  .now .yr{display:none}.now b{font-size:28px}.now .reign{font-size:13px;padding:1px 6px}
+}
+@media(max-width:480px){.chips{display:none}.cbar{justify-content:space-between}.brand h1{display:none}.steps{top:8px;right:8px;width:64%;padding:6px 10px}.hasSteps .who{display:none}.steps li{font-size:12px;padding:2px 0}.steps h4{font-size:13px;margin-bottom:2px}.who{transform:scale(.85);transform-origin:0 0;left:8px;top:8px}.who.on{transform:scale(.85)}.mcard{right:8px;top:8px;transform:scale(.85);transform-origin:100% 0}.intro h3{font-size:30px}.curve{height:92px}
+}
+</style>
+<div class="seek" id="seek" title="点击跳转"></div>
+<footer class="cbar">
+  <button id="prev" aria-label="上一章">⏮</button><button id="play" aria-label="播放或暂停">▶</button><button id="next" aria-label="下一章">⏭</button>
+  <div class="chips" id="chips"></div>
+  <select id="speed" aria-label="播放速度"><option value="0.8">0.8×</option><option value="1" selected>1.0×</option><option value="1.25">1.25×</option><option value="1.5">1.5×</option></select>
+  <button id="lbtn" style="padding:0 12px" aria-pressed="false" title="滚动显示全文稿">文稿</button><button id="vbtn" style="padding:0 12px">配音</button>
+  <span class="time" id="time">0:00 / 0:00</span>
+</footer>
+<div class="pop" id="pop">
+  <h3>配音来源</h3>
+  <label><input type="radio" name="vm" value="tts" checked> 浏览器朗读</label>
+  <select id="voices"></select>
+  <label><input type="radio" name="vm" value="files"> 导入配音文件（OpenAI 生成的 mp3）</label>
+  <input type="file" id="files" accept="audio/*" multiple>
+  <p class="hint" id="fstat">文件名按 <code>c01_s01.mp3</code>（第 1 章第 1 段）命名，可一次多选。文件只在本机浏览器里读取，不会上传。</p>
+  <label><input type="radio" name="vm" value="silent"> 静音，只看字幕</label>
+  <p class="hint">缺少某段音频时，该段自动改用浏览器朗读。</p>
+</div>
+</div>
+
+<script>
+{
+const GEO = /*GEO*/null;
+const STORY = /*STORY*/null;
+const KX = Math.cos(32 * Math.PI / 180);
+const $ = id => document.getElementById(id);
+const clamp = (x, a = 0, b = 1) => Math.max(a, Math.min(b, x));
+const ez = x => 1 - Math.pow(1 - clamp(x), 3);
+const ezio = x => { x = clamp(x); return x * x * (3 - 2 * x); };
+const P = Object.assign({}, GEO.P, STORY.places);
+const pt = k => Array.isArray(k) ? k : P[k];
+const COL = { ming: '#b3261e', enemy: '#3f5f7a', rebel: '#d06a24', sea: '#b3261e', silver: '#e9e9ee', jp: '#7a6aa8' };
+
+/* ---------- geometry ---------- */
+function catmull(pts, n = 14) {
+  if (pts.length < 3) return pts.map(p => p.slice());
+  const Q = [pts[0], ...pts, pts[pts.length - 1]], out = [];
+  for (let i = 1; i < Q.length - 2; i++) {
+    const [p0, p1, p2, p3] = [Q[i - 1], Q[i], Q[i + 1], Q[i + 2]];
+    for (let k = 0; k < n; k++) {
+      const u = k / n, u2 = u * u, u3 = u2 * u;
+      out.push([0, 1].map(j => .5 * (2 * p1[j] + (-p0[j] + p2[j]) * u + (2 * p0[j] - 5 * p1[j] + 4 * p2[j] - p3[j]) * u2 + (-p0[j] + 3 * p1[j] - 3 * p2[j] + p3[j]) * u3)));
+    }
+  }
+  out.push(pts[pts.length - 1].slice()); return out;
+}
+function measure(w) { const c = [0]; for (let i = 1; i < w.length; i++) c.push(c[i - 1] + Math.hypot((w[i][0] - w[i - 1][0]) * KX, w[i][1] - w[i - 1][1])); return c; }
+const ROUTES = {};
+STORY.chapters.forEach((ch, ci) => ch.segs.forEach((s, si) => s.a.forEach(a => {
+  if (a.r) { const w = catmull(a.r.map(pt)); a.w = w; a.cum = measure(w); ROUTES[a.id] = a; }
+})));
+const canalW = GEO.CANAL; const canalC = measure(canalW);
+
+/* ---------- segments & timing ---------- */
+const SEGS = [];
+STORY.chapters.forEach((ch, ci) => ch.segs.forEach((s, si) => {
+  SEGS.push(Object.assign(s, { ci, si, key: `c${String(ci + 1).padStart(2, '0')}_s${String(si + 1).padStart(2, '0')}`, est: Math.max(4.5, s.text.length * 0.235) }));
+}));
+const realDur = {};
+const dur = i => realDur[SEGS[i].key] || SEGS[i].est;
+
+/* ---------- top era bar ---------- */
+const REIGNS = [['至正', 1341], ['洪武', 1368], ['建文', 1399], ['永乐', 1403], ['洪熙', 1425], ['宣德', 1426], ['正统', 1436], ['景泰', 1450], ['天顺', 1457], ['成化', 1465], ['弘治', 1488], ['正德', 1506], ['嘉靖', 1522], ['隆庆', 1567], ['万历', 1573], ['泰昌', 1620], ['天启', 1621], ['崇祯', 1628]];
+const Y0 = 1351, Y1 = 1645;
+const eraEl = $('era');
+eraEl.innerHTML = REIGNS.map(([n, s], i) => {
+  const a = Math.max(s, Y0), b = i + 1 < REIGNS.length ? REIGNS[i + 1][1] : Y1;
+  const col = n === '至正' ? '#6b5a48' : ['#8f2a20', '#a3352a', '#b8442f', '#9a3a26'][i % 4];
+  return `<span style="width:${(b - a) / (Y1 - Y0) * 100}%;background:${col}" title="${n} ${a}—${b - 1}">${(b - a) > 9 ? n : ''}</span>`;
+}).join('') + '<div class="ph" id="ph"></div>';
+eraEl.addEventListener('click', e => {
+  const r = eraEl.getBoundingClientRect(), y = Y0 + (e.clientX - r.left) / r.width * (Y1 - Y0);
+  let best = 0; SEGS.forEach((s, i) => { if (s.y <= y) best = i; }); jump(best);
+});
+const CN = '〇一二三四五六七八九';
+const cn = n => n === 1 ? '元' : n < 10 ? CN[n] : n < 20 ? '十' + (n % 10 ? CN[n % 10] : '') : CN[Math.floor(n / 10)] + '十' + (n % 10 ? CN[n % 10] : '');
+function setYear(y) {
+  const Y = Math.floor(y + 1e-6);
+  $('year').textContent = Y;
+  let r = REIGNS[0]; REIGNS.forEach(x => { if (Y >= x[1]) r = x; });
+  $('reign').textContent = Y > 1644 ? '南明' : `${r[0]}${cn(Y - r[1] + 1)}年`;
+  $('ph').style.left = `calc(${clamp((y - Y0) / (Y1 - Y0)) * 100}% - 1px)`;
+}
+
+/* ---------- side panel & chips ---------- */
+$('chips').innerHTML = STORY.chapters.map((c, i) => `<button data-c="${i}" title="${c.title}">${c.num}</button>`).join('');
+$('chips').addEventListener('click', e => { const b = e.target.closest('button'); if (b) jump(SEGS.findIndex(s => s.ci === +b.dataset.c)); });
+let shownCh = -1;
+function showChapter(ci) {
+  if (ci === shownCh) return; shownCh = ci;
+  if (started) try { history.replaceState(null, '', '#c' + String(ci + 1).padStart(2, '0')); } catch (e) {}
+  const c = STORY.chapters[ci];
+  $('cnum').textContent = c.num; $('ctitle').textContent = c.title; $('csub').textContent = c.sub; $('csum').textContent = c.summary;
+  const act = STORY.acts.find(a => a.chs.includes(ci)); $('actl').textContent = act ? act.name : '';
+  $('link').innerHTML = `<b>承上启下</b>　${esc(c.link || '')}` + (c.next ? `<span class="nx" id="nx">下一章 → ${esc(c.next)}</span>` : '');
+  if (c.next) $('nx').onclick = () => $('next').onclick();
+  $('evs').innerHTML = c.events.map((e, i) => `<li data-e="${i}"><b>${e[0]}</b><span>${e[1]}</span></li>`).join('');
+  document.querySelectorAll('.chips button').forEach((b, i) => { b.classList.toggle('on', i === ci); b.classList.toggle('done', i < ci); });
+  document.querySelector(`.chips button[data-c="${ci}"]`).scrollIntoView({ block: 'nearest', inline: 'center', behavior: 'smooth' });
+}
+$('evs').addEventListener('click', e => { const li = e.target.closest('li'); if (!li) return; const s = SEGS.findIndex(x => x.ci === shownCh && x.ev === +li.dataset.e); if (s >= 0) jump(s); });
+let shownEv = -2;
+function showEvent(ev) { if (ev === shownEv) return; shownEv = ev; document.querySelectorAll('#evs li').forEach((li, i) => li.classList.toggle('on', i === ev)); }
+
+/* ---------- canvas map ---------- */
+const cv = $('map'), ctx = cv.getContext('2d');
+let W = 0, H = 0, DPR = 1;
+const ro = new ResizeObserver(() => { DPR = Math.min(2, devicePixelRatio || 1); W = cv.clientWidth; H = cv.clientHeight; cv.width = W * DPR; cv.height = H * DPR; });
+ro.observe(cv);
+const noise = document.createElement('canvas'); noise.width = noise.height = 256;
+{ const n = noise.getContext('2d'), d = n.createImageData(256, 256); for (let i = 0; i < d.data.length; i += 4) { const v = Math.random(); d.data[i] = d.data[i + 1] = d.data[i + 2] = v > .5 ? 255 : 60; d.data[i + 3] = Math.random() * 26; } n.putImageData(d, 0, 0); }
+let pattern = null;
+let C = { lon: 111.5, lat: 33, span: 30 }, camFrom = { ...C };
+const zoom = () => Math.min(H / C.span, W / (C.span * (W > H ? 16 / 9 : 1.2)));
+const X = p => (p[0] - C.lon) * KX * zoom() + W / 2, Yp = p => (C.lat - p[1]) * zoom() + H / 2;
+function path(poly, close = true) { const p = new Path2D(); poly.forEach((q, i) => i ? p.lineTo(X(q), Yp(q)) : p.moveTo(X(q), Yp(q))); if (close) p.closePath(); return p; }
+function partial(w, cum, f) {
+  const L = cum[cum.length - 1] * clamp(f); const p = new Path2D(); let last = w[0], prev = w[0];
+  p.moveTo(X(w[0]), Yp(w[0]));
+  for (let i = 1; i < w.length; i++) {
+    if (cum[i] >= L) { const k = (L - cum[i - 1]) / Math.max(1e-9, cum[i] - cum[i - 1]); last = [w[i - 1][0] + (w[i][0] - w[i - 1][0]) * k, w[i - 1][1] + (w[i][1] - w[i - 1][1]) * k]; prev = w[i - 1]; p.lineTo(X(last), Yp(last)); return { p, last, prev }; }
+    p.lineTo(X(w[i]), Yp(w[i])); prev = w[i - 1]; last = w[i];
+  }
+  return { p, last, prev };
+}
+function seeded(seed) { let s = seed; return () => (s = (s * 16807) % 2147483647) / 2147483647; }
+
+function label(txt, q, side = 'r', a = 1, big = true, col = '#2a1f19') {
+  const x = X(q), y = Yp(q); if (x < -80 || x > W + 80 || y < -40 || y > H + 40) return;
+  ctx.globalAlpha = a;
+  ctx.fillStyle = col; ctx.beginPath(); ctx.arc(x, y, big ? 6 : 5, 0, 7); ctx.fill();
+  ctx.strokeStyle = '#f3e8d2'; ctx.lineWidth = 2.5; ctx.stroke();
+  const fs = big ? 19 : 16; ctx.font = `900 ${fs}px ${getComputedStyle(document.body).fontFamily}`;
+  const off = { r: [12, 0, 'left'], l: [-12, 0, 'right'], t: [0, -18, 'center'], b: [0, 22, 'center'] }[side];
+  ctx.textAlign = off[2]; ctx.textBaseline = 'middle';
+  ctx.lineWidth = 4; ctx.strokeStyle = 'rgba(243,232,210,.9)'; ctx.strokeText(txt, x + off[0], y + off[1]); ctx.fillText(txt, x + off[0], y + off[1]);
+  ctx.globalAlpha = 1;
+}
+function tag(txt, q, a) {
+  const x = X(q), y = Yp(q) - 34; ctx.globalAlpha = a;
+  ctx.font = `900 17px ${getComputedStyle(document.body).fontFamily}`; const w = ctx.measureText(txt).width + 22;
+  ctx.fillStyle = '#9e2219'; ctx.fillRect(x - w / 2, y - 15, w, 30);
+  ctx.strokeStyle = '#f3e8d2'; ctx.lineWidth = 1.5; ctx.strokeRect(x - w / 2 + 3, y - 12, w - 6, 24);
+  ctx.beginPath(); ctx.moveTo(x - 6, y + 15); ctx.lineTo(x, y + 23); ctx.lineTo(x + 6, y + 15); ctx.fill();
+  ctx.fillStyle = '#f6ead2'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.fillText(txt, x, y + 1); ctx.globalAlpha = 1;
+}
+function region(txt, q, a, size = 30, col = 'rgba(90,72,56,.75)') {
+  ctx.globalAlpha = a; ctx.font = `700 ${size}px ${getComputedStyle(document.body).fontFamily}`; ctx.fillStyle = col; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+  ctx.fillText(txt, X(q), Yp(q)); ctx.globalAlpha = 1;
+}
+function ship(x, y, s = 1) {
+  ctx.save(); ctx.translate(x, y); ctx.scale(s, s);
+  ctx.fillStyle = '#5f3c24'; ctx.beginPath(); ctx.moveTo(-22, -4); ctx.lineTo(22, -8); ctx.lineTo(16, 6); ctx.lineTo(-16, 6); ctx.closePath(); ctx.fill();
+  ctx.fillStyle = '#b0442f'; [[-12, 18], [0, 24], [12, 16]].forEach(([mx, h]) => ctx.fillRect(mx - 5, -6 - h, 10, h));
+  ctx.strokeStyle = '#2a1f19'; ctx.lineWidth = 1; [[-12, 18], [0, 24], [12, 16]].forEach(([mx, h]) => { for (let k = 1; k < 4; k++) { ctx.beginPath(); ctx.moveTo(mx - 5, -6 - h * k / 4); ctx.lineTo(mx + 5, -6 - h * k / 4); ctx.stroke(); } });
+  ctx.restore();
+}
+function drawRoute(a, f, t, isCur, thin) {
+  if (f <= 0) return;
+  const { p, last, prev } = partial(a.w, a.cum, f), col = COL[a.k] || '#b3261e';
+  const sil = a.k === 'silver';
+  ctx.lineCap = 'round'; ctx.lineJoin = 'round';
+  if (!thin) { ctx.strokeStyle = 'rgba(243,232,210,.75)'; ctx.lineWidth = sil ? 6 : 9; ctx.setLineDash([]); ctx.stroke(p); }
+  ctx.strokeStyle = sil ? '#8d939b' : col; ctx.lineWidth = thin ? 2.2 : sil ? 2.5 : (a.dash ? 3.5 : 5);
+  ctx.setLineDash(a.dash || sil ? [sil ? 3 : 12, sil ? 7 : 8] : []); ctx.stroke(p); ctx.setLineDash([]);
+  const x = X(last), y = Yp(last), ang = Math.atan2(Yp(last) - Yp(prev), X(last) - X(prev));
+  if (a.ship && isCur && f < 1) ship(x, y - 10 + Math.sin(t * 3) * 2, .9);
+  else if (!a.dash && !sil) { ctx.fillStyle = col; ctx.beginPath(); ctx.moveTo(x + 12 * Math.cos(ang), y + 12 * Math.sin(ang)); ctx.lineTo(x + 13 * Math.cos(ang + 2.5), y + 13 * Math.sin(ang + 2.5)); ctx.lineTo(x + 13 * Math.cos(ang - 2.5), y + 13 * Math.sin(ang - 2.5)); ctx.fill(); }
+  if (a.lab && !thin && f > .35) {
+    const mi = Math.floor(a.w.length * Math.min(f, 1) * .5), q = a.w[Math.max(1, mi)], lx = X(q), ly = Yp(q);
+    ctx.font = `700 ${W < 600 ? 12 : 14}px ${FONT()}`; const tw = ctx.measureText(a.lab).width + 14; ctx.globalAlpha = clamp((f - .35) * 4);
+    ctx.fillStyle = sil ? '#5d6168' : col; ctx.fillRect(lx - tw / 2, ly - 22, tw, 20); ctx.fillStyle = '#fff'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.fillText(a.lab, lx, ly - 12); ctx.globalAlpha = 1;
+  }
+  if (a.flow && f >= 1 && !thin) {
+    const L = a.cum[a.cum.length - 1];
+    for (let k = 0; k < 12; k++) {
+      const u = (k / 12 + t * .07) % 1, s = u * L; let i = a.cum.findIndex(c => c >= s); if (i < 1) i = 1;
+      const q = a.w[i]; ctx.fillStyle = '#f4f4f8'; ctx.strokeStyle = '#3a3a40'; ctx.lineWidth = 1.5; ctx.beginPath(); ctx.arc(X(q), Yp(q), 5, 0, 7); ctx.fill(); ctx.stroke();
+    }
+  }
+}
+function wallPath(poly, hi) {
+  const p = path(poly, false); ctx.strokeStyle = hi ? '#8a1c14' : '#2a1f19'; ctx.lineWidth = hi ? 5 : 3; ctx.stroke(p);
+  const pts = poly.map(q => [X(q), Yp(q)]); let acc = 0; ctx.lineWidth = hi ? 3 : 2;
+  for (let i = 1; i < pts.length; i++) {
+    const [x0, y0] = pts[i - 1], [x1, y1] = pts[i], L = Math.hypot(x1 - x0, y1 - y0); if (!L) continue;
+    const nx = (y1 - y0) / L, ny = -(x1 - x0) / L, sg = ny > 0 ? -1 : 1;
+    for (let d = (16 - acc % 16); d < L; d += 16) { const x = x0 + (x1 - x0) * d / L, y = y0 + (y1 - y0) * d / L; ctx.beginPath(); ctx.moveTo(x, y); ctx.lineTo(x + nx * 6 * sg, y + ny * 6 * sg); ctx.stroke(); }
+    acc += L;
+  }
+}
+
+/* ---------- player state ---------- */
+let cur = 0, el = 0, playing = false, started = false, mode = 'tts', speed = 1, segT0 = 0, yearFrom = 1351, wallHi = 0;
+const FONT = () => getComputedStyle(document.body).fontFamily;
+
+function terr(y) {
+  ctx.save();
+  if (y < 1368) { const r = y < 1356 ? 0 : .8 + (y - 1356) * .5; if (r <= 0) { ctx.restore(); return; } const c = P['应天']; ctx.beginPath(); ctx.arc(X(c), Yp(c), r * zoom(), 0, 7); ctx.clip(); }
+  else if (y < 1388) { const r = 11 + (y - 1368) * 2; const c = P['应天']; ctx.beginPath(); ctx.arc(X(c), Yp(c), r * zoom(), 0, 7); ctx.clip(); }
+  ctx.fillStyle = 'rgba(214,150,80,.36)'; ctx.fill(path(GEO.MING));
+  if (y >= 1407 && y < 1428) ctx.fill(path(GEO.JIAOZHI));
+  ctx.restore();
+  if (y > 1644.4) { ctx.save(); const c = P['北京'], r = (y - 1644.4) * 1.25 + 1; ctx.beginPath(); ctx.arc(X(c), Yp(c), r * zoom(), 0, 7); ctx.clip(); ctx.fillStyle = 'rgba(70,96,120,.34)'; ctx.fill(path(GEO.MING)); ctx.restore(); }
+  if (y >= 1616) {
+    ctx.fillStyle = 'rgba(70,96,120,.38)'; ctx.fill(path(GEO.JURCHEN));
+    if (y >= 1634.5) { ctx.globalAlpha = clamp((y - 1634.5) / 1.2); ctx.fillStyle = 'rgba(70,96,120,.30)'; ctx.fill(path(GEO.MN)); ctx.globalAlpha = 1; }
+    if (y >= 1621) { ctx.save(); const c = P['赫图阿拉'], r = clamp((y - 1621) / 1.2) * 4.6; ctx.beginPath(); ctx.arc(X(c), Yp(c), r * zoom(), 0, 7); ctx.clip(); ctx.fillStyle = 'rgba(243,232,210,1)'; ctx.fill(path(GEO.LIAO_LOST)); ctx.fillStyle = 'rgba(70,96,120,.38)'; ctx.fill(path(GEO.LIAO_LOST)); ctx.restore(); }
+  }
+}
+
+function render(now) {
+  requestAnimationFrame(render);
+  if (!W) return;
+  if (!pattern) pattern = ctx.createPattern(noise, 'repeat');
+  const t = now / 1000;
+  const s = SEGS[cur], d = dur(cur), u = clamp(el / d);
+  const ce = ezio(clamp((t - segT0) / 1.7));
+  C = { lon: camFrom.lon + (s.cam[0] - camFrom.lon) * ce, lat: camFrom.lat + (s.cam[1] - camFrom.lat) * ce, span: Math.exp(Math.log(camFrom.span) + (Math.log(s.cam[2]) - Math.log(camFrom.span)) * ce) };
+  const yr = s.y2 ? (u < .15 ? yearFrom + (s.y - yearFrom) * ezio(u / .15) : s.y + (s.y2 - s.y) * ezio((u - .15) / .8)) : yearFrom + (s.y - yearFrom) * ezio(u / .15);
+  setYear(yr); showChapter(s.ci); showEvent(s.ev);
+
+  ctx.setTransform(DPR, 0, 0, DPR, 0, 0);
+  ctx.fillStyle = '#c9cdbf'; ctx.fillRect(0, 0, W, H);
+  const lands = GEO.LANDS.map(l => path(l));
+  ctx.lineJoin = 'round';
+  lands.forEach(p => { ctx.strokeStyle = 'rgba(240,236,224,.55)'; ctx.lineWidth = 16; ctx.stroke(p); ctx.lineWidth = 7; ctx.strokeStyle = 'rgba(240,236,224,.7)'; ctx.stroke(p); });
+  ctx.fillStyle = '#eadfc6'; lands.forEach(p => ctx.fill(p));
+  terr(yr);
+  ctx.strokeStyle = 'rgba(120,104,84,.25)'; ctx.lineWidth = 1;
+  for (let lo = 30; lo <= 150; lo += 5) { const x = X([lo, 0]); if (x > 0 && x < W) { ctx.beginPath(); ctx.moveTo(x, 0); ctx.lineTo(x, H); ctx.stroke(); } }
+  for (let la = -30; la <= 60; la += 5) { const y = Yp([0, la]); if (y > 0 && y < H) { ctx.beginPath(); ctx.moveTo(0, y); ctx.lineTo(W, y); ctx.stroke(); } }
+  ctx.strokeStyle = '#2a1f19'; ctx.lineWidth = 1.6; lands.forEach(p => ctx.stroke(p));
+  ctx.lineWidth = clamp(zoom() / 30, 1.5, 4.5); ctx.strokeStyle = '#b08a48'; ctx.stroke(path(GEO.HUANGHE, false)); ctx.strokeStyle = '#5c7a8c'; ctx.stroke(path(GEO.CHANGJIANG, false));
+  if (yr >= 1368) { ctx.setLineDash([10, 7]); ctx.strokeStyle = '#9a3328'; ctx.lineWidth = 2.5; ctx.stroke(path(GEO.MING_BORDER, false)); ctx.setLineDash([]); }
+  const hiW = s.a.some(a => a.wall) ? ezio(u * 2) : 0;
+  wallPath(GEO.WALL, hiW > .3);
+  const canalNow = s.a.some(a => a.canal);
+  if (yr >= 1411 || canalNow) { const f = canalNow ? ez((u - .05) / .5) : 1; ctx.strokeStyle = '#3f7ea6'; ctx.lineWidth = 3.5; ctx.stroke(partial(canalW, canalC, f).p); }
+  ctx.globalAlpha = 1;
+  [['东 海', [125.5, 29]], ['南 海', [114.5, 16]], ['印 度 洋', [76, -2]], ['阿 拉 伯 海', [64, 14.5]], ['孟 加 拉 湾', [88, 14.5]], ['朝 鲜', [127.3, 39.2]], ['日 本', [138.2, 37.2]], ['蒙 古 高 原', [108, 45.5]]].forEach(([n, q]) => region(n, q, 1, 22, 'rgba(92,96,96,.7)'));
+
+  ctx.globalAlpha = .55; ctx.fillStyle = pattern; ctx.fillRect(0, 0, W, H); ctx.globalAlpha = 1;
+
+  // capital seal
+  if (yr >= 1368 && yr < 1644.2) { const c = yr < 1421 ? P['应天'] : P['北京']; const x = X(c) - 30, y = Yp(c) - 30; ctx.fillStyle = '#a8281e'; ctx.fillRect(x - 13, y - 13, 26, 26); ctx.strokeStyle = '#f3e8d2'; ctx.lineWidth = 1.5; ctx.strokeRect(x - 10, y - 10, 20, 20); ctx.fillStyle = '#f3e8d2'; ctx.font = `900 15px ${FONT()}`; ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.fillText('京', x, y + 1); }
+
+  // 后金 → 大清 region name follows the year
+  if (yr >= 1616) {
+    const fs = W < 600 ? 22 : 30, RQ = [127.6, 43.6];
+    if (s.rename != null) {
+      const f = clamp((u - s.rename) * dur(cur) / .9), g = u >= s.rename ? clamp(1 - (u - s.rename) * dur(cur) / 3) : 0;
+      region('后 金', RQ, 1 - f, fs * (1 + .15 * (1 - f)), 'rgba(50,70,92,.85)');
+      region('大 清', RQ, f, fs * (1 + .25 * g), `rgba(${Math.round(50 + 120 * g)},${Math.round(70 + 40 * g)},${Math.round(92 - 50 * g)},.9)`);
+      if (g > 0) { ctx.strokeStyle = `rgba(201,162,90,${g})`; ctx.lineWidth = 3; ctx.beginPath(); ctx.arc(X(RQ), Yp(RQ), 50 + 30 * (1 - g), 0, 7); ctx.stroke(); }
+    } else region(yr < 1636 ? '后 金' : '大 清', RQ, clamp((yr - 1616) * 2), fs, 'rgba(50,70,92,.85)');
+  }
+  // base capital labels (skipped when the chapter labels the same place)
+  const chLab = new Set(); SEGS.forEach((sg, i) => { if (sg.ci === s.ci && i <= cur) sg.a.forEach(a => { if (a.c && (i < cur || u >= (a.d ?? .05))) chLab.add(a.c); }); });
+  if (!chLab.has('北京') && yr >= 1368) label(yr < 1403 ? '北平' : '北京', P['北京'], 'r', .95);
+  if (!chLab.has('应天') && yr >= 1356) label(yr < 1421 ? '应天' : '南京', P['应天'], 'r', .95);
+  // chapter actions
+  let card = null;
+  const rng = seeded(7);
+  SEGS.forEach((sg, i) => {
+    if (sg.ci !== s.ci || i > cur) return;
+    const isCur = i === cur, su = isCur ? u : 1, sd = dur(i), old = i < cur - 1;
+    sg.a.forEach(a => {
+      const dl = a.d ?? 0.05, k = isCur ? clamp((su - dl) * sd / .45) : 1;
+      if (su < dl) return;
+      if (a.recap) { const k2 = isCur ? ez((su - dl) / .5) : 1; ctx.globalAlpha = .75; Object.values(ROUTES).forEach(r => { if (!/^L\d/.test(r.id)) drawRoute(r, k2, t, false, true); }); ctx.globalAlpha = 1; }
+      else if (a.r) { if (old) ctx.globalAlpha = .55; drawRoute(a, isCur ? ez((su - dl) / Math.min(.6, 1 - dl + .001)) : 1, t, isCur, old); ctx.globalAlpha = 1; }
+      else if (a.c) label(a.as && (isCur || !['北京', '应天'].includes(a.c)) ? a.as : (a.c === '北京' ? (yr < 1403 ? '北平' : '北京') : a.c === '应天' ? (yr < 1356 ? '集庆' : yr < 1421 ? '应天' : '南京') : (a.as || a.c)), P[a.c], a.s || 'r', old ? .5 : k, !old);
+      else if (a.t) { if (isCur) tag(a.t, pt(a.at), k * (1 - clamp((su - .93) / .07))); }
+      else if (a.reg) region(a.reg, a.at, k * .9, W < 600 ? 22 : 34, 'rgba(60,78,96,.8)');
+      else if (a.card) { if (isCur) card = a.card; }
+      else if (a.vs) { if (!isCur) return; const q = pt(a.at), x = X(q), y = Yp(q) + 46; ctx.globalAlpha = k * (isCur ? 1 : .85); ctx.font = `900 ${W < 600 ? 12 : 15}px ${FONT()}`;
+        const w1 = ctx.measureText(a.vs[0]).width + 18, w2 = ctx.measureText(a.vs[1]).width + 18, x0 = x - (w1 + w2 + 26) / 2;
+        ctx.fillStyle = '#a8281e'; ctx.fillRect(x0, y - 14, w1, 28); ctx.fillStyle = '#1d1613'; ctx.fillRect(x0 + w1, y - 14, 26, 28); ctx.fillStyle = '#3f5f7a'; ctx.fillRect(x0 + w1 + 26, y - 14, w2, 28);
+        ctx.fillStyle = '#fff'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.fillText(a.vs[0], x0 + w1 / 2, y + 1); ctx.fillText(a.vs[1], x0 + w1 + 26 + w2 / 2, y + 1); ctx.fillStyle = '#c9a25a'; ctx.fillText('VS', x0 + w1 + 13, y + 1); ctx.globalAlpha = 1; }
+      else if (a.b) { if (!isCur) return; const q = pt(a.b), x = X(q), y = Yp(q), age = isCur ? (su - dl) * sd : 9; ctx.strokeStyle = '#a3241a'; ctx.lineWidth = 3.5; const g = ez(age / .35); for (let j = 0; j < 10; j++) { const an = j * Math.PI / 5 + .3; ctx.beginPath(); ctx.moveTo(x + 10 * Math.cos(an), y + 10 * Math.sin(an)); ctx.lineTo(x + (10 + 22 * g) * Math.cos(an), y + (10 + 22 * g) * Math.sin(an)); ctx.stroke(); } if (age < 1.4) { ctx.globalAlpha = 1 - age / 1.4; ctx.beginPath(); ctx.arc(x, y, 14 + 70 * age / 1.4, 0, 7); ctx.stroke(); ctx.globalAlpha = 1; } }
+      else if (a.x) { if (old) return; const q = pt(a.x), x = X(q), y = Yp(q), z = 11 * (1.6 - .6 * k); ctx.globalAlpha = k; ctx.strokeStyle = '#5e130d'; ctx.lineWidth = 5; ctx.beginPath(); ctx.moveTo(x - z, y - z); ctx.lineTo(x + z, y + z); ctx.moveTo(x - z, y + z); ctx.lineTo(x + z, y - z); ctx.stroke(); ctx.globalAlpha = 1; }
+      else if (a.ring) { const q = pt(a.ring); ctx.globalAlpha = k; ctx.strokeStyle = '#c9a25a'; ctx.lineWidth = 5; ctx.beginPath(); ctx.arc(X(q), Yp(q), 30 + 4 * Math.sin(t * 4), 0, 7); ctx.stroke(); ctx.globalAlpha = 1; }
+      else if (a.dots) { if (old) return;
+        const [x0, y0, x1, y1] = a.dots, r = seeded(a.n * 31 + i); const n = a.n;
+        for (let j = 0; j < n; j++) {
+          let q = [x0 + r() * (x1 - x0), y0 + r() * (y1 - y0)];
+          if (a.coast) { const cs = GEO.COAST.filter(c => c[1] > y0 && c[1] < y1); const c = cs[Math.floor(r() * cs.length)]; q = [c[0] - r() * .7, c[1] + (r() - .5) * .4]; }
+          const app = j / n * .8; if (su < dl + app) continue;
+          const f = .5 + .5 * Math.sin(t * 5 + j); ctx.fillStyle = a.k === 'jp' ? `rgba(110,90,160,${.5 + .4 * f})` : `rgba(190,40,28,${.45 + .45 * f})`;
+          ctx.beginPath(); ctx.arc(X(q), Yp(q), 5, 0, 7); ctx.fill();
+        }
+      }
+    });
+  });
+  // focus ring guiding the eye at segment start
+  const fa = s.a.find(a => a.c || a.t || a.b || a.x || a.ring || a.r || a.vs);
+  const fq = fa ? pt(fa.c || fa.b || fa.x || fa.ring || fa.at || (fa.r && fa.r[fa.r.length - 1])) : null;
+  const fage = (t - segT0);
+  if (fq && fage > 1.2 && fage < 4.2) { const x = X(fq), y = Yp(fq), ph = (fage - 1.2) / 3; ctx.strokeStyle = `rgba(201,162,90,${1 - ph})`; ctx.lineWidth = 3; ctx.setLineDash([6, 6]); ctx.lineDashOffset = -t * 20; ctx.beginPath(); ctx.arc(x, y, 26 + 10 * Math.sin(t * 5), 0, 7); ctx.stroke(); ctx.setLineDash([]); }
+  const wh = $('who');
+  if (s.who) { if (wh.dataset.k !== s.key) { wh.dataset.k = s.key; wh.querySelector('.av').textContent = s.who[0][0]; wh.querySelector('b').textContent = s.who[0]; wh.querySelector('small').textContent = s.who[1]; wh.querySelector('span').textContent = s.who[2]; } wh.classList.toggle('on', u > .04); } else wh.classList.remove('on');
+  const ib = $('intro'), chStart = s.si === 0 && (t - segT0) < 3.2 && playing;
+  if (chStart && ib.dataset.c !== String(s.ci)) { ib.dataset.c = s.ci; const c = STORY.chapters[s.ci], act = STORY.acts.find(a => a.chs.includes(s.ci)); ib.querySelector('.act').textContent = act ? act.name : ''; ib.querySelector('h3').textContent = `${c.num}　${c.title}`; ib.querySelector('p').textContent = c.sub; }
+  ib.classList.toggle('on', chStart && (t - segT0) > .15);
+  if (!chStart && s.si !== 0) ib.dataset.c = '';
+  curveMark(yr);
+  const stp = $('steps');
+  if (s.steps) {
+    if (stp.dataset.k !== s.key) { stp.dataset.k = s.key; stp.querySelector('h4').textContent = s.stitle || '战役经过'; stp.querySelector('ol').innerHTML = s.steps.map(x => `<li>${esc(x[0])}</li>`).join(''); }
+    let last = -1; s.steps.forEach((x, j) => { if (u >= x[1]) last = j; });
+    stp.querySelectorAll('li').forEach((li, j) => { li.classList.toggle('on', j <= last); li.classList.toggle('cur', j === last); });
+    stp.classList.toggle('on', u > .02); $('mapwrap').classList.add('hasSteps');
+    s.steps.forEach((x, j) => { if (u < x[1]) return; const q = pt(x[2]), px = X(q), py = Yp(q), k = clamp((u - x[1]) * dur(cur) / .35), cur2 = j === last;
+      ctx.globalAlpha = k; ctx.fillStyle = cur2 ? '#a8281e' : '#5a3a30'; ctx.strokeStyle = '#f3e8d2'; ctx.lineWidth = 2.5; ctx.beginPath(); ctx.arc(px + 16, py - 16, cur2 ? 14 : 11, 0, 7); ctx.fill(); ctx.stroke();
+      ctx.fillStyle = '#fff'; ctx.font = `900 ${cur2 ? 15 : 13}px ${FONT()}`; ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.fillText(String(j + 1), px + 16, py - 15); ctx.globalAlpha = 1; });
+  } else { stp.classList.remove('on'); $('mapwrap').classList.remove('hasSteps'); }
+  const mc = $('mcard');
+  if (card && !s.steps) { mc.querySelector('b').textContent = card[0]; mc.querySelector('span').textContent = card[1]; mc.classList.add('on'); } else mc.classList.remove('on');
+
+  // subtitle
+  const n = Math.floor(s.text.length * clamp(u * 1.04));
+  let a0 = 0, a1 = s.text.length;
+  if (W < 600) { const sen = s.text.match(/[^。；！？]+[。；！？”]*/g) || [s.text]; let acc = 0; for (const x of sen) { if (n < acc + x.length || acc + x.length >= s.text.length) { a0 = acc; a1 = acc + x.length; break; } acc += x.length; } }
+  const rd = s.text.slice(a0, Math.max(a0, Math.min(n, a1))), ur = s.text.slice(Math.max(a0, Math.min(n, a1)), a1);
+  $('sub').innerHTML = `<span class="pos">${STORY.chapters[s.ci].num} · ${s.si + 1}/${STORY.chapters[s.ci].segs.length}</span><span class="r">${esc(rd)}</span><span class="u">${esc(ur)}</span>`;
+  lyUpdate(n);
+  const tot = SEGS.reduce((a, _, i) => a + dur(i), 0), pos = SEGS.slice(0, cur).reduce((a, _, i) => a + dur(i), 0) + el;
+  $('time').textContent = `${fmt(pos)} / ${fmt(tot)}`;
+  $('fill').style.width = `${pos / tot * 100}%`; $('knob').style.left = `calc(${pos / tot * 100}% - 2px)`;
+  if (seekCh !== s.ci) { seekCh = s.ci; document.querySelectorAll('#seek span').forEach((e, i) => e.classList.toggle('on', i === s.ci)); }
+}
+const esc = s => s.replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+const fmt = s => `${Math.floor(s / 60)}:${String(Math.floor(s % 60)).padStart(2, '0')}`;
+
+/* ---------- audio engines ----------
+   每段开始时锁定一种引擎（files / tts / timer），之后不再随语音列表变化而切换。
+   朗读逐句排队播放，每句都有超时保护；任何一句出错都会顺延，不会卡住。 */
+const files = {}; const audio = new Audio(); audio.preload = 'auto';
+let token = 0, lastT = 0, gapUntil = 0, eng = { mode: 'timer', done: false };
+const synth = window.speechSynthesis;
+function zhVoices() { return synth ? synth.getVoices().filter(v => /zh|cmn|Chinese/i.test(v.lang + v.name)) : []; }
+function fillVoices() { const vs = zhVoices(); $('voices').innerHTML = vs.length ? vs.map((v, i) => `<option value="${i}">${esc(v.name)} (${esc(v.lang)})</option>`).join('') : '<option value="-1">系统默认中文语音（未检测到专用语音）</option>'; }
+if (synth) { fillVoices(); synth.onvoiceschanged = fillVoices; }
+function chunks(text) {
+  const out = []; (text.match(/[^。；！？]+[。；！？”]*/g) || [text]).forEach(sen => {
+    if (sen.length <= 42) { out.push(sen); return; }
+    let buf = ''; sen.split(/(?<=，)/).forEach(p => { if ((buf + p).length > 42 && buf) { out.push(buf); buf = p; } else buf += p; }); if (buf) out.push(buf);
+  }); return out;
+}
+function pickMode(i) { if (mode === 'files' && files[SEGS[i].key]) return 'files'; if ((mode === 'tts' || mode === 'files') && synth) return 'tts'; return 'timer'; }
+function stopAll() { clearTimeout(eng.wd); try { synth && synth.cancel(); } catch (e) {} audio.pause(); }
+function speakFrom(my) {
+  if (my !== token || !playing) return;
+  const e = eng; if (e.k >= e.parts.length) { e.done = true; return; }
+  const p = e.parts[e.k], ut = new SpeechSynthesisUtterance(p), vs = zhVoices(), vi = +$('voices').value;
+  ut.lang = 'zh-CN'; if (vi >= 0 && vs[vi]) ut.voice = vs[vi]; ut.rate = speed;
+  let fired = false;
+  const next = ev => { if (fired || my !== token) return; fired = true; clearTimeout(e.wd); e.charsDone += p.length; e.k++;
+    if (ev && ev.type === 'error' && /language|synthesis-failed|voice/.test(ev.error || '')) { e.mode = 'timer'; e.el0 = e.charsDone / e.total * dur(cur); return; }
+    setTimeout(() => speakFrom(my), 40); };
+  ut.onend = next; ut.onerror = next;
+  ut.onstart = () => { e.chunkT0 = performance.now() / 1000; };
+  e.chunkT0 = performance.now() / 1000; e.chunkLen = p.length;
+  e.wd = setTimeout(() => { if (!fired) { try { synth.cancel(); } catch (x) {} next(null); } }, (p.length * .34 / speed + 4) * 1000);
+  try { synth.resume(); synth.speak(ut); } catch (x) { next(null); }
+}
+function startSeg(i, t, keepEl) {
+  token++; const my = token; stopAll();
+  const prev = SEGS[cur]; yearFrom = (i === cur) ? yearFrom : (prev.y2 || prev.y);
+  if (i !== cur) camFrom = { ...C };
+  cur = i; el = keepEl ? el : 0; segT0 = keepEl ? segT0 : t; gapUntil = 0;
+  try { localStorage.setItem('ming-pos', String(i)); } catch (e) {}
+  const s = SEGS[i];
+  eng = { mode: pickMode(i), done: false, el0: el, lastProg: t, lastCT: -1 };
+  if (!playing) return;
+  if (eng.mode === 'files') {
+    audio.src = files[s.key]; audio.playbackRate = speed;
+    audio.onloadedmetadata = () => { if (my === token && isFinite(audio.duration)) { realDur[s.key] = audio.duration; if (keepEl) audio.currentTime = Math.min(el, audio.duration - .2); } };
+    audio.onended = () => { if (my === token) eng.done = true; };
+    audio.onerror = () => { if (my === token) { eng.mode = 'timer'; eng.el0 = el; } };
+    audio.play().catch(() => { if (my === token) { eng.mode = 'timer'; eng.el0 = el; toast('浏览器拦截了音频播放，本段改为字幕计时，点播放键可恢复声音'); } });
+  } else if (eng.mode === 'tts') {
+    const parts = chunks(s.text); let skip = 0, k = 0;
+    if (keepEl) { const target = el / dur(i) * s.text.length; while (k < parts.length - 1 && skip + parts[k].length <= target) { skip += parts[k].length; k++; } }
+    Object.assign(eng, { parts, k, charsDone: skip, total: s.text.length, chunkT0: t, chunkLen: parts[k].length });
+    setTimeout(() => speakFrom(my), 90);
+  }
+}
+function tick(t) {
+  const dt = Math.min(2, Math.max(0, t - (lastT || t))); lastT = t;
+  if (!playing) return;
+  const d = dur(cur);
+  if (eng.mode === 'files') {
+    const ct = audio.currentTime || 0; el = ct;
+    if (ct !== eng.lastCT) { eng.lastCT = ct; eng.lastProg = t; } else if (t - eng.lastProg > 6 && !eng.done) { eng.mode = 'timer'; eng.el0 = el; }
+  } else if (eng.mode === 'tts') {
+    const est = eng.chunkLen * .235 / speed, inChunk = Math.min(.95, (t - eng.chunkT0) / Math.max(.5, est));
+    el = Math.min(d, (eng.charsDone + eng.chunkLen * (eng.done ? 1 : inChunk)) / eng.total * d);
+  } else { el = Math.min(d, el + dt * speed); if (el >= d) eng.done = true; }
+  if (eng.done) {
+    el = d; if (!gapUntil) gapUntil = t + .5;
+    if (t >= gapUntil) { gapUntil = 0; if (cur < SEGS.length - 1) startSeg(cur + 1, t); else { playing = false; $('play').textContent = '▶'; finished(); } }
+  }
+}
+let toastT = 0;
+function toast(msg) { const el2 = $('toast'); el2.textContent = msg; el2.classList.add('on'); clearTimeout(toastT); toastT = setTimeout(() => el2.classList.remove('on'), 4200); }
+function jump(i) { if (i < 0 || i >= SEGS.length) return; if (!started) begin(); else if (!playing) { playing = true; $('play').textContent = '❚❚'; } startSeg(i, performance.now() / 1000); }
+function begin() { started = true; $('start').style.display = 'none'; playing = true; $('play').textContent = '❚❚'; }
+$('go').onclick = () => { begin(); startSeg(0, performance.now() / 1000); };
+$('play').onclick = () => {
+  if (!started) { $('go').onclick(); return; }
+  playing = !playing; $('play').textContent = playing ? '❚❚' : '▶';
+  if (!playing) { token++; stopAll(); return; }
+  if (eng.done) { startSeg(Math.min(cur + 1, SEGS.length - 1), performance.now() / 1000); return; }
+  if (eng.mode === 'timer' && mode === 'files' && files[SEGS[cur].key]) { startSeg(cur, performance.now() / 1000, true); return; }
+  startSeg(cur, performance.now() / 1000, true);
+};
+document.addEventListener('visibilitychange', () => { if (!document.hidden && playing && eng.mode === 'tts') try { synth.resume(); } catch (e) {} });
+$('prev').onclick = () => { const c = SEGS[cur].ci, back = (SEGS[cur].si === 0 && el < 3) ? Math.max(0, c - 1) : c; jump(SEGS.findIndex(s => s.ci === back)); };
+$('next').onclick = () => { const c = SEGS[cur].ci; if (c < STORY.chapters.length - 1) jump(SEGS.findIndex(s => s.ci === c + 1)); };
+$('speed').onchange = e => { speed = +e.target.value; audio.playbackRate = speed; if (playing && eng.mode === 'tts') startSeg(cur, performance.now() / 1000, true); };
+$('voices').onchange = () => { if (playing && eng.mode === 'tts') startSeg(cur, performance.now() / 1000, true); };
+$('vbtn').onclick = () => $('pop').classList.toggle('on');
+document.addEventListener('click', e => { if (!e.target.closest('#pop') && e.target.id !== 'vbtn') $('pop').classList.remove('on'); });
+document.querySelectorAll('input[name=vm]').forEach(r => r.onchange = () => { mode = r.value; if (playing) startSeg(cur, performance.now() / 1000, true); });
+$('files').onchange = e => {
+  let n = 0; [...e.target.files].forEach(f => { const m = f.name.match(/c(\d{1,2})_s(\d{1,2})/i); if (!m) return; const key = `c${m[1].padStart(2, '0')}_s${m[2].padStart(2, '0')}`; if (!SEGS.some(s => s.key === key)) return; if (files[key]) URL.revokeObjectURL(files[key]); files[key] = URL.createObjectURL(f); delete realDur[key]; n++; });
+  $('fstat').textContent = `已匹配 ${Object.keys(files).length} / ${SEGS.length} 段音频。`;
+  document.querySelector('input[value=files]').checked = true; mode = 'files'; if (playing) startSeg(cur, performance.now() / 1000, true);
+};
+document.addEventListener('keydown', e => { if (e.target.tagName === 'SELECT' || e.target.tagName === 'INPUT') return; if (e.code === 'Space') { e.preventDefault(); $('play').onclick(); } if (e.key === 'ArrowRight') jump(cur + 1); if (e.key === 'ArrowLeft') jump(cur - 1); if (e.key === 'l' || e.key === 'L') lySet(!lyOn); });
+document.fonts && document.fonts.ready.then(() => {});
+camFrom = { lon: SEGS[0].cam[0], lat: SEGS[0].cam[1], span: 30 };
+let seekCh = -1;
+/* ---------- 全文稿（歌词式滚动） ---------- */
+const LY = []; // {seg, a, b, el}
+(function buildLyr() {
+  const sc = $('lsc'); let html = '<div class="pad"></div>', ci = -1;
+  SEGS.forEach((s, i) => {
+    if (s.ci !== ci) { ci = s.ci; const c = STORY.chapters[ci]; html += `<h5>${esc(c.num)} · ${esc(c.title)}<small>${esc(c.sub || '')}</small></h5>`; }
+    let a = 0; (s.text.match(/[^。；！？]+[。；！？”」）]*/g) || [s.text]).forEach(x => { const k = LY.length; LY.push({ seg: i, a, b: a + x.length, t: x }); html += `<p data-k="${k}">${esc(x)}</p>`; a += x.length; });
+  });
+  sc.innerHTML = html + '<div class="pad"></div>';
+  LY.forEach((L, k) => L.el = sc.querySelector(`p[data-k="${k}"]`));
+})();
+let lyOn = false, lyCur = -1, lyHold = 0, lyLastN = -1;
+try { lyOn = localStorage.getItem('ming-lyr') === '1'; } catch (e) {}
+function lySet(on) { lyOn = on; document.body.classList.toggle('lyrOn', on); $('lbtn').setAttribute('aria-pressed', on); try { localStorage.setItem('ming-lyr', on ? '1' : '0'); } catch (e) {} if (on) { lyCur = -1; lyHold = 0; } }
+function lyScroll(k, smooth) { const p = LY[k].el, sc = $('lsc'); sc.scrollTo({ top: p.offsetTop - sc.clientHeight * .5 + p.offsetHeight / 2, behavior: smooth ? 'smooth' : 'auto' }); }
+function lyUpdate(n) {
+  if (!lyOn) return;
+  const now = performance.now();
+  let k = LY.findIndex(L => L.seg === cur && n < L.b); if (k < 0) { k = LY.length - 1; while (k > 0 && LY[k].seg > cur) k--; }
+  if (k !== lyCur) {
+    if (lyCur >= 0) { const o = LY[lyCur].el; o.classList.remove('on'); o.textContent = LY[lyCur].t; }
+    const lo = Math.min(k, lyCur < 0 ? 0 : lyCur), hi = Math.max(k, lyCur < 0 ? LY.length - 1 : lyCur);
+    for (let j = lo; j <= hi; j++) LY[j].el.classList.toggle('past', j < k);
+    LY[k].el.classList.add('on'); const first = lyCur < 0; lyCur = k; lyLastN = -1;
+    if (now > lyHold) lyScroll(k, !first);
+  }
+  const L = LY[k], m = Math.max(0, Math.min(L.b - L.a, n - L.a));
+  if (m !== lyLastN) { lyLastN = m; L.el.innerHTML = `<span class="r">${esc(L.t.slice(0, m))}</span>${esc(L.t.slice(m))}`; }
+  $('lback').classList.toggle('on', now < lyHold);
+}
+function lyFree() { if (lyOn) lyHold = performance.now() + 5000; }
+['wheel', 'touchmove'].forEach(ev => $('lsc').addEventListener(ev, lyFree, { passive: true }));
+$('lback').onclick = e => { e.stopPropagation(); lyHold = 0; if (lyCur >= 0) lyScroll(lyCur, true); };
+$('lsc').addEventListener('click', e => {
+  const p = e.target.closest('p[data-k]'); if (!p) return; const L = LY[+p.dataset.k], len = SEGS[L.seg].text.length;
+  lyHold = 0; if (!started) begin(); else if (!playing) { playing = true; $('play').textContent = '❚❚'; }
+  const t = performance.now() / 1000; if (L.seg !== cur || L.a === 0) startSeg(L.seg, t);
+  if (L.a > 0) { el = Math.min(dur(L.seg) * .98, (L.a + .5) / len * dur(L.seg)); startSeg(L.seg, t, true); }
+});
+$('lbtn').onclick = () => lySet(!lyOn);
+lySet(lyOn); window.__ly = k => ({ seg: LY[k].seg, a: LY[k].a, cur, el, on: lyCur });
+
+setInterval(() => tick(performance.now() / 1000), 100);
+const chDur = STORY.chapters.map((c, ci) => SEGS.reduce((a, s, i) => a + (s.ci === ci ? dur(i) : 0), 0));
+$('seek').innerHTML = chDur.map((d, i) => `<span style="flex:${d}" title="${STORY.chapters[i].num} ${STORY.chapters[i].title}"></span>`).join('') + '<div class="fill" id="fill"></div><div class="knob" id="knob"></div>';
+$('seek').addEventListener('click', e => {
+  const r = $('seek').getBoundingClientRect(), tot = SEGS.reduce((a, _, i) => a + dur(i), 0); let x = (e.clientX - r.left) / r.width * tot, acc = 0, best = 0;
+  for (let i = 0; i < SEGS.length; i++) { if (acc + dur(i) / 2 > x) { best = i; break; } acc += dur(i); best = i; }
+  jump(best);
+});
+const totalMin = Math.round(SEGS.reduce((a, _, i) => a + dur(i), 0) / 60);
+$('go').textContent = `▶ 播放全部（约 ${totalMin} 分钟）`;
+let saved = 0; try { saved = +localStorage.getItem('ming-pos') || 0; } catch (e) {}
+const hm = /^#c(\d{1,2})$/.exec(location.hash); if (hm) { const ci = +hm[1] - 1, si = SEGS.findIndex(x => x.ci === ci); if (si >= 0) saved = si; }
+if (saved > 0 && saved < SEGS.length) { const sc = STORY.chapters[SEGS[saved].ci]; $('resume').innerHTML = `<button class="ghost" id="cont">从第${sc.num}章「${esc(sc.title)}」继续</button>`; $('cont').onclick = () => { begin(); startSeg(saved, performance.now() / 1000); }; }
+function finished() {
+  $('start').style.display = 'grid'; started = false;
+  $('start').querySelector('h2').textContent = '全片播放完毕';
+  $('intro').innerHTML = STORY.chapters.length + ' 章、' + SEGS.length + ' 段旁白已全部播完。<br>可以点下方章节按钮回看任意一段。';
+  $('go').textContent = '↺ 从头再播一遍'; $('resume').innerHTML = '';
+  try { localStorage.removeItem('ming-pos'); } catch (e) {}
+}
+const CV = STORY.curve, cy0 = 1351, cy1 = 1645;
+function drawCurve() {
+  const sv = $('csvg'), w = sv.clientWidth, h = sv.clientHeight; if (!w) return;
+  const xs = y => (y - cy0) / (cy1 - cy0) * (w - 16) + 8, ys = v => h - 18 - v / 100 * (h - 54);
+  const bands = STORY.acts.map(a => { const ys0 = SEGS.find(q => q.ci === a.chs[0]).y, last = STORY.chapters[a.chs[a.chs.length - 1]].segs; const ye = a.name === '尾声' ? 1645 : Math.max(...last.map(q => q.y2 || q.y)); return `<rect x="${xs(Math.max(cy0, ys0))}" y="${h - 14}" width="${Math.max(2, xs(Math.min(cy1, ye + 1)) - xs(Math.max(cy0, ys0)))}" height="10" fill="${a.col}"><title>${a.name}</title></rect>`; }).join('');
+  const d = CV.map((p, i) => `${i ? 'L' : 'M'}${xs(p[0]).toFixed(1)},${ys(p[1]).toFixed(1)}`).join('');
+  const marks = [[1424, '永乐'], [1449, '土木'], [1582, '张居正'], [1644, '甲申']].map(([y, n]) => { const v = CV.reduce((a, p, i) => p[0] <= y ? p : a, CV[0]); return `<text x="${xs(y)}" y="${ys(v[1]) - 7}" font-size="11" fill="#cdb68f" text-anchor="middle">${n}</text>`; }).join('');
+  sv.innerHTML = `${bands}<path d="${d} L${xs(1644)},${h - 18} L${xs(1351)},${h - 18}Z" fill="rgba(168,40,30,.28)"/><path d="${d}" fill="none" stroke="#d9573f" stroke-width="2.2"/>${marks}<line id="cm" x1="0" x2="0" y1="18" y2="${h - 16}" stroke="#f3e8d2" stroke-width="1.5" stroke-dasharray="3 3"/><circle id="cd" r="5" fill="#f3e8d2" stroke="#a8281e" stroke-width="2"/>`;
+  sv.dataset.w = w; sv.dataset.h = h;
+}
+function curveMark(y) {
+  const sv = $('csvg'), w = +sv.dataset.w, h = +sv.dataset.h; if (!w) return; const yy = clamp(y, cy0, 1644);
+  let v = CV[0][1]; for (let i = 1; i < CV.length; i++) if (yy <= CV[i][0]) { const [a, va] = CV[i - 1], [b, vb] = CV[i]; v = va + (vb - va) * (yy - a) / (b - a); break; }
+  const x = (yy - cy0) / (cy1 - cy0) * (w - 16) + 8, py = h - 18 - v / 100 * (h - 54);
+  const cm = $('cm'), cd = $('cd'); if (cm) { cm.setAttribute('x1', x); cm.setAttribute('x2', x); cd.setAttribute('cx', x); cd.setAttribute('cy', py); }
+}
+new ResizeObserver(drawCurve).observe($('curve'));
+function fitEra() { eraEl.querySelectorAll('span').forEach(sp => { const n = sp.title.split(' ')[0]; sp.textContent = sp.getBoundingClientRect().width > n.length * 14 + 6 ? n : ''; }); }
+new ResizeObserver(fitEra).observe(eraEl);
+requestAnimationFrame(render);
+window.__j = jump; window.__t = { speed: v => { speed = v; }, st: () => ({ cur, el, playing, mode: eng.mode, done: eng.done, started }) };
+}
+</script>
+</body>
+</html>

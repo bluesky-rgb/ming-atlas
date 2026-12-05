@@ -1,0 +1,8 @@
+__pycache__/
+*.pyc
+video/out/
+tests/out/
+web/audio/
+*.mp4
+*.wav
+.env

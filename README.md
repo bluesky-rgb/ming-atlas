@@ -1,0 +1,50 @@
+# 明朝兴衰图鉴
+
+一部以动态地图为主线的明朝通史讲解：从元末群雄到甲申国变，再到明朝的遗产，共 14 章、87 段旁白，约 26 分钟。
+
+单文件网页，打开 `web/index.html` 即可播放：
+
+- 地图随旁白移动镜头，显示疆域变化、行军与航海路线、战役步骤、人物卡
+- 顶部年号时间轴，右侧章节卡、事件列表与国力曲线（示意）
+- 底部字幕；“文稿”按钮切换为歌词式滚动全文稿，点任意一句即从那里播放
+- 一键连续播放全部，记住上次播放位置，支持 `#c05` 直达某章
+- 配音：默认用浏览器朗读，也可导入 OpenAI 生成的 mp3
+
+## 目录
+
+| 路径 | 内容 |
+| --- | --- |
+| `web/story.json` | **全部内容**：章节、旁白文字、年份、镜头、地图动作 |
+| `web/template.html` | 页面、地图渲染与播放引擎 |
+| `web/build.py` | 把地理数据和 story.json 注入模板，生成 `index.html`，并检查地名引用 |
+| `web/index.html` | 生成好的页面（可直接打开） |
+| `web/gen_audio.py` | 用 OpenAI 文字转语音批量生成旁白 mp3 |
+| `geo.py` | 手绘的海岸线、疆域、长城、黄河长江运河与地名坐标 |
+| `video/` | 早期的 MP4 版本（`make.py` 卷轴版，`film.py` 地图版）与配乐合成脚本 |
+| `tests/` | Playwright 播放回归测试与截图脚本 |
+
+## 修改内容
+
+```bash
+# 改 web/story.json 或 web/template.html 之后
+python web/build.py        # 输出页面大小、段数与预计时长；地名写错会报 missing
+python tests/test_full.py  # 完整播放一遍，检查卡顿与报错
+```
+
+依赖：Python 3、numpy；测试需要 `playwright`（`pip install playwright && playwright install chromium`）。
+
+## 生成配音
+
+```bash
+pip install openai
+export OPENAI_API_KEY="sk-..."      # 只放在环境变量里，不要写进网页或代码
+cd web
+python gen_audio.py --force         # 改稿后全部重新生成
+```
+
+生成的 `audio/cNN_sNN.mp3` 在网页“配音 → 导入配音文件”里一次多选导入即可。
+
+## 说明
+
+- 地图海岸线为手绘近似，疆域范围为示意；国力曲线为示意，非量化数据。
+- 有争议或史料不一的数字，旁白中以“号称”“约”“史家多认为”等标出。
