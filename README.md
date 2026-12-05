@@ -2,7 +2,9 @@
 
 一部以动态地图为主线的明朝通史讲解：从元末群雄到甲申国变，再到明朝的遗产，共 14 章、87 段旁白，约 26 分钟。
 
-单文件网页，打开 `web/index.html` 即可播放：
+在线观看：https://bluesky-rgb.github.io/ming-atlas/
+
+单文件网页，也可以直接打开 `web/index.html` 播放：
 
 - 地图随旁白移动镜头，显示疆域变化、行军与航海路线、战役步骤、人物卡
 - 顶部年号时间轴，右侧章节卡、事件列表与国力曲线（示意）
@@ -32,6 +34,10 @@ python tests/test_full.py  # 完整播放一遍，检查卡顿与报错
 ```
 
 依赖：Python 3、numpy；测试需要 `playwright`（`pip install playwright && playwright install chromium`）。
+
+## 发布
+
+推送到 `main` 后，GitHub Actions（`.github/workflows/pages.yml`）会重新构建页面并发布到 `gh-pages` 分支，由 GitHub Pages 提供上面的在线地址。
 
 ## 生成配音
 
