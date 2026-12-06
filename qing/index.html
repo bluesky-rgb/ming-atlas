@@ -121,7 +121,11 @@ button,select{font:inherit;color:inherit}
 .backcam.on{display:block}.zoombtns{position:absolute;right:14px;bottom:150px;display:flex;flex-direction:column;gap:4px;z-index:2}
 .zoombtns button{width:32px;height:32px;border:1px solid rgba(42,31,25,.5);background:rgba(243,232,210,.92);color:#2a1f19;font:900 18px/1 inherit;font-family:inherit;cursor:pointer;border-radius:3px}
 #map{touch-action:none;cursor:grab}#map.drag{cursor:grabbing}
-@media(max-width:600px){.mini{left:auto;right:8px;width:118px;height:84px}.zoombtns{display:none}.backcam{top:auto;bottom:calc(33% + 100px)}}
+@media(max-width:600px){.mini{left:auto;right:8px;width:118px;height:84px}.zoombtns{display:none}.backcam{top:6px;padding:5px 12px;font-size:12.5px}}
+.maplegend{position:absolute;left:16px;bottom:300px;background:rgba(243,232,210,.94);border:1px solid rgba(42,31,25,.5);padding:6px 10px 7px;font-size:12.5px;line-height:1.7;color:#2a1f19;z-index:2;opacity:0;transition:opacity .4s;pointer-events:none;box-shadow:0 3px 10px rgba(0,0,0,.18)}
+.maplegend.on{opacity:1}.maplegend b{display:block;color:#a8281e;font-size:13px;letter-spacing:.06em}.maplegend i{display:inline-block;width:18px;height:10px;margin-right:6px;vertical-align:-1px;border:1px solid rgba(0,0,0,.25)}
+.maplegend i.ln{height:0;border:0;border-top:2.5px dashed #8a2a1c;vertical-align:3px}
+@media(max-width:600px){.maplegend{left:auto;right:8px;font-size:11px;padding:4px 7px;line-height:1.55}}
 .termchip{position:absolute;left:16px;top:118px;max-width:min(300px,60%);background:rgba(243,232,210,.95);color:#2a1f19;border-left:4px solid #a8281e;padding:7px 12px 8px;box-shadow:0 4px 14px rgba(0,0,0,.18);opacity:0;transform:translateX(-8px);transition:.4s;pointer-events:none;z-index:2}
 .termchip.on{opacity:1;transform:none}.termchip b{display:block;color:#a8281e;font-size:16px;font-weight:900;letter-spacing:.08em}.termchip span{display:block;font-size:13.5px;line-height:1.6}
 .who.swap{animation:swap .6s ease-out}@keyframes swap{0%{transform:translateX(-10px);opacity:.3}100%{transform:none;opacity:1}}
@@ -146,6 +150,7 @@ button,select{font:inherit;color:inherit}
     <div class="intro" id="intro"><span class="act"></span><h3></h3><p></p></div>
 
     <div class="toast" id="toast"></div>
+    <div class="maplegend" id="maplegend"></div>
     <div class="mini" id="mini" title="点一下看全图"><canvas id="minicv"></canvas></div>
     <div class="zoombtns" id="zoombtns"><button id="zin" aria-label="放大">＋</button><button id="zout" aria-label="缩小">－</button></div>
     <button class="backcam" id="backcam">回到讲解视角</button>
@@ -645,7 +650,7 @@ function decor(yr) {
   ctx.strokeStyle = '#5c7a8c'; ctx.lineWidth = clamp(z / 34, 1.1, 3.2);
   // mountains: small peaks along the range line
   ctx.strokeStyle = 'rgba(112,86,58,.62)'; ctx.lineWidth = 1.4;
-  GEO.MTN.forEach(m => {
+  if (!(RELI && RELI.naturalWidth)) GEO.MTN.forEach(m => {
     const pts = m.p.map(q => [X(q), Yp(q)]); let acc = 0, g = clamp(z / 9, 5, 9);
     for (let i = 1; i < pts.length; i++) {
       const [x0, y0] = pts[i - 1], [x1, y1] = pts[i], Lg = Math.hypot(x1 - x0, y1 - y0); if (!Lg) continue;
@@ -654,7 +659,7 @@ function decor(yr) {
     }
   });
   // deserts: stipple
-  GEO.DES.forEach(d => { const r = seeded(d.n.length * 97); ctx.fillStyle = 'rgba(150,120,70,.45)'; for (let j = 0; j < 90; j++) { const a = r() * 6.283, k = Math.sqrt(r()); const q = [d.l[0] + Math.cos(a) * d.rx * k, d.l[1] + Math.sin(a) * d.ry * k]; ctx.fillRect(X(q), Yp(q), 1.6, 1.6); } });
+  if (!(RELI && RELI.naturalWidth)) GEO.DES.forEach(d => { const r = seeded(d.n.length * 97); ctx.fillStyle = 'rgba(150,120,70,.45)'; for (let j = 0; j < 90; j++) { const a = r() * 6.283, k = Math.sqrt(r()); const q = [d.l[0] + Math.cos(a) * d.rx * k, d.l[1] + Math.sin(a) * d.ry * k]; ctx.fillRect(X(q), Yp(q), 1.6, 1.6); } });
   ctx.restore();
   // names (only when the camera is wide enough to need them, and the label is on screen)
   const nm = (t, q, col, size) => { const x = X(q), y = Yp(q); if (x < 0 || x > W || y < 0 || y > H) return; ctx.font = `italic 500 ${size}px ${F}`; ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.lineWidth = 3; ctx.strokeStyle = 'rgba(234,223,198,.8)'; ctx.strokeText(t, x, y); ctx.fillStyle = col; ctx.fillText(t, x, y); };
@@ -694,7 +699,7 @@ function outline(yr) {
   }
   ctx.drawImage(OC, 0, 0, W, H);
 }
-const REGN = [['关 东', [127.0, 45.3], 1644.5], ['蒙 古', [103.0, 46.6], 1691], ['新 疆', [85.5, 41.0], 1759], ['西 藏', [87.0, 32.2], 1720.5], ['青 海', [96.5, 36.3], 1724]];
+const REGN = [['蒙 古', [103.0, 46.6], 1691], ['新 疆', [85.5, 41.0], 1759], ['西 藏', [87.0, 32.2], 1720.5], ['青 海', [96.5, 36.3], 1724]];
 const LOSTN = [['割 予 沙 俄', [131.0, 52.3], 1858.8], ['割 予 沙 俄', [137.9, 48.9], 1860.8], ['割 予 沙 俄', [77.2, 45.2], 1864.8], ['日 占', [122.6, 22.4], 1895.8]];
 function regionNames(yr) {
   if (C.span < 9) return; const fs = W < 600 ? 16 : 24;
@@ -972,12 +977,13 @@ function render(now) {
   const canalNow = s.a.some(a => a.canal);
   { const f = 1; ctx.strokeStyle = '#3f7ea6'; ctx.lineWidth = 3.5; ctx.stroke(partial(canalW, canalC, f).p); }
   ctx.globalAlpha = 1;
-  [['东 海', [125.5, 29]], ['南 海', [114.5, 16]], ['日 本 海', [135, 40.5]], ['孟 加 拉 湾', [88, 14.5]], ['朝 鲜', [127.3, 40.6]], ['日 本', [138.2, 37.2]], ['俄 罗 斯', [98, 58]], ['印 度', [78, 22]]].forEach(([n, q]) => region(n, q, 1, 22, 'rgba(92,96,96,.7)'));
+  [['东 海', [125.5, 29]], ['南 海', [114.5, 16]], ['日 本 海', [135, 40.5]], ['孟 加 拉 湾', [88, 14.5]]].forEach(([n, q]) => region(n, q, 1, 22, 'rgba(92,96,96,.7)'));
+  NEIGH.forEach(([n, q, y0, y1]) => { if (yr >= y0 && yr < y1) region(n, q, 1, C.span > 30 ? 18 : 21, 'rgba(92,96,96,.72)'); });
 
   regionNames(yr);
 
   // capital seal
-  if (yr >= 1625 && C.span > 6) { const c = yr < 1644.4 ? P['沈阳'] : P['北京']; const x = X(c) - 30, y = Yp(c) - 30; ctx.fillStyle = '#a8281e'; ctx.fillRect(x - 13, y - 13, 26, 26); ctx.strokeStyle = '#f3e8d2'; ctx.lineWidth = 1.5; ctx.strokeRect(x - 10, y - 10, 20, 20); ctx.fillStyle = '#f3e8d2'; ctx.font = `900 15px ${FONT()}`; ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.fillText('京', x, y + 1); }
+  if (yr >= 1625 && C.span > 6) { const c = yr < 1644.4 ? P['沈阳'] : P['北京']; const x = X(c) - 30, y = Yp(c) - 30; LB.push([x - 15, y - 15, x + 15, y + 15]); ctx.fillStyle = '#a8281e'; ctx.fillRect(x - 13, y - 13, 26, 26); ctx.strokeStyle = '#f3e8d2'; ctx.lineWidth = 1.5; ctx.strokeRect(x - 10, y - 10, 20, 20); ctx.fillStyle = '#f3e8d2'; ctx.font = `900 15px ${FONT()}`; ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.fillText('京', x, y + 1); }
 
   // base capital labels (skipped when the chapter labels the same place)
   const chLab = new Set(); SEGS.forEach((sg, i) => { if (sg.ci === s.ci && i <= cur) sg.a.forEach(a => { if (a.c && (i < cur || u >= (i === cur ? actD(a, sy) : (a.d ?? .05)))) chLab.add(a.c); }); });
@@ -1026,6 +1032,7 @@ function render(now) {
       }
     });
   });
+  atlasLabels(yr); legendFrame(yr);
   { // 长城、运河、河流：念到时发亮
     sy.feats.forEach(f => { if (u < f.u) return; const age = (u - f.u) * d; if (age > 3.5) return; const a = Math.sin(Math.min(1, age / 3.5) * Math.PI);
       if (f.riv) { const x = X(f.riv.l), y = Yp(f.riv.l); ctx.save(); ctx.globalAlpha = a; ctx.font = `900 ${W < 600 ? 16 : 20}px ${FONT()}`; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
@@ -1121,6 +1128,67 @@ function speakFrom(my) {
   e.wd = setTimeout(() => { if (!fired) { try { synth.cancel(); } catch (x) {} next(null); } }, (p.length * .34 / speed + 4) * 1000);
   try { synth.resume(); synth.speak(ut); } catch (x) { next(null); }
 }
+/* ---------- 全图标识：当时的省份、城市、周边国家、图例 ---------- */
+// 省级区划（清代名称与设置年份）；标签位置大致取今日省域中心
+const PROV = [
+  ['直 隶', [115.6, 38.7], 1644, 1913], ['山 东', [118.1, 36.3], 1644, 1913], ['山 西', [112.3, 37.6], 1644, 1913], ['河 南', [113.6, 33.8], 1644, 1913],
+  ['江 南', [118.6, 32.3], 1644, 1667], ['江 苏', [119.7, 33.3], 1667, 1913], ['安 徽', [117.2, 31.5], 1667, 1913], ['浙 江', [120.1, 29.2], 1644, 1913],
+  ['江 西', [115.8, 27.5], 1644, 1913], ['福 建', [117.9, 26.1], 1644, 1913], ['湖 广', [112.5, 29.5], 1644, 1664], ['湖 北', [112.3, 31.0], 1664, 1913],
+  ['湖 南', [111.6, 27.3], 1664, 1913], ['广 东', [113.3, 23.6], 1644, 1913], ['广 西', [108.6, 23.9], 1644, 1913], ['云 南', [101.6, 24.6], 1644, 1913],
+  ['贵 州', [106.7, 26.9], 1644, 1913], ['四 川', [103.3, 30.2], 1644, 1913], ['陕 西', [108.8, 35.2], 1644, 1913], ['甘 肃', [103.8, 36.6], 1644, 1913],
+  ['盛 京', [123.2, 41.9], 1644, 1907], ['奉 天', [123.2, 41.9], 1907, 1913], ['宁 古 塔', [128.6, 44.6], 1653, 1676], ['吉 林', [128.6, 44.6], 1676, 1913],
+  ['黑 龙 江', [127.2, 49.0], 1683, 1913], ['台 湾 府', [120.9, 23.8], 1684, 1885], ['台 湾 省', [120.9, 23.8], 1885, 1895.3], ['漠 南 蒙 古', [113.5, 42.7], 1636, 1913],
+];
+// 城市：1 = 全图也显示，2 = 中等缩放，3 = 近看（其余故事地点自动补上）
+const CITY = [
+  ['北京', [116.4, 39.9], 1], ['南京', [118.78, 32.06], 1], ['西安', [108.94, 34.27], 1], ['广州', [113.26, 23.13], 1], ['成都', [104.07, 30.67], 1], ['武昌', [114.31, 30.55], 1],
+  ['杭州', [120.16, 30.27], 1], ['盛京', [123.43, 41.8], 1], ['拉萨', [91.12, 29.65], 1], ['伊犁', [81.3, 43.9], 1], ['库伦', [106.9, 47.9], 1],
+  ['济南', [117.0, 36.67], 2], ['太原', [112.55, 37.87], 2], ['开封', [114.31, 34.8], 2], ['苏州', [120.62, 31.3], 2], ['安庆', [117.05, 30.52], 2], ['南昌', [115.86, 28.68], 2],
+  ['福州', [119.3, 26.08], 2], ['长沙', [112.94, 28.23], 2], ['桂林', [110.29, 25.27], 2], ['贵阳', [106.71, 26.58], 2], ['昆明', [102.83, 25.04], 2], ['兰州', [103.83, 36.06], 2],
+  ['西宁', [101.78, 36.62], 2], ['乌鲁木齐', [87.62, 43.83], 2], ['喀什噶尔', [75.99, 39.47], 2], ['吉林', [126.55, 43.84], 2], ['齐齐哈尔', [123.97, 47.34], 2],
+  ['台南', [120.2, 23.0], 2], ['承德', [117.93, 40.97], 2], ['归化', [111.65, 40.82], 2], ['保定', [115.46, 38.87], 2], ['天津', [117.2, 39.13], 2], ['上海', [121.47, 31.23], 2],
+  ['厦门', [118.09, 24.48], 2], ['宁夏', [106.27, 38.47], 2], ['乌里雅苏台', [96.85, 47.75], 2], ['恰克图', [106.45, 50.35], 2], ['瑷珲', [127.5, 50.25], 2],
+];
+// 周边国家与地区（按年份）
+const NEIGH = [
+  ['俄 罗 斯', [98, 58], 0, 9999], ['朝 鲜', [127.3, 40.6], 0, 1897], ['大 韩 帝 国', [127.6, 37.4], 1897, 1910], ['日 本', [138.2, 37.2], 0, 9999],
+  ['琉 球', [127.8, 26.6], 0, 1879], ['安 南', [105.6, 19.2], 0, 1802], ['越 南', [105.6, 19.2], 1802, 1885], ['法 属 越 南', [105.6, 19.2], 1885, 9999],
+  ['缅 甸', [96.0, 21.5], 0, 1886], ['英 属 缅 甸', [96.0, 21.5], 1886, 9999], ['暹 罗', [101.0, 15.5], 0, 9999], ['印 度', [78, 22], 0, 1858], ['英 属 印 度', [78, 22], 1858, 9999],
+  ['廓 尔 喀', [84.0, 28.3], 1768, 9999], ['浩 罕', [71.8, 40.9], 1709, 1876], ['哈 萨 克', [69, 47.5], 0, 1860],
+];
+function atlasLabels(yr) {
+  const fsP = W < 600 ? 12 : C.span > 30 ? 13 : 15, F = FONT();
+  const hit = b => LB.some(c => b[0] < c[2] && b[2] > c[0] && b[1] < c[3] && b[3] > c[1]);
+  // 省份：中等缩放时显示，淡色、字距拉开，压不过事件标签
+  if (C.span > 6 && C.span < 48) {
+    ctx.font = `700 ${fsP}px ${F}`; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+    PROV.forEach(([n, q, y0, y1]) => { if (yr < y0 || yr >= y1) return; const x = X(q), y = Yp(q); if (x < 20 || x > W - 20 || y < 20 || y > H - 20) return;
+      const tw = ctx.measureText(n).width, b = [x - tw / 2 - 3, y - fsP / 2 - 3, x + tw / 2 + 3, y + fsP / 2 + 3]; if (hit(b)) return;
+      ctx.globalAlpha = clamp((yr - y0) * 2) * .78; ctx.lineWidth = 3.5; ctx.strokeStyle = 'rgba(243,232,210,.75)'; ctx.strokeText(n, x, y); ctx.fillStyle = '#7a5528'; ctx.fillText(n, x, y); LB.push(b); });
+    ctx.globalAlpha = 1;
+  }
+  // 城市：按缩放分层，事件标签优先，碰撞就不画
+  const fsC = W < 600 ? 11.5 : 13, tier = C.span > 28 ? 1 : C.span > 13 ? 2 : 3, seen = new Set();
+  const city = (n, q) => { if (seen.has(n) || LN.has(n)) return; seen.add(n); const x = X(q), y = Yp(q); if (x < 8 || x > W - 8 || y < 8 || y > H - 8) return;
+    ctx.font = `700 ${fsC}px ${F}`; const tw = ctx.measureText(n).width;
+    const sides = [[x + 6, 'left', [x + 4, y - fsC / 2 - 2, x + 8 + tw, y + fsC / 2 + 2]], [x - 6, 'right', [x - 8 - tw, y - fsC / 2 - 2, x - 4, y + fsC / 2 + 2]]];
+    const s = sides.find(sd => !hit(sd[2]) && !hit([x - 4, y - 4, x + 4, y + 4])); if (!s) return;
+    ctx.globalAlpha = .9; ctx.fillStyle = '#3a2c20'; ctx.beginPath(); ctx.arc(x, y, 2.6, 0, 7); ctx.fill();
+    ctx.textAlign = s[1]; ctx.textBaseline = 'middle'; ctx.lineWidth = 3; ctx.strokeStyle = 'rgba(243,232,210,.85)'; ctx.strokeText(n, s[0], y); ctx.fillStyle = '#3a2c20'; ctx.fillText(n, s[0], y);
+    LB.push(s[2], [x - 4, y - 4, x + 4, y + 4]); ctx.globalAlpha = 1; };
+  CITY.forEach(([n, q, tr]) => { if (tr <= tier) city(n, q); });
+  if (tier === 3) Object.keys(P).forEach(n => { if (n.length >= 2 && !NOAUTO.has(n)) city(n, P[n]); });
+}
+function legendFrame(yr) {  // 全图图例：只在看得到全国时出现，内容随年份变
+  const lg = $('maplegend'), on = C.span >= 26; lg.classList.toggle('on', on); if (!on) return;
+  const y = Math.floor(yr), items = [];
+  items.push([QO, yr < 1644.4 ? '后金 / 清' : '清朝疆域']);
+  if (yr < 1662.5) items.push([MO, '明 / 南明']);
+  if (yr >= 1858.6) items.push([LO, '割予沙俄']);
+  if (yr >= 1895.6) items.push([JO, '割予日本']);
+  const k = y + '|' + items.map(i => i[1]).join(); if (lg.dataset.k === k) return; lg.dataset.k = k;
+  lg.innerHTML = `<b>${y} 年</b>` + items.map(([c, n]) => `<span style="display:block"><i style="background:${c.replace('rgb', 'rgba').replace(')', ',.55)')}"></i>${n}</span>`).join('') + '<span style="display:block"><i class="ln"></i>疆域界线</span>';
+}
 /* ---------- 全图小地图、拖动缩放 ---------- */
 const WIDE = { lon: 104, lat: 37.5, span: 44 }, MINI = { lon: 104, lat: 36.5, span: 42 };
 let openCh = -1, FREE = null, backFrom = null, backT0 = 0, MK = '';
@@ -1136,7 +1204,8 @@ function miniBase(yr) {  // 小地图底图：全国范围 + 当年疆域，按�
   ({ W, H, CX, CY, ZM, ctx, C } = save); TK = '';
 }
 function miniFrame(yr) {
-  const box = $('mini'); if (!box.offsetWidth) return; miniBase(yr); const mw = box.clientWidth, mh = box.clientHeight, s = Math.min(DPR, 2);
+  const box = $('mini'); box.style.visibility = C.span >= 30 ? 'hidden' : '';  // 已经是全图时不必再显示小地图
+  if (!box.offsetWidth) return; miniBase(yr); const mw = box.clientWidth, mh = box.clientHeight, s = Math.min(DPR, 2);
   if (MCV.width !== Math.round(mw * s)) { MCV.width = Math.round(mw * s); MCV.height = Math.round(mh * s); }
   const m = MCV.getContext('2d'); m.setTransform(1, 0, 0, 1, 0, 0); m.drawImage(MB, 0, 0); m.setTransform(s, 0, 0, s, 0, 0);
   // 主画面的范围：四角反投影后画到小地图上
@@ -1144,7 +1213,8 @@ function miniFrame(yr) {
   W = mw; H = mh; C = { ...MINI }; camSet(); const pts = corners.map(q => [X(q), Yp(q)]); ({ W, H, CX, CY, ZM, C } = save);
   m.strokeStyle = '#a8281e'; m.lineWidth = 2; m.fillStyle = 'rgba(168,40,30,.12)'; m.beginPath(); pts.forEach((q, j) => j ? m.lineTo(q[0], q[1]) : m.moveTo(q[0], q[1])); m.closePath(); m.fill(); m.stroke();
   const w = Math.hypot(pts[1][0] - pts[0][0], pts[1][1] - pts[0][1]); if (w < 10) { const cx = (pts[0][0] + pts[2][0]) / 2, cy = (pts[0][1] + pts[2][1]) / 2; m.beginPath(); m.arc(cx, cy, 6 + 2 * Math.sin(nowT * 5), 0, 7); m.stroke(); }
-  const sb = $('sub'); if (sb && sb.offsetParent && W >= 600) { const b = (cv.clientHeight - sb.offsetTop) + 12; if (box.dataset.b !== String(b)) { box.dataset.b = b; box.style.bottom = b + 'px'; $('zoombtns').style.bottom = b + 'px'; } }
+  const sb = $('sub'); if (sb && sb.offsetParent && W >= 600) { const b = (cv.clientHeight - sb.offsetTop) + 12; if (box.dataset.b !== String(b)) { box.dataset.b = b; box.style.bottom = b + 'px'; $('zoombtns').style.bottom = b + 'px'; $('maplegend').style.bottom = (b + mh + 8) + 'px'; } }
+  else if (W < 600 && box.dataset.b !== 'm') { box.dataset.b = 'm'; $('maplegend').style.bottom = `calc(33% + ${mh + 14}px)`; }
 }
 function setFree(c) { FREE = { lon: clamp(c.lon, 40, 175), lat: clamp(c.lat, -5, 70), span: clamp(c.span, 1.5, 80) }; $('backcam').classList.add('on'); }
 function zoomAt(f, sx, sy) {  // 以屏幕上某一点为中心缩放
@@ -1164,6 +1234,7 @@ function panBy(dx, dy) { const base = FREE || { ...C }; const c = PJ(base.lon, b
   cv.addEventListener('dblclick', e => { const [x, y] = local(e); zoomAt(2, x, y); }); }
 $('zin').onclick = () => zoomAt(1.6, W / 2, H / 2); $('zout').onclick = () => zoomAt(1 / 1.6, W / 2, H / 2);
 $('mini').onclick = () => setFree({ ...WIDE });
+try { new ResizeObserver(() => { const box = $('mini'); box.dataset.b = ''; miniFrame(SEGS[cur].y); }).observe($('sub')); } catch (e) {}  // 字幕变高时小地图立即上移
 $('backcam').onclick = () => { if (!FREE) return; backFrom = { ...FREE }; FREE = null; backT0 = nowT; $('backcam').classList.remove('on'); };
 /* ---------- 章末小结与前情提要 ---------- */
 const RECAP_S = 5.5; let recapT0 = 0, recapCi = -1, prevTimer = 0, lastStarted = -1;
