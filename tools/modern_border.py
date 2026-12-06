@@ -22,6 +22,10 @@ OUT = ROOT / "data" / "modern_china.json"
 GEOJSON = "https://raw.githubusercontent.com/nvkelso/natural-earth-vector/master/geojson/ne_10m_admin_0_countries_chn.geojson"
 SHPZIP = "https://naciscdn.org/naturalearth/10m/cultural/ne_10m_admin_0_countries_chn.zip"
 CODES = {"CHN", "TWN", "HKG", "MAC"}
+OUT_SCS = ROOT / "data" / "scs_china.json"
+MARITIME = ["https://raw.githubusercontent.com/nvkelso/natural-earth-vector/master/geojson/ne_10m_admin_0_boundary_lines_maritime_indicator_chn.geojson",
+            "https://raw.githubusercontent.com/nvkelso/natural-earth-vector/master/geojson/ne_50m_admin_0_boundary_lines_maritime_indicator_chn.geojson"]
+SCS_BOX = (105.0, 2.5, 124.5, 24.0)   # 南海诸岛插图范围（经度、纬度）
 
 
 def get(url):
@@ -51,15 +55,46 @@ def features():
         yield dict(zip(names, sr.record)), sr.shape.__geo_interface__
 
 
+def scs(china_geoms):
+    """南海诸岛插图用：中国视角的海上断续线 + 南海中属中国的岛屿位置。"""
+    x0, y0, x1, y1 = SCS_BOX
+    lines, src = [], None
+    for u in MARITIME:
+        raw = get(u)
+        if not raw:
+            continue
+        src = u
+        for f in json.loads(raw)["features"]:
+            g = shape(f["geometry"])
+            for part in ([g] if g.geom_type == "LineString" else list(getattr(g, "geoms", []))):
+                pts = [[round(x, 3), round(y, 3)] for x, y in part.coords if x0 - 3 <= x <= x1 + 3 and y0 - 3 <= y <= y1 + 6]
+                if len(pts) >= 2:
+                    lines.append(pts)
+        break
+    islands = []
+    for g in china_geoms:
+        for p in ([g] if g.geom_type == "Polygon" else list(g.geoms)):
+            c = p.representative_point()
+            if x0 <= c.x <= x1 and y0 <= c.y <= 21.0 and p.area < 0.5 and not (108.5 <= c.x <= 111.2 and 18 <= c.y <= 20.3):   # 去掉海南岛本身
+                islands.append([round(c.x, 3), round(c.y, 3)])
+    OUT_SCS.write_text(json.dumps({"source": (src or "") + " ; islands: ne_10m_admin_0_countries_chn", "dashes": lines, "islands": islands},
+                                  ensure_ascii=False, separators=(",", ":")), encoding="utf-8")
+    print("南海诸岛：断续线", len(lines), "段，岛屿", len(islands), "处，来源", src)
+
+
 def main():
-    if OUT.exists() and "--force" not in sys.argv:
-        print("今日国界已存在，跳过"); return
-    geoms, used = [], []
+    if OUT.exists() and OUT_SCS.exists() and "--force" not in sys.argv:
+        print("今日国界与南海诸岛已存在，跳过"); return
+    geoms, used, scs_g = [], [], []
     for props, geom in features():
         code = props.get("ADM0_A3") or props.get("SOV_A3") or ""
+        name = str(props.get("NAME") or props.get("ADMIN") or "")
         if code in CODES:
             geoms.append(shape(geom)); used.append(f"{code}:{props.get('NAME_ZH') or props.get('NAME')}")
+        elif any(k in name for k in ("Spratly", "Paracel", "Scarborough")):   # 南海诸岛若单列，也收进插图
+            scs_g.append(shape(geom)); used.append(f"{code}:{name}（仅用于南海插图）")
     assert geoms, "没找到中国的国界"
+    scs(geoms + scs_g)
     g = unary_union(geoms).simplify(0.02, preserve_topology=True)
     polys = [g] if g.geom_type == "Polygon" else list(g.geoms)
     rings = []
