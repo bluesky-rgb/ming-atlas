@@ -6,6 +6,7 @@
 
     python tools/relief.py                    # 下载并处理（GitHub Actions 上运行）
     python tools/relief.py --test 源图.png    # 本地验证几何：用任意等经纬度图代替晕渲图
+    python tools/relief.py --equirect         # 明朝页面用：等经纬度，只裁剪不重投影 → web/img/relief.webp、data/relief_ming.json
 """
 import io
 import json
@@ -111,5 +112,37 @@ def main():
     print("地形晕渲", out_img, meta, round(out_img.stat().st_size / 1024), "KB")
 
 
+# ---------- 明朝页面：等经纬度（只裁剪、缩放，不重投影） ----------
+# 明朝地图 X = (lon - C.lon) * KX * zoom + W/2、Y = (C.lat - lat) * zoom + H/2（KX = cos 32°），
+# 所以图片只要记下经纬度范围，网页里按 X([lon0, lat1])、Yp([lon0, lat1]) 直接 drawImage。
+M_LON0, M_LON1, M_LAT0, M_LAT1 = 30.0, 160.0, -12.0, 62.0   # 覆盖郑和航线（东非）到东北亚
+M_OUT_W = 3600
+M_KX = math.cos(32 * math.pi / 180)
+
+
+def main_equirect():
+    Image.MAX_IMAGE_PIXELS = None
+    out_img = ROOT / "web" / "img" / "relief.webp"; out_meta = ROOT / "data" / "relief_ming.json"
+    if out_img.exists() and out_meta.exists() and "--force" not in sys.argv:
+        print("明朝地形晕渲已存在，跳过"); return
+    z = zipfile.ZipFile(io.BytesIO(download()))
+    name = next(n for n in z.namelist() if n.lower().endswith((".tif", ".tiff")))
+    im = Image.open(io.BytesIO(z.read(name))).convert("L"); W, H = im.size
+    box = (int((M_LON0 + 180) / 360 * W), int((90 - M_LAT1) / 180 * H), int((M_LON1 + 180) / 360 * W), int((90 - M_LAT0) / 180 * H))
+    lon0 = box[0] / W * 360 - 180; lon1 = box[2] / W * 360 - 180; lat1 = 90 - box[1] / H * 180; lat0 = 90 - box[3] / H * 180
+    crop = im.crop(box); del im
+    # 屏幕上纬度 1° 比经度 1° 长 1/KX 倍，竖向多给些像素，让像素在屏幕上接近正方形
+    out_h = int(round(M_OUT_W * (lat1 - lat0) / ((lon1 - lon0) * M_KX)))
+    v = np.asarray(crop.resize((M_OUT_W, out_h), Image.LANCZOS)).astype(np.float32); del crop
+    inside = np.ones(v.shape, dtype=bool)
+    out, flat = to_softlight(v, inside)
+    out_img.parent.mkdir(parents=True, exist_ok=True)
+    Image.fromarray(out).save(out_img, quality=72, method=6)
+    meta = dict(lon0=lon0, lon1=lon1, lat0=lat0, lat1=lat1, w=M_OUT_W, h=out_h, flat=flat,
+                source="Natural Earth 1:10m Shaded Relief (SR_HR), public domain")
+    out_meta.write_text(json.dumps(meta, ensure_ascii=False, indent=1), encoding="utf-8")
+    print("明朝地形晕渲", out_img, meta, round(out_img.stat().st_size / 1024), "KB")
+
+
 if __name__ == "__main__":
-    main()
+    main_equirect() if "--equirect" in sys.argv else main()

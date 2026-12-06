@@ -30,6 +30,8 @@ jobs:
         run: python tools/fetch_assets.py ${{ inputs.target == '全部' && '' || '--qing' }}
       - name: 地形晕渲（Natural Earth 1:1000 万，已有则跳过）
         run: python tools/relief.py
+      - name: 明朝地形晕渲（等经纬度，已有则跳过）
+        run: python tools/relief.py --equirect
       - name: 今日中国国界（Natural Earth 中国视角，已有则跳过）
         run: python tools/modern_border.py
       - name: 重新生成清朝网页（登记新画像、地形与国界）
