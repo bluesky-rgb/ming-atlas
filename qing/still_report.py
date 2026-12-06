@@ -77,6 +77,7 @@ for ci, c in enumerate(story['chapters'], 1):
                 for k, sen in enumerate(re.findall(r'[^。；！？]+[。；！？”]*', txt)):
                     su = at(pos); pos += len(sen)
                     if k and su - max([0] + [x for x in ev if x <= su]) >= 6: ev.append(su)
+        if any(a.get('recap') for a in g['a']): ev += [x * d / 20 for x in range(21)]  # 终章回顾全程都在动
         pts = sorted([0] + ev + [d]); gaps = [b - a for a, b in zip(pts, pts[1:])]
         rows.append((key, d, max(gaps), sum(x for x in gaps if x > 8), txt[:28]))
 

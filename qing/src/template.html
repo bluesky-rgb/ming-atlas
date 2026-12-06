@@ -108,7 +108,7 @@ button,select{font:inherit;color:inherit}
 .termchip.on{opacity:1;transform:none}.termchip b{display:block;color:#a8281e;font-size:16px;font-weight:900;letter-spacing:.08em}.termchip span{display:block;font-size:13.5px;line-height:1.6}
 .who.swap{animation:swap .6s ease-out}@keyframes swap{0%{transform:translateX(-10px);opacity:.3}100%{transform:none;opacity:1}}
 .quote{position:absolute;left:50%;top:20%;transform:translate(-50%,8px);max-width:min(720px,86%);text-align:center;pointer-events:none;opacity:0;transition:opacity .5s,transform .5s;z-index:2}
-.quote.on{opacity:1;transform:translate(-50%,0)}.quote p{display:inline-block;margin:0;padding:10px 22px;background:rgba(243,232,210,.93);border-top:2px solid #7a2018;border-bottom:2px solid #7a2018;color:#3a1712;font-size:clamp(18px,2.2vw,28px);font-weight:900;line-height:1.6;letter-spacing:.06em;box-shadow:0 6px 20px rgba(0,0,0,.18)}
+.quote.on{opacity:1;transform:translate(-50%,0)}.quote.theme p{background:#1d1613;color:#f3e8d2;border-color:#c9a25a;letter-spacing:.1em;font-size:clamp(16px,1.9vw,24px);white-space:nowrap}.quote.theme p::before{content:'主线';display:block;font-size:.5em;color:#c9a25a;letter-spacing:.4em;margin-bottom:2px}.quote p{display:inline-block;margin:0;padding:10px 22px;background:rgba(243,232,210,.93);border-top:2px solid #7a2018;border-bottom:2px solid #7a2018;color:#3a1712;font-size:clamp(18px,2.2vw,28px);font-weight:900;line-height:1.6;letter-spacing:.06em;box-shadow:0 6px 20px rgba(0,0,0,.18)}
 @media(max-width:600px){.termchip{top:auto;bottom:calc(33% + 8px);left:8px;max-width:70%}.termchip span{font-size:12.5px}.quote{top:26%}.quote p{font-size:16px;padding:6px 12px}}
 .toast{position:absolute;left:50%;top:14px;transform:translateX(-50%);background:#5a1f18;border:1px solid var(--gold);padding:8px 16px;font-size:14px;opacity:0;transition:.3s;pointer-events:none;z-index:6;max-width:90%}.toast.on{opacity:1}
 .start{position:absolute;inset:0;display:grid;place-items:center;background:rgba(29,22,19,.55);z-index:5}
@@ -221,7 +221,7 @@ button,select{font:inherit;color:inherit}
   .sub{font-size:14px;line-height:1.55;padding:6px 10px;bottom:6px;width:96%}.cbar{gap:6px;padding:6px 8px}.time{display:none}
   .now .yr{display:none}.now b{font-size:28px}.now .reign{font-size:13px;padding:1px 6px}
 }
-@media(max-width:480px){.intro p{white-space:nowrap;font-size:14px}.chips{display:none}.cbar{justify-content:space-between}.brand h1{display:none}.steps{top:8px;right:8px;width:64%;padding:6px 10px}.hasSteps .who{display:none}.steps li{font-size:12px;padding:2px 0}.steps h4{font-size:13px;margin-bottom:2px}.who{transform:scale(.85);transform-origin:0 0;left:8px;top:8px}.who.on{transform:scale(.85)}.mcard{right:8px;top:8px;transform:scale(.85);transform-origin:100% 0}.intro h3{font-size:30px}.curve{height:92px}
+@media(max-width:480px){.intro p{white-space:nowrap;font-size:14px}.chips{display:none}.cbar{justify-content:space-between}.brand h1{display:none}.steps{top:8px;right:8px;width:64%;padding:6px 10px}.hasSteps .who{display:none}.hasCard .who{display:none}.steps li{font-size:12px;padding:2px 0}.steps h4{font-size:13px;margin-bottom:2px}.who{transform:scale(.85);transform-origin:0 0;left:8px;top:8px}.who.on{transform:scale(.85)}.mcard{right:8px;top:8px;transform:scale(.85);transform-origin:100% 0}.intro h3{font-size:30px}.curve{height:92px}
 }
 </style>
 <div class="seek" id="seek" title="点击跳转"></div>
@@ -717,7 +717,9 @@ function syncFor(i) {
   PEOPLE_KEYS.forEach(w => { let j = MT.indexOf(w); while (j >= 0) { if (!pused.slice(j, j + w.length).some(Boolean)) { for (let x = j; x < j + w.length; x++) pused[x] = true; people.push({ u: uAt(j), p: PEOPLE[w] }); } j = MT.indexOf(w, j + w.length); } });
   people.sort((a, b) => a.u - b.u);
   const terms = []; termsOf(txt).forEach(([j, , w]) => { if (TERM_FIRST[w] === i && !terms.some(x => x.w === w)) terms.push({ u: uAt(j), w }); });
-  let from = 0; const fx = (sg.fx || []).map(f => { const j = f.w ? txt.indexOf(f.w, from) : -1; if (j >= 0) from = j + 1; const fu = j >= 0 ? Math.max(0, uAt(j) - .2 / d) : (f.d ?? .1); const q = pt(f.to || f.at || (f.cities && f.cities[0])); if (q) beats.push({ u: fu, q }); return { ...f, u: fu }; });
+  let from = 0; const fx = (sg.fx || []).map(f => { let j = f.w ? txt.indexOf(f.w, from) : -1; if (f.w && j < 0) j = txt.indexOf(f.w); if (j >= 0) from = j + 1; const fu = j >= 0 ? Math.max(0, uAt(j) - .2 / d) : (f.d ?? .1); const q = pt(f.to || f.at || (f.cities && f.cities[0])); if (q) beats.push({ u: fu, q }); return { ...f, u: fu }; });
+  fx.forEach(f => { if (f.k === 'quote' || f.k === 'theme') quotes.push({ u: f.u, u2: f.u + (f.dur || 4.5) / d, q: f.text, theme: f.k === 'theme' }); });
+  quotes.sort((a, b) => a.u - b.u);
   const steps = (sg.steps || []).map(x => x[1]);
   const all = [...beats.map(b => b.u), ...years.map(y => y.u), ...feats.map(f => f.u), ...quotes.map(q => q.u), ...people.map(p => p.u), ...terms.map(x => x.u), ...steps, ...[...acts.values()].map(v => v.d)].sort((a, b) => a - b);
   const fa = sg.a.find(a => !a.auto && (a.c || a.b || a.x || a.ring || a.at || a.r)), fq = fa ? pt(fa.c || fa.b || fa.x || fa.ring || fa.at || fa.r[fa.r.length - 1]) : null, idle = [];
@@ -730,7 +732,7 @@ const actD = (a, sy) => { const v = sy && sy.acts.get(a); return v ? v.d : (a.d 
 
 /* ---------- 动作特效：让旁白里的动词（入关、攻陷、割让、称帝、退位……）在地图上动起来 ----------
    story.json 每段可写 fx 列表，k 为特效种类，w 为触发词（念到时播放）。 */
-const FXC = { qing: '#a8281e', ming: '#7a5a2a', rebel: '#d06a24', taiping: '#c98a1a', west: '#2f5d8a', ru: '#4a6b3a', jp: '#6e5aa0', fr: '#3f5f7a', rev: '#2f6f5f', neutral: '#2a1f19', gold: '#b8892f' };
+const FXC = { qing: '#a8281e', ming: '#7a5a2a', rebel: '#d06a24', taiping: '#c98a1a', west: '#2f5d8a', ru: '#4a6b3a', jp: '#6e5aa0', fr: '#3f5f7a', rev: '#2f6f5f', neutral: '#2a1f19', gold: '#b8892f', gray: '#6b5f55' };
 const col = c => FXC[c] || c || FXC.neutral;
 function arcPt(a, b, f, bend = .18) { const mx = (a[0] + b[0]) / 2, my = (a[1] + b[1]) / 2, dx = b[0] - a[0], dy = b[1] - a[1], cx = mx - dy * bend, cy = my + dx * bend, g = 1 - f; return [g * g * a[0] + 2 * g * f * cx + f * f * b[0], g * g * a[1] + 2 * g * f * cy + f * f * b[1]]; }
 function chip(txt, x, y, c, a = 1) { if (a <= 0) return; ctx.globalAlpha = a; ctx.font = `900 ${W < 600 ? 12 : 14}px ${FONT()}`; const w = ctx.measureText(txt).width + 14; ctx.fillStyle = c; ctx.fillRect(x - w / 2, y - 12, w, 22); ctx.fillStyle = '#fff'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.fillText(txt, x, y); ctx.globalAlpha = 1; }
@@ -738,14 +740,15 @@ function fxToken(x, y, c, ch, a = 1, r = 13) { ctx.globalAlpha = a; ctx.fillStyl
 function flag(x, y, c, a = 1) { ctx.globalAlpha = a; ctx.strokeStyle = '#2a1f19'; ctx.lineWidth = 2; ctx.beginPath(); ctx.moveTo(x, y); ctx.lineTo(x, y - 24); ctx.stroke(); ctx.fillStyle = c; ctx.beginPath(); ctx.moveTo(x, y - 24); ctx.lineTo(x + 15, y - 19); ctx.lineTo(x, y - 14); ctx.closePath(); ctx.fill(); ctx.globalAlpha = 1; }
 function seal(txt, x, y, c, k, age = 0) {
   const sc = k < .25 ? 1.8 - 3.2 * k : 1 + .06 * Math.sin((k - .25) * 30) * Math.max(0, 1 - (k - .25) * 4), n = [...txt].length, fs = W < 600 ? 14 : 18;
-  const w = n * fs + 16, h = fs + 14, dim = clamp((age - 4) / 1.2); ctx.save(); ctx.translate(x, y); ctx.scale(sc * (1 - .2 * dim), sc * (1 - .2 * dim)); ctx.rotate(-.06); ctx.globalAlpha = Math.min(1, k * 5) * (1 - .5 * dim);
+  const w = n * fs + 16, h = fs + 14, dim = clamp((age - 4) / 1.2), base = ctx.globalAlpha; ctx.save(); ctx.translate(x, y); ctx.scale(sc * (1 - .2 * dim), sc * (1 - .2 * dim)); ctx.rotate(-.06); ctx.globalAlpha = base * Math.min(1, k * 5) * (1 - .5 * dim);
   ctx.fillStyle = c; ctx.fillRect(-w / 2, -h / 2, w, h); ctx.strokeStyle = '#f3e8d2'; ctx.lineWidth = 2; ctx.strokeRect(-w / 2 + 4, -h / 2 + 4, w - 8, h - 8);
   ctx.fillStyle = '#fff'; ctx.font = `900 ${fs}px ${FONT()}`; ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.fillText(txt, 0, 1); ctx.restore(); ctx.globalAlpha = 1;
 }
 const chipA = (age, start, life = 3.2) => Math.min(1, (age - start) * 3) * (age > start + life ? Math.max(0, 1 - (age - start - life) / .6) : 1);
 function drawFx(sy, u, d, t) {
   if (!sy.fx.length) return;
-  const flags = {};
+  const flags = {}, sealU = sy.fx.filter(f => f.k === 'rise' || f.k === 'death').map(f => f.u);
+  const gone = f => { const nx = sealU.find(v => v > f.u + 1e-6); return nx === undefined ? 1 : 1 - clamp(((u - nx) * d - .3) / .6); };  // 下一枚印章落下后，这一枚淡出
   sy.fx.forEach((f, idx) => {
     const age = (u - f.u) * d; if (age < 0) return;
     const A = pt(f.from), B = pt(f.to), C0 = pt(f.at), dn = f.dur || 2.2, k = clamp(age / dn), e = ezio(k);
@@ -758,7 +761,7 @@ function drawFx(sy, u, d, t) {
       fxToken(q[0], q[1], c, f.ch || (f.who || '')[0], k < 1 ? 1 : Math.max(.75, 1 - (age - dn) * .1)); if (f.chip !== '') chip(f.chip || f.w, q[0], q[1] - 28, c, chipA(age, 0, dn + .8));
     } else if (f.k === 'attack' || f.k === 'threat') {  // 进攻（箭头冲击、城头换旗） / 对峙（虚线箭头逼近）
       if (!A || !B) return; const pA = [X(A), Yp(A)], pB = [X(B), Yp(B)], th = f.k === 'threat', kk = clamp(age / (th ? 1.6 : .9)) * (th ? .72 : 1);
-      ctx.save(); ctx.strokeStyle = col(f.c); ctx.fillStyle = col(f.c); ctx.lineWidth = th ? 4 : 7; ctx.lineCap = 'round'; ctx.globalAlpha = th ? .55 + .35 * Math.sin(t * 6) : .9;
+      ctx.save(); ctx.strokeStyle = col(f.c); ctx.fillStyle = col(f.c); ctx.lineWidth = th ? 4 : 7; ctx.lineCap = 'round'; ctx.globalAlpha = th ? .55 + .35 * Math.sin(t * 6) : .9 - .6 * clamp((age - 2.5) / 1);
       if (th) ctx.setLineDash([12, 8]); ctx.beginPath(); for (let j = 0; j <= 20; j++) { const q = arcPt(pA, pB, kk * j / 20, .1); j ? ctx.lineTo(q[0], q[1]) : ctx.moveTo(q[0], q[1]); } ctx.stroke(); ctx.setLineDash([]);
       const h = arcPt(pA, pB, kk, .1), h0 = arcPt(pA, pB, Math.max(0, kk - .03), .1), an = Math.atan2(h[1] - h0[1], h[0] - h0[0]);
       ctx.beginPath(); ctx.moveTo(h[0] + 16 * Math.cos(an), h[1] + 16 * Math.sin(an)); ctx.lineTo(h[0] + 12 * Math.cos(an + 2.4), h[1] + 12 * Math.sin(an + 2.4)); ctx.lineTo(h[0] + 12 * Math.cos(an - 2.4), h[1] + 12 * Math.sin(an - 2.4)); ctx.fill(); ctx.restore();
@@ -767,11 +770,11 @@ function drawFx(sy, u, d, t) {
     } else if (f.k === 'rise') {  // 兴起：建国、称帝、即位、起义 —— 印章落下
       if (!C0) return; const x = X(C0), y = Yp(C0) - (f.dy ?? 34);
       if (age < 1.6) for (let j = 0; j < 3; j++) { const g = (age - j * .25) / 1.2; if (g > 0 && g < 1) { ctx.strokeStyle = col(f.c); ctx.globalAlpha = 1 - g; ctx.lineWidth = 3; ctx.beginPath(); ctx.arc(X(C0), Yp(C0), 8 + g * 46, 0, 7); ctx.stroke(); } } ctx.globalAlpha = 1;
-      seal(f.text || f.w, x, y, col(f.c), clamp(age / 1.2), age);
+      const gA = gone(f); if (gA <= 0) return; ctx.save(); ctx.globalAlpha = gA; seal(f.text || f.w, x, y, col(f.c), clamp(age / 1.2), age); ctx.restore();
     } else if (f.k === 'death') {  // 陨落：墨迹晕开 + 黑印
-      if (!C0) return; const x = X(C0), y = Yp(C0), g = clamp(age / 1.8);
+      if (!C0) return; const x = X(C0), y = Yp(C0), g = clamp(age / 1.8), gA = gone(f); if (gA <= 0) return; ctx.save(); ctx.globalAlpha = gA;
       const gr = ctx.createRadialGradient(x, y, 0, x, y, 16 + g * 40); gr.addColorStop(0, `rgba(20,14,12,${.55 * (1 - g * .4)})`); gr.addColorStop(1, 'rgba(20,14,12,0)');
-      ctx.fillStyle = gr; ctx.beginPath(); ctx.arc(x, y, 16 + g * 40, 0, 7); ctx.fill(); seal(f.text || f.w, x, y - (f.dy ?? 36), '#2a1f19', clamp(age / 1.2), age);
+      ctx.fillStyle = gr; ctx.beginPath(); ctx.arc(x, y, 16 + g * 40, 0, 7); ctx.fill(); seal(f.text || f.w, x, y - (f.dy ?? 36), '#2a1f19', clamp(age / 1.2), age); ctx.restore();
     } else if (f.k === 'surrender') {  // 望风而降 / 相继独立：沿线城市依次插旗
       (f.cities || []).forEach((cty, j) => { const g = age - j * (f.gap || .45); if (g < 0) return; const q = pt(cty); if (!q) return; flags[cty] = f.c;
         if (g < .8) { ctx.strokeStyle = '#f3e8d2'; ctx.globalAlpha = 1 - g / .8; ctx.lineWidth = 3; ctx.beginPath(); ctx.arc(X(q), Yp(q), 8 + g * 30, 0, 7); ctx.stroke(); ctx.globalAlpha = 1; } });
@@ -793,6 +796,35 @@ function drawFx(sy, u, d, t) {
       ctx.fillStyle = col(f.c); ctx.fillRect(q[0] - 13, q[1] - 13, 26, 26); ctx.strokeStyle = '#f3e8d2'; ctx.lineWidth = 1.5; ctx.strokeRect(q[0] - 10, q[1] - 10, 20, 20);
       ctx.fillStyle = '#f3e8d2'; ctx.font = `900 15px ${FONT()}`; ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.fillText(f.ch || '京', q[0], q[1] + 1);
       if (f.chip !== '') chip(f.chip || f.w, q[0], q[1] - 30, col(f.c), chipA(age, 0, 3));
+    } else if (f.k === 'count') {  // 数字跳动
+      const x = C0 ? X(C0) : W / 2, y = C0 ? Yp(C0) : H * .3, kk = ez(clamp(age / 1.6)), a0 = age > (f.dur || 5) ? Math.max(0, 1 - (age - (f.dur || 5)) / .8) : 1; if (a0 <= 0) return;
+      const v = (f.from || 0) + (f.n - (f.from || 0)) * kk, txt = (f.dec ? v.toFixed(f.dec) : Math.round(v).toLocaleString('en-US')) + (f.unit || '');
+      ctx.globalAlpha = a0; ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.font = `900 ${W < 600 ? 30 : 46}px ${FONT()}`;
+      ctx.lineWidth = 6; ctx.strokeStyle = 'rgba(243,232,210,.95)'; ctx.strokeText(txt, x, y); ctx.fillStyle = col(f.c || 'qing'); ctx.fillText(txt, x, y);
+      if (f.label) { ctx.font = `700 ${W < 600 ? 13 : 16}px ${FONT()}`; ctx.lineWidth = 4; ctx.strokeText(f.label, x, y + (W < 600 ? 26 : 36)); ctx.fillStyle = '#2a1f19'; ctx.fillText(f.label, x, y + (W < 600 ? 26 : 36)); } ctx.globalAlpha = 1;
+    } else if (f.k === 'diagram') {  // 制度图：一层层的方框，划掉的一层表示被架空或除掉
+      const a0 = Math.min(1, age * 2) * (age > (f.dur || 7) ? Math.max(0, 1 - (age - (f.dur || 7)) / .8) : 1); if (a0 <= 0) return;
+      const fs = W < 600 ? 12 : 15, rows = f.rows, gap = fs * .5, bh = fs * 1.9, rh = bh + fs * 1.4, cellW = c => Math.max(fs * 2.6, [...c].length * fs * (c.length > 3 ? .95 : 1) + fs * .8);
+      const rowW = r => r.reduce((a, c) => a + cellW(c), 0) + (r.length - 1) * gap, cw = Math.max(...rows.map(rowW), f.title ? [...f.title].length * fs : 0) + 30;
+      const ch = rows.length * rh + (f.title ? fs * 2 : 0) + 10, x0 = W < 600 ? (W - cw) / 2 : W - cw - 18, mc = $('mcard'), y0 = mc && mc.classList.contains('on') ? mc.offsetTop + mc.offsetHeight + 12 : (W < 600 ? 60 : 90);
+      ctx.globalAlpha = a0; ctx.fillStyle = 'rgba(243,232,210,.96)'; ctx.fillRect(x0, y0, cw, ch); ctx.strokeStyle = '#2a1f19'; ctx.lineWidth = 1.5; ctx.strokeRect(x0, y0, cw, ch);
+      ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; let y = y0 + 8;
+      if (f.title) { ctx.font = `900 ${fs}px ${FONT()}`; ctx.fillStyle = '#a8281e'; ctx.fillText(f.title, x0 + cw / 2, y + fs * .7); y += fs * 2; }
+      rows.forEach((row, ri) => { const reveal = clamp((age - .3 - ri * .45) / .4); if (reveal <= 0) return; const tot = rowW(row); let x = x0 + (cw - tot) / 2;
+        const struck = (f.strike || []).includes(ri), sa = struck ? clamp((age - (f.strikeAt ?? 1.8)) / .5) : 0;
+        if (ri > 0) { ctx.strokeStyle = '#6b5a48'; ctx.lineWidth = 1.5; ctx.beginPath(); ctx.moveTo(x0 + cw / 2, y - fs * 1.3); ctx.lineTo(x0 + cw / 2, y); ctx.stroke(); }
+        row.forEach(cell => { const w1 = cellW(cell); ctx.globalAlpha = a0 * reveal * (1 - .55 * sa); ctx.fillStyle = ri === (f.top ?? 0) ? '#a8281e' : '#2a1f19'; ctx.fillRect(x, y, w1, bh); ctx.fillStyle = '#f3e8d2'; ctx.font = `900 ${row.length > 1 ? fs * .9 : fs}px ${FONT()}`; ctx.fillText(cell, x + w1 / 2, y + bh / 2 + 1); x += w1 + gap; });
+        if (sa > 0) { ctx.globalAlpha = a0; ctx.strokeStyle = '#c0281c'; ctx.lineWidth = 4; ctx.beginPath(); const xs = x0 + (cw - tot) / 2 - 6; ctx.moveTo(xs, y + bh / 2); ctx.lineTo(xs + (tot + 12) * sa, y + bh / 2); ctx.stroke(); }
+        y += rh; }); ctx.globalAlpha = 1;
+    } else if (f.k === 'cross') {  // 依次打叉：被杀、被废、失守
+      (f.cities || []).forEach((cty, j) => { const g = age - j * .4, q = pt(cty); if (g < 0 || !q) return; const x = X(q), y = Yp(q), z = 11 * (1 + .6 * Math.max(0, 1 - g * 3));
+        ctx.globalAlpha = Math.min(1, g * 4); ctx.strokeStyle = '#5e130d'; ctx.lineWidth = 5; ctx.beginPath(); ctx.moveTo(x - z, y - z); ctx.lineTo(x + z, y + z); ctx.moveTo(x - z, y + z); ctx.lineTo(x + z, y - z); ctx.stroke(); ctx.globalAlpha = 1;
+        if (f.names && f.names[j]) { ctx.font = `700 ${W < 600 ? 11 : 13}px ${FONT()}`; ctx.fillStyle = '#5e130d'; ctx.textAlign = 'center'; ctx.textBaseline = 'top'; ctx.globalAlpha = Math.min(1, g * 3); ctx.fillText(f.names[j], x, y + 15); ctx.globalAlpha = 1; } });
+      if (f.chip !== '' && C0) chip(f.chip || f.w, X(C0), Yp(C0), '#5e130d', chipA(age, 0, 3.5));
+    } else if (f.k === 'blaze') {  // 一处大火
+      if (!C0) return; const x = X(C0), y = Yp(C0), a0 = Math.min(1, age) * (age > 5 ? Math.max(0, 1 - (age - 5) / 2) : 1);
+      for (let j = 0; j < 9; j++) { const ph = (t * 2.2 + j / 9) % 1, ang = j * .7, r = 4 + 18 * ph; ctx.fillStyle = `rgba(${210 + 40 * (1 - ph) | 0},${90 + 80 * (1 - ph) | 0},30,${a0 * (1 - ph) * .8})`; ctx.beginPath(); ctx.arc(x + 9 * Math.sin(ang + t), y - 30 * ph, r, 0, 7); ctx.fill(); }
+      if (f.chip !== '') chip(f.chip || f.w, x, y + 26, '#a8401e', chipA(age, 0, 3));
     } else if (f.k === 'cede') {  // 割让 / 租借：一块地区先闪红边，再染上对方颜色
       const [x0, y0, x1, y1] = f.area, g = clamp(age / 1.4), pts = f.poly || [[x0, y0], [x1, y0], [x1, y1], [x0, y1]];
       ctx.save(); ctx.beginPath(); pts.forEach((q, j) => j ? ctx.lineTo(X(q), Yp(q)) : ctx.moveTo(X(q), Yp(q))); ctx.closePath();
@@ -921,7 +953,7 @@ function render(now) {
       const g = f.g === 'WALL' ? GEO.WALL : GEO.CANAL; ctx.save(); ctx.globalAlpha = .75 * a; ctx.lineCap = ctx.lineJoin = 'round'; ctx.strokeStyle = f.g === 'WALL' ? '#c9a25a' : '#4d9cc8';
       ctx.lineWidth = 7 + 4 * Math.sin(t * 6); ctx.shadowColor = ctx.strokeStyle; ctx.shadowBlur = 14; ctx.stroke(path(g, false)); ctx.restore(); }); }
   { const qc = $('quote'), qn = sy.quotes.find(m => u >= m.u && u < m.u2);  // 引语卡
-    if (qn) { if (qc.dataset.q !== qn.q) { qc.dataset.q = qn.q; qc.querySelector('p').textContent = `“${qn.q}”`; } qc.classList.add('on'); } else qc.classList.remove('on'); }
+    if (qn) { if (qc.dataset.q !== qn.q) { qc.dataset.q = qn.q; qc.querySelector('p').textContent = qn.theme ? qn.q : `“${qn.q}”`; qc.classList.toggle('theme', !!qn.theme); } qc.classList.add('on'); } else qc.classList.remove('on'); }
   drawFx(sy, u, d, t);
   // 念到的地名：脉冲一下
   sy.ments.forEach(m => { if (u < m.u || !m.q) return; const age = (u - m.u) * d; if (age > 1.3) return; const x = X(m.q), y = Yp(m.q); if (x < 0 || x > W || y < 0 || y > H) return;
@@ -960,6 +992,7 @@ function render(now) {
   } else { stp.classList.remove('on'); $('mapwrap').classList.remove('hasSteps'); }
   const mc = $('mcard');
   if (card && !s.steps) { mc.querySelector('b').textContent = card[0]; mc.querySelector('span').textContent = card[1]; mc.classList.add('on'); } else mc.classList.remove('on');
+  $('mapwrap').classList.toggle('hasCard', mc.classList.contains('on'));
 
   // subtitle
   const TT = eng.mode === 'files' && TIMES[s.key];
