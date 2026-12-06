@@ -57,11 +57,19 @@ def render():
 
 html = render()
 
+import re
+def visible_text(h):
+    """去掉 CSS/JS 注释后的模板文字（注释里的字不会显示，不必放进字体）。"""
+    h = re.sub(r"/\*[\s\S]*?\*/", "", h)
+    return re.sub(r"(?<![:'\"\\])//[^\n]*", "", h)
+# 需要字体覆盖的字：模板（去掉注释）+ 全部数据
+SHOWN = visible_text((SRC / 'template.html').read_text(encoding='utf-8')) + json.dumps(story, ensure_ascii=False) + json.dumps(geo, ensure_ascii=False)
+
 if '--fonts' in sys.argv:  # 按页面用字重新裁剪思源宋体（SIL OFL 1.1）
     from fontTools.ttLib import TTFont, TTCollection
     from fontTools import subset
     noto = Path('/usr/share/fonts/opentype/noto')
-    chars = {ch for ch in html if ord(ch) > 127} | {chr(i) for i in range(32, 127)} | set('，。、；：？！“”‘’（）《》—…·「」【】〔〕')
+    chars = {ch for ch in SHOWN if ord(ch) > 127} | {chr(i) for i in range(32, 127)} | set('，。、；：？！“”‘’（）《》—…·「」【】〔〕')
     (HERE / 'fonts').mkdir(exist_ok=True)
     for w, name in [(500, 'NotoSerifCJK-Medium.ttc'), (700, 'NotoSerifCJK-Bold.ttc'), (900, 'NotoSerifCJK-Black.ttc')]:
         col = TTCollection(noto / name)
@@ -79,7 +87,7 @@ print('qing/index.html', len(html))
 try:
     from fontTools.ttLib import TTFont
     cmap = TTFont(HERE / 'fonts' / 'qing-serif-500.woff').getBestCmap()
-    miss = sorted({ch for ch in html if (0x3000 <= ord(ch) <= 0x9FFF or 0xFF00 <= ord(ch) <= 0xFFEF) and ord(ch) not in cmap})
+    miss = sorted({ch for ch in SHOWN if (0x3000 <= ord(ch) <= 0x9FFF or 0xFF00 <= ord(ch) <= 0xFFEF) and ord(ch) not in cmap})
     print('字体缺字:', ''.join(miss) + '  → 运行 python qing/build.py --fonts' if miss else '无')
     if miss: problems.append('字体缺字')
 except ImportError:
