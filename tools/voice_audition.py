@@ -53,11 +53,24 @@ CANDIDATES = [
 ]
 
 
+# 第 1 轮：全部音色海选；第 2 轮（决选）：第 1 轮综合分前几名 + 实时模型，换三段新文字，AI 听感评三次取平均
+ROUND = 2
+FINALISTS = [
+    ("final-verse", "gpt-4o-mini-tts", "verse", "第 1 轮综合第 1"),
+    ("final-echo", "gpt-4o-mini-tts", "echo", "第 1 轮综合第 2"),
+    ("final-marin", "gpt-4o-mini-tts", "marin", "第 1 轮综合第 3，官方推荐"),
+    ("final-cedar", "gpt-4o-mini-tts", "cedar", "第 1 轮综合第 4，官方推荐"),
+    ("final-rt-cedar", "gpt-realtime-2.1-mini", "cedar", "实时模型中最好；2027-01-06 后补录只能用它"),
+]
+JUDGE_TIMES = 3 if ROUND == 2 else 1
+
+
 def pick_text():
     segs = [(f"c{ci:02d}_s{si:02d}", s["text"]) for ci, c in enumerate(STORY["chapters"], 1) for si, s in enumerate(c["segs"], 1)]
     find = lambda kw: next(t for k, t in segs if kw in t)
-    parts = [segs[0][1], find("十岁的万历皇帝即位"), find("煤山")]
-    return parts
+    if ROUND == 2:  # 战役、人名地名密集、数字多的段落
+        return [find("鄱阳湖决战"), find("号称五十万"), find("宦官郑和率领")]
+    return [segs[0][1], find("十岁的万历皇帝即位"), find("煤山")]
 
 
 PARTS = pick_text()
@@ -145,7 +158,7 @@ def main():
     tts.clean_key()
     client = OpenAI()
     results = []
-    for cid, model, voice, note in CANDIDATES:
+    for cid, model, voice, note in (FINALISTS if ROUND == 2 else CANDIDATES):
         path = OUT / f"{cid}.mp3"
         res = {"id": cid, "model": model, "voice": voice, "note": note}
         log(f"== {cid}: {model} / {voice}")
@@ -160,8 +173,20 @@ def main():
             res["rate"] = round(len(HAN(TEXT)) / (res["duration"] / 60)) if res["duration"] else None
             res.update(fidelity(client, path))
             try:
-                res["judge"] = judge(client, path)
-                log(f"   AI 听感：{res['judge']}")
+                js = []
+                for _ in range(JUDGE_TIMES):
+                    try:
+                        js.append(judge(client, path))
+                    except Exception as e:  # 单次解析失败不影响其他次
+                        log("   AI 听感一次失败：", tts.redact(e))
+                if not js:
+                    raise RuntimeError("AI 听感全部失败")
+                keys = ["mandarin", "accent", "natural", "rhythm", "fit", "avg"]
+                res["judge"] = {k: round(sum(float(j[k]) for j in js) / len(js), 1) for k in keys}
+                res["judge"]["misread"] = sorted({w for j in js for w in (j.get("misread") or [])})
+                res["judge"]["comment"] = " / ".join(j.get("comment", "") for j in js)
+                res["judge"]["times"] = len(js)
+                log(f"   AI 听感（{len(js)} 次平均）：{res['judge']}")
             except Exception as e:
                 res["judge_error"] = tts.redact(f"{type(e).__name__}: {e}")[:300]
                 log("   AI 听感失败：", res["judge_error"])
@@ -183,7 +208,7 @@ def main():
         # 综合分：AI 听感均分（满分 10）占 60%，读音忠实度占 40%
         r["score"] = round(0.6 * float(jg.get("avg", 0)) + 0.4 * 10 * r["faithful"], 2)
     results.sort(key=lambda r: -(r.get("score") or -1))
-    report = {"text": TEXT, "parts": PARTS, "instructions": CFG["instructions"],
+    report = {"round": ROUND, "text": TEXT, "parts": PARTS, "instructions": CFG["instructions"],
               "generated": time.strftime("%Y-%m-%d %H:%M UTC", time.gmtime()), "results": results}
     (ROOT / "data").mkdir(exist_ok=True)
     (ROOT / "data" / "voice_report.json").write_text(json.dumps(report, ensure_ascii=False, indent=1), encoding="utf-8")
@@ -221,7 +246,7 @@ tr.hd td{{color:#c9a25a;font-size:13px}}tr.df td{{border-top:0;padding-top:0;col
 .ok,.warn{{display:inline-block;margin-top:4px;font-size:12px;padding:0 8px;border-radius:2px}}.ok{{background:#2f4a2a;color:#cfe8c2}}.warn{{background:#5a1f18;color:#f2c9b8}}
 @media(max-width:700px){{table,tbody,tr,td{{display:block}}td{{border:0;padding:4px 0}}tr{{border-top:1px solid #4a3a30;padding:10px 0}}tr.df{{border:0}}}}
 a{{color:#c9a25a}}</style></head><body><main>
-<h1>配音试音</h1><p>同一段旁白，用不同音色各读一遍。请戴耳机听，挑一个最像纪录片旁白、听着最舒服的。生成时间：{e(rep['generated'])}</p>
+<h1>配音试音{'（决选）' if rep.get('round') == 2 else ''}</h1><p>同一段旁白，用不同音色各读一遍。{'这是决选轮：第 1 轮 17 个音色里综合分最高的几个，换了三段更难读的文字，AI 听感评三次取平均。' if rep.get('round') == 2 else ''}请戴耳机听，挑一个最像纪录片旁白、听着最舒服的。生成时间：{e(rep['generated'])}</p>
 <h2>试读的文字</h2><div class="txt">{''.join(f'<p>{e(x)}</p>' for x in rep['parts'])}</div>
 <h2>朗读要求</h2><div class="txt"><p>{e(rep['instructions'])}</p></div>
 <h2>候选音色（按综合分排序）</h2><table><tr class="hd"><td>音色</td><td>试听</td><td>AI 听感</td><td>读音忠实度</td><td>语速</td><td>停顿</td></tr>{''.join(rows)}</table>

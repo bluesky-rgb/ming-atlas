@@ -50,7 +50,7 @@ jobs:
         if: steps.key.outputs.ok == 'true' && steps.ready.outputs.ok == 'true'
         run: |
           sudo apt-get update -qq && sudo apt-get install -y -qq ffmpeg
-          pip install openai websockets
+          pip install openai websockets pypinyin
           mkdir -p web/audio
           gh release download audio -D web/audio --clobber || echo "还没有配音，全部生成"
       - name: 生成配音和逐字时间表

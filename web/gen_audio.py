@@ -137,7 +137,7 @@ def main():
 
     print(f"音色：{cfg['model']} / {cfg['voice']}")
     print(f"共 {len(jobs)} 段，{sum(len(t) for _, t in jobs)} 字，输出到 {out.resolve()}")
-    low = []
+    low, suspect = [], []
     for n, (name, text) in enumerate(jobs, 1):
         tag = f"[{n}/{len(jobs)}] {name}"
         path = out / f"{name}.mp3"
@@ -167,13 +167,40 @@ def main():
         if not res:
             continue
         words, duration = res
+        # 质量把关：按拼音比对原稿和识别结果，读错、漏读或擅自加话时重录，最多再录 2 次，取最好的一版
+        chk = tts.pinyin_check(text, "".join(w for w, _, _ in words))
+        if chk and made and not args.timing_only:
+            best = (chk[0] - chk[1], path.read_bytes(), words, duration, chk)
+            tries = 0
+            while (chk[0] < 0.97 or chk[1] > 0.03) and tries < 2:
+                tries += 1
+                print(f"{tag} 读音忠实度 {chk[0]:.1%}、多出 {chk[1]:.1%}（{'；'.join(chk[2][:4])}），重录第 {tries} 次")
+                if not retry(f"{tag} 重录", speak):
+                    break
+                r2 = retry(f"{tag} 识别", lambda: transcribe(client, path, text))
+                if not r2:
+                    break
+                words, duration = r2
+                chk = tts.pinyin_check(text, "".join(w for w, _, _ in words))
+                if chk[0] - chk[1] > best[0]:
+                    best = (chk[0] - chk[1], path.read_bytes(), words, duration, chk)
+            if best[1] != path.read_bytes():
+                path.write_bytes(best[1])
+            _, _, words, duration, chk = best
         times, ratio = align(text, words, duration)
         timing[name] = {"text": text, "t": times}
+        if chk:
+            timing[name]["q"] = round(chk[0], 3)
+            if chk[0] < 0.97 or chk[1] > 0.03:
+                suspect.append(f"{name}（{chk[0]:.0%}：{'；'.join(chk[2][:3])}）")
         tpath.write_text(json.dumps(timing, ensure_ascii=False, separators=(",", ":")), encoding="utf-8")
-        print(f"{tag} 时间表 ✓ 对上 {ratio:.0%}")
+        print(f"{tag} 时间表 ✓ 对上 {ratio:.0%}" + (f"，读音忠实度 {chk[0]:.1%}" if chk else ""))
         if ratio < 0.6:
             low.append(name)
 
+    if suspect:
+        print("以下段落重录后仍可能有读错或多读，建议人工听一下：", "；".join(suspect))
+        (out / "suspect.txt").write_text("\n".join(suspect), encoding="utf-8")
     if low:
         print("以下段落识别结果和原稿差别较大，高亮可能不准，可以试试 --only 某段 --force 重新生成：", " ".join(low))
     print(f"完成。把 {out}/ 里的 mp3 和 timing.json 一起导入网页。")

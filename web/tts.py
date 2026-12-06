@@ -42,6 +42,8 @@ def load_cfg(path=None):
 
 def speak(client, cfg, text, path, voice=None, model=None):
     """生成 path（.mp3）。返回实时接口收到的事件统计（便于排查），语音接口返回 None。"""
+    for a, b in (cfg.get("pron") or {}).items():  # 读音替换，只影响送去朗读的文字
+        text = text.replace(a, b)
     model = model or cfg["model"]
     voice = voice or cfg["voice"]
     path = Path(path)
@@ -112,3 +114,22 @@ def normalize(path, lufs=-16):
                     "-c:a", "libmp3lame", "-b:a", "128k", str(tmp)], check=True)
     tmp.replace(path)
     return True
+
+
+def pinyin_check(script, heard):
+    """按拼音比对原稿和识别结果，返回 (忠实度, 多出比例, 差异列表)；没装 pypinyin 时返回 None。"""
+    try:
+        from pypinyin import lazy_pinyin
+    except ImportError:
+        return None
+    import difflib
+    num = set("〇零一二两三四五六七八九十百千万亿")
+    han = lambda t: [c for c in t if "\u4e00" <= c <= "\u9fff" and c not in num]
+    ca, cb = han(script), han(heard)
+    a, b = lazy_pinyin("".join(ca)), lazy_pinyin("".join(cb))
+    if not a:
+        return 1.0, 0.0, []
+    sm = difflib.SequenceMatcher(None, a, b, autojunk=False)
+    matched = sum(m.size for m in sm.get_matching_blocks())
+    diffs = [f"{''.join(ca[i1:i2]) or '∅'}→{''.join(cb[j1:j2]) or '∅'}" for op, i1, i2, j1, j2 in sm.get_opcodes() if op != "equal"]
+    return matched / len(a), max(0, len(b) - matched) / len(a), diffs[:10]
