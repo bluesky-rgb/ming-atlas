@@ -61,7 +61,7 @@ for ci, c in enumerate(story['chapters'], 1):
             j = txt.find(x[1]) if isinstance(x[1], str) else -1
             ev.append(at(j) if j >= 0 else (x[1] if not isinstance(x[1], str) else .5) * d)
         if not before:
-            ev += [at(m.start()) for m in re.finditer(r'1[5-9]\d\d年(?!代)', txt)]
+            ev += [at(m.start()) for m in re.finditer(r'(1[5-9]\d\d)年(?!代)', txt) if g['y'] - 10 <= int(m.group(1)) <= g.get('y2', g['y']) + 10]
             ev += [at(MT.find(w)) for w in ['长城', '运河'] + RIV if w in MT]
             ev += [at(m.start()) for m in re.finditer(r'“[^”]{4,40}”', txt)]
             ev += [at(MT.find(w)) for w in people if len(w) >= 2 and w in MT]

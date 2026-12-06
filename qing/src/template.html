@@ -104,12 +104,22 @@ button,select{font:inherit;color:inherit}
 .steps li::before{content:counter(st);flex:none;width:20px;height:20px;border-radius:50%;background:#26313e;color:#cdb68f;display:grid;place-items:center;font-size:12px;font-weight:700}
 @media(max-width:600px){.steps li:not(.cur){height:0;padding:0;overflow:hidden;opacity:0}.steps h4{font-size:13px;margin-bottom:2px}.steps h4::after{content:attr(data-n);margin-left:6px;color:#8f7f6a;font-weight:500}}
 .steps li.on{color:#f6e7c8}.steps li.nomap::before{background:#4a3a1a;color:#f3c867}.steps li.on.nomap::before{background:#b8860b;color:#fff}.steps li.on::before{background:var(--red);color:#fff}.steps li.cur{font-weight:700}
+.recap{position:absolute;inset:0;display:grid;place-items:center;background:rgba(29,22,19,.45);opacity:0;pointer-events:none;transition:opacity .45s;z-index:4}
+.recap.on{opacity:1;pointer-events:auto;cursor:pointer}.recap .box{background:#f3e8d2;color:#2a1f19;border:2px solid #2a1f19;box-shadow:0 0 0 5px #f3e8d2,0 0 0 6px #2a1f19,0 12px 40px rgba(0,0,0,.35);padding:18px 26px 16px;max-width:min(520px,88%)}
+.recap small{color:#a8281e;font-weight:900;letter-spacing:.25em;font-size:13px}.recap h4{margin:2px 0 10px;font-size:clamp(22px,2.6vw,30px);font-weight:900;letter-spacing:.08em}
+.recap ul{margin:0;padding:0;list-style:none}.recap li{position:relative;padding:5px 0 5px 22px;font-size:clamp(14px,1.5vw,17px);line-height:1.55;opacity:0;transform:translateX(-6px);transition:.4s}.recap li.on{opacity:1;transform:none}
+.recap li::before{content:'';position:absolute;left:4px;top:13px;width:8px;height:8px;background:#a8281e;transform:rotate(45deg)}
+.recap .th{margin:10px 0 0;font-size:13px;color:#6b5a48}.recap .th b{display:inline-block;margin-right:6px;padding:1px 8px;background:#2a1f19;color:#f3e8d2;font-size:12px;letter-spacing:.1em}
+.recap .nx{margin:8px 0 0;font-size:13px;color:#a8281e;font-weight:700}.recap .bar{display:block;height:3px;background:#d9c8aa;margin-top:10px}.recap .bar b{display:block;height:100%;width:0;background:#a8281e}
+.prevcap{position:absolute;left:16px;top:118px;width:min(300px,62%);background:rgba(29,22,19,.92);color:#efe4cf;border:1px solid #c9a25a;padding:8px 12px 10px;opacity:0;transform:translateX(-8px);transition:.45s;pointer-events:none;z-index:3}
+.prevcap.on{opacity:1;transform:none}.prevcap small{color:#c9a25a;font-weight:900;letter-spacing:.2em;font-size:12px}.prevcap h5{margin:2px 0 4px;font-size:15px}.prevcap ul{margin:0;padding-left:16px;font-size:13px;line-height:1.6;color:#d9c8aa}
+@media(max-width:600px){.prevcap{top:auto;bottom:calc(33% + 8px);left:8px}.recap .box{padding:14px 16px}}
 .termchip{position:absolute;left:16px;top:118px;max-width:min(300px,60%);background:rgba(243,232,210,.95);color:#2a1f19;border-left:4px solid #a8281e;padding:7px 12px 8px;box-shadow:0 4px 14px rgba(0,0,0,.18);opacity:0;transform:translateX(-8px);transition:.4s;pointer-events:none;z-index:2}
 .termchip.on{opacity:1;transform:none}.termchip b{display:block;color:#a8281e;font-size:16px;font-weight:900;letter-spacing:.08em}.termchip span{display:block;font-size:13.5px;line-height:1.6}
 .who.swap{animation:swap .6s ease-out}@keyframes swap{0%{transform:translateX(-10px);opacity:.3}100%{transform:none;opacity:1}}
 .quote{position:absolute;left:50%;top:20%;transform:translate(-50%,8px);max-width:min(720px,86%);text-align:center;pointer-events:none;opacity:0;transition:opacity .5s,transform .5s;z-index:2}
 .quote.on{opacity:1;transform:translate(-50%,0)}.quote.theme p{background:#1d1613;color:#f3e8d2;border-color:#c9a25a;letter-spacing:.1em;font-size:clamp(16px,1.9vw,24px);white-space:nowrap}.quote.theme p::before{content:'主线';display:block;font-size:.5em;color:#c9a25a;letter-spacing:.4em;margin-bottom:2px}.quote p{display:inline-block;margin:0;padding:10px 22px;background:rgba(243,232,210,.93);border-top:2px solid #7a2018;border-bottom:2px solid #7a2018;color:#3a1712;font-size:clamp(18px,2.2vw,28px);font-weight:900;line-height:1.6;letter-spacing:.06em;box-shadow:0 6px 20px rgba(0,0,0,.18)}
-@media(max-width:600px){.termchip{top:auto;bottom:calc(33% + 8px);left:8px;max-width:70%}.termchip span{font-size:12.5px}.quote{top:26%}.quote p{font-size:16px;padding:6px 12px}}
+@media(max-width:600px){.termchip{top:auto;bottom:calc(33% + 8px);left:8px;max-width:70%}.termchip span{font-size:12.5px}.quote{top:26%}.hasCard .quote{top:40%}.quote p{font-size:16px;padding:6px 12px}}
 .toast{position:absolute;left:50%;top:14px;transform:translateX(-50%);background:#5a1f18;border:1px solid var(--gold);padding:8px 16px;font-size:14px;opacity:0;transition:.3s;pointer-events:none;z-index:6;max-width:90%}.toast.on{opacity:1}
 .start{position:absolute;inset:0;display:grid;place-items:center;background:rgba(29,22,19,.55);z-index:5}
 .start .box{background:var(--ink);border:1px solid var(--gold);padding:30px 38px;text-align:center;max-width:min(520px,90%)}
@@ -129,6 +139,8 @@ button,select{font:inherit;color:inherit}
 
     <div class="toast" id="toast"></div>
     <div class="quote" id="quote" aria-hidden="true"><p></p></div>
+    <div class="recap" id="recap" role="dialog" aria-live="polite"><div class="box"><small></small><h4></h4><ul></ul><p class="th"></p><p class="nx"></p><i class="bar"><b></b></i></div></div>
+    <div class="prevcap" id="prevcap" aria-live="polite"><small>前情提要</small><h5></h5><ul></ul></div>
     <div class="termchip" id="termchip" aria-hidden="true"><b></b><span></span></div>
     <div class="lyr" id="lyr" aria-label="全文稿"><div class="sc" id="lsc"></div><button class="back" id="lback">回到当前 ↓</button></div>
     <div class="gloss" id="gloss" role="dialog" aria-live="polite"><button id="glx" aria-label="关闭">×</button><b></b><p></p></div>
@@ -708,7 +720,7 @@ function syncFor(i) {
   const ments = [], used = new Array(L).fill(false);
   PLACE_KEYS.forEach(k => names(k).forEach(w => { let j = MT.indexOf(w); while (j >= 0) { if (!used.slice(j, j + w.length).some(Boolean)) { for (let x = j; x < j + w.length; x++) used[x] = true; ments.push({ u: uAt(j), k, q: P[k] }); } j = MT.indexOf(w, j + w.length); } }));
   ments.sort((a, b) => a.u - b.u); ments.forEach(m => beats.push({ u: m.u, q: m.q }));
-  const years = []; for (const m of txt.matchAll(/(1[5-9]\d\d)年(?!代)/g)) years.push({ u: uAt(m.index), y: +m[1] });
+  const years = []; for (const m of txt.matchAll(/(1[5-9]\d\d)年(?!代)/g)) { const y = +m[1]; if (y >= sg.y - 10 && y <= (sg.y2 || sg.y) + 10) years.push({ u: uAt(m.index), y }); }  // 回顾时提到的久远年份不跳
   const feats = [];
   [['长城', 'WALL'], ['运河', 'CANAL']].forEach(([w, g]) => { const j = MT.indexOf(w); if (j >= 0) feats.push({ u: uAt(j), g }); });
   RIVN.forEach(({ w, r }) => { const j = MT.indexOf(w); if (j >= 0) { feats.push({ u: uAt(j), riv: r }); beats.push({ u: uAt(j), q: r.l }); } });
@@ -744,6 +756,8 @@ function seal(txt, x, y, c, k, age = 0) {
   ctx.fillStyle = c; ctx.fillRect(-w / 2, -h / 2, w, h); ctx.strokeStyle = '#f3e8d2'; ctx.lineWidth = 2; ctx.strokeRect(-w / 2 + 4, -h / 2 + 4, w - 8, h - 8);
   ctx.fillStyle = '#fff'; ctx.font = `900 ${fs}px ${FONT()}`; ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.fillText(txt, 0, 1); ctx.restore(); ctx.globalAlpha = 1;
 }
+function panelTop() {  // 画在右上角的图表放在信息卡、要点面板下方
+  let y = W < 600 ? 60 : 90; ['mcard', 'steps'].forEach(id => { const e = $(id); if (e && e.classList.contains('on')) y = Math.max(y, e.offsetTop + e.offsetHeight + 12); }); return y; }
 const chipA = (age, start, life = 3.2) => Math.min(1, (age - start) * 3) * (age > start + life ? Math.max(0, 1 - (age - start - life) / .6) : 1);
 function drawFx(sy, u, d, t) {
   if (!sy.fx.length) return;
@@ -806,7 +820,7 @@ function drawFx(sy, u, d, t) {
       const a0 = Math.min(1, age * 2) * (age > (f.dur || 7) ? Math.max(0, 1 - (age - (f.dur || 7)) / .8) : 1); if (a0 <= 0) return;
       const fs = W < 600 ? 12 : 15, rows = f.rows, gap = fs * .5, bh = fs * 1.9, rh = bh + fs * 1.4, cellW = c => Math.max(fs * 2.6, [...c].length * fs * (c.length > 3 ? .95 : 1) + fs * .8);
       const rowW = r => r.reduce((a, c) => a + cellW(c), 0) + (r.length - 1) * gap, cw = Math.max(...rows.map(rowW), f.title ? [...f.title].length * fs : 0) + 30;
-      const ch = rows.length * rh + (f.title ? fs * 2 : 0) + 10, x0 = W < 600 ? (W - cw) / 2 : W - cw - 18, mc = $('mcard'), y0 = mc && mc.classList.contains('on') ? mc.offsetTop + mc.offsetHeight + 12 : (W < 600 ? 60 : 90);
+      const ch = rows.length * rh + (f.title ? fs * 2 : 0) + 10, x0 = W < 600 ? (W - cw) / 2 : W - cw - 18, y0 = panelTop();
       ctx.globalAlpha = a0; ctx.fillStyle = 'rgba(243,232,210,.96)'; ctx.fillRect(x0, y0, cw, ch); ctx.strokeStyle = '#2a1f19'; ctx.lineWidth = 1.5; ctx.strokeRect(x0, y0, cw, ch);
       ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; let y = y0 + 8;
       if (f.title) { ctx.font = `900 ${fs}px ${FONT()}`; ctx.fillStyle = '#a8281e'; ctx.fillText(f.title, x0 + cw / 2, y + fs * .7); y += fs * 2; }
@@ -816,6 +830,21 @@ function drawFx(sy, u, d, t) {
         row.forEach(cell => { const w1 = cellW(cell); ctx.globalAlpha = a0 * reveal * (1 - .55 * sa); ctx.fillStyle = ri === (f.top ?? 0) ? '#a8281e' : '#2a1f19'; ctx.fillRect(x, y, w1, bh); ctx.fillStyle = '#f3e8d2'; ctx.font = `900 ${row.length > 1 ? fs * .9 : fs}px ${FONT()}`; ctx.fillText(cell, x + w1 / 2, y + bh / 2 + 1); x += w1 + gap; });
         if (sa > 0) { ctx.globalAlpha = a0; ctx.strokeStyle = '#c0281c'; ctx.lineWidth = 4; ctx.beginPath(); const xs = x0 + (cw - tot) / 2 - 6; ctx.moveTo(xs, y + bh / 2); ctx.lineTo(xs + (tot + 12) * sa, y + bh / 2); ctx.stroke(); }
         y += rh; }); ctx.globalAlpha = 1;
+    } else if (f.k === 'tree') {  // 人物关系图：父子、兄弟、叔侄
+      const dn = f.dur || 8, a0 = Math.min(1, age * 2) * (age > dn ? Math.max(0, 1 - (age - dn) / .8) : 1); if (a0 <= 0) return;
+      const fs = W < 600 ? 11.5 : 14, nw = fs * 6.8, nh = fs * 2.1, rh = nh + fs * 1.6, rows = Math.max(...f.nodes.map(n => n[2])) + 1, cols = Math.max(...f.nodes.map(n => n[3])) + 1;
+      const cw = cols * nw + (cols - 1) * fs + 28, chH = rows * rh - fs * 1.6 + (f.title ? fs * 2.1 : 0) + (f.note ? fs * 1.8 : 0) + 22, x0 = W < 600 ? (W - cw) / 2 : W - cw - 18, y0 = panelTop(), ty = y0 + 10 + (f.title ? fs * 2.1 : 0);
+      const pos = {}; f.nodes.forEach(([id, , r, c]) => { pos[id] = [x0 + 14 + c * (nw + fs), ty + r * rh]; });
+      ctx.globalAlpha = a0; ctx.fillStyle = 'rgba(243,232,210,.97)'; ctx.fillRect(x0, y0, cw, chH); ctx.strokeStyle = '#2a1f19'; ctx.lineWidth = 1.5; ctx.strokeRect(x0, y0, cw, chH);
+      ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+      if (f.title) { ctx.font = `900 ${fs}px ${FONT()}`; ctx.fillStyle = '#a8281e'; ctx.fillText(f.title, x0 + cw / 2, y0 + 10 + fs * .8); }
+      (f.edges || []).forEach(([a, b], j) => { const A = pos[a], B = pos[b]; if (!A || !B) return; const g = clamp((age - .4 - j * .25) / .4); if (g <= 0) return;
+        ctx.globalAlpha = a0 * g; ctx.strokeStyle = '#6b5a48'; ctx.lineWidth = 1.6; const ax = A[0] + nw / 2, ay = A[1] + nh, bx = B[0] + nw / 2, by = B[1], my = (ay + by) / 2;
+        ctx.beginPath(); ctx.moveTo(ax, ay); ctx.lineTo(ax, my); ctx.lineTo(bx, my); ctx.lineTo(bx, by); ctx.stroke(); });
+      f.nodes.forEach(([id, label, r]) => { const [x, y] = pos[id], g = clamp((age - .2 - r * .35) / .4); if (g <= 0) return; const hl = (f.hl || []).includes(id);
+        ctx.globalAlpha = a0 * g; ctx.fillStyle = hl ? '#a8281e' : '#2a1f19'; ctx.fillRect(x, y, nw, nh); ctx.fillStyle = '#f3e8d2'; ctx.font = `900 ${label.length > 7 ? fs * .82 : fs}px ${FONT()}`; ctx.fillText(label, x + nw / 2, y + nh / 2 + 1); });
+      if (f.note) { ctx.globalAlpha = a0 * clamp((age - 1.6) / .5); ctx.font = `700 ${fs}px ${FONT()}`; ctx.fillStyle = '#a8281e'; ctx.fillText(f.note, x0 + cw / 2, y0 + chH - fs * 1.1); }
+      ctx.globalAlpha = 1;
     } else if (f.k === 'cross') {  // 依次打叉：被杀、被废、失守
       (f.cities || []).forEach((cty, j) => { const g = age - j * .4, q = pt(cty); if (g < 0 || !q) return; const x = X(q), y = Yp(q), z = 11 * (1 + .6 * Math.max(0, 1 - g * 3));
         ctx.globalAlpha = Math.min(1, g * 4); ctx.strokeStyle = '#5e130d'; ctx.lineWidth = 5; ctx.beginPath(); ctx.moveTo(x - z, y - z); ctx.lineTo(x + z, y + z); ctx.moveTo(x - z, y + z); ctx.lineTo(x + z, y - z); ctx.stroke(); ctx.globalAlpha = 1;
@@ -850,6 +879,7 @@ function render(now) {
     sy.beats.forEach(b => { if (u < b.u || !b.q || !isFinite(b.q[0] + b.q[1])) return; const dx = b.q[0] - s.cam[0], dy = b.q[1] - s.cam[1]; if (Math.abs(dx) > hw * 1.1 || Math.abs(dy) > hh * 1.1) return;
       const k = ezio(clamp((u - b.u) * d / 1.6)); ox += (dx * .28 - ox) * k; oy += (dy * .28 - oy) * k; });
     if (isFinite(ox + oy)) { C.lon += ox * ce; C.lat += oy * ce; } C.span *= 1 - .06 * ez(clamp(u)) * ce; }
+  recapFrame(t);
   nowT = t; camSet();
   const yr = s.y2 ? (u < .15 ? yearFrom + (s.y - yearFrom) * ezio(u / .15) : s.y + (s.y2 - s.y) * ezio((u - .15) / .8)) : yearFrom + (s.y - yearFrom) * ezio(u / .15);
   { let sp = null; sy.years.forEach(m => { if (u >= m.u) sp = m.y; });  // 念到的年份
@@ -973,7 +1003,7 @@ function render(now) {
       if (fresh) { wh.classList.remove('swap'); void wh.offsetWidth; wh.classList.add('swap'); } }
     wh.classList.toggle('on', u > .04 || !s.who); } else wh.classList.remove('on');
   { const tc = $('termchip'), tm = [...sy.terms].reverse().find(m => u >= m.u && (u - m.u) * d < 4.5);  // 名词第一次念到时的解释卡
-    if (tm) { if (tc.dataset.w !== tm.w) { tc.dataset.w = tm.w; tc.querySelector('b').textContent = tm.w; const g = (GL[tm.w] || '').split('。')[0]; tc.querySelector('span').textContent = g.length > 44 ? g.slice(0, 44) + '…' : g; } tc.classList.add('on'); } else tc.classList.remove('on'); }
+    if (tm && !$('prevcap').classList.contains('on') && !(W < 600 && $('quote').classList.contains('on'))) { if (tc.dataset.w !== tm.w) { tc.dataset.w = tm.w; tc.querySelector('b').textContent = tm.w; const g = (GL[tm.w] || '').split('。')[0]; tc.querySelector('span').textContent = g.length > 44 ? g.slice(0, 44) + '…' : g; } tc.classList.add('on'); } else tc.classList.remove('on'); }
   const ib = $('intro'), chStart = s.si === 0 && (t - segT0) < 3.2 && playing;
   if (chStart && ib.dataset.c !== String(s.ci)) { ib.dataset.c = s.ci; const c = STORY.chapters[s.ci], act = STORY.acts.find(a => a.chs.includes(s.ci)); ib.querySelector('.act').textContent = act ? act.name : ''; ib.querySelector('h3').textContent = `${c.num}　${c.title}`; ib.querySelector('p').textContent = c.sub; }
   ib.classList.toggle('on', chStart && (t - segT0) > .15);
@@ -1041,7 +1071,30 @@ function speakFrom(my) {
   e.wd = setTimeout(() => { if (!fired) { try { synth.cancel(); } catch (x) {} next(null); } }, (p.length * .34 / speed + 4) * 1000);
   try { synth.resume(); synth.speak(ut); } catch (x) { next(null); }
 }
+/* ---------- 章末小结与前情提要 ---------- */
+const RECAP_S = 5.5; let recapT0 = 0, recapCi = -1, prevTimer = 0, lastStarted = -1;
+const THREAD_NAME = { '边疆': '边疆的进退', '皇权': '皇权的集中与旁落', '钱粮': '钱粮的整顿与枯竭' };
+function showRecap(ci, t) {
+  const c = STORY.chapters[ci], nx = STORY.chapters[ci + 1], box = $('recap'); recapCi = ci; recapT0 = t;
+  box.querySelector('small').textContent = `第${c.num}章 · 小结`; box.querySelector('h4').textContent = c.title;
+  box.querySelector('ul').innerHTML = c.recap.map(x => `<li>${esc(x)}</li>`).join('');
+  box.querySelector('.th').innerHTML = (c.threads || []).length ? '主线：' + c.threads.map(x => `<b>${esc(THREAD_NAME[x] || x)}</b>`).join('') : '';
+  box.querySelector('.nx').textContent = nx ? `下一章 → ${nx.num} · ${nx.title}` : ''; box.classList.add('on');
+}
+function hideRecap() { $('recap').classList.remove('on'); recapCi = -1; }
+function recapFrame(t) {  // 逐条亮起 + 进度条
+  if (recapCi < 0) return; const a = t - recapT0;
+  $('recap').querySelectorAll('li').forEach((li, j) => li.classList.toggle('on', a * speed > .25 + j * .55));
+  $('recap').querySelector('.bar b').style.width = `${clamp(a * speed / RECAP_S) * 100}%`;
+}
+$('recap').addEventListener('click', () => { if (recapCi >= 0) gapUntil = performance.now() / 1000; });  // 点一下跳过
+function showPrev(i) {  // 从某一章中途开始看时，先提示上一章讲了什么
+  const s = SEGS[i]; if (s.si !== 0 || s.ci === 0 || lastStarted === i - 1) return; const pc = STORY.chapters[s.ci - 1]; if (!pc.recap) return;
+  const el = $('prevcap'); el.querySelector('h5').textContent = `上一章：${pc.num} · ${pc.title}`; el.querySelector('ul').innerHTML = pc.recap.map(x => `<li>${esc(x)}</li>`).join('');
+  el.classList.add('on'); clearTimeout(prevTimer); prevTimer = setTimeout(() => el.classList.remove('on'), 9000);
+}
 function startSeg(i, t, keepEl) {
+  hideRecap(); if (i !== lastStarted) { if (i !== lastStarted + 1) showPrev(i); else $('prevcap').classList.remove('on'); } lastStarted = i;
   token++; const my = token; stopAll();
   const prev = SEGS[cur]; yearFrom = (i === cur) ? yearFrom : (prev.y2 || prev.y);
   if (i !== cur) camFrom = { ...C };
@@ -1075,7 +1128,7 @@ function tick(t) {
     el = Math.min(d, (eng.charsDone + eng.chunkLen * (eng.done ? 1 : inChunk)) / eng.total * d);
   } else { el = Math.min(d, el + dt * speed); if (el >= d) eng.done = true; }
   if (eng.done) {
-    el = d; if (!gapUntil) gapUntil = t + .5;
+    el = d; if (!gapUntil) { const endCh = cur < SEGS.length - 1 && SEGS[cur + 1].ci !== SEGS[cur].ci && STORY.chapters[SEGS[cur].ci].recap; gapUntil = t + (endCh ? RECAP_S / speed : .5); if (endCh) showRecap(SEGS[cur].ci, t); }
     if (t >= gapUntil) { gapUntil = 0; if (cur < SEGS.length - 1) startSeg(cur + 1, t); else { playing = false; $('play').textContent = '▶'; finished(); } }
   }
 }
@@ -1216,7 +1269,11 @@ new ResizeObserver(drawCurve).observe($('curve'));
 function fitEra() { eraEl.querySelectorAll('span').forEach(sp => { const n = sp.title.split(' ')[0]; sp.textContent = sp.getBoundingClientRect().width > n.length * 14 + 6 ? n : ''; }); }
 new ResizeObserver(fitEra).observe(eraEl);
 requestAnimationFrame(render);
-window.__j = jump; window.__t = { speed: v => { speed = v; }, st: () => ({ cur, el, playing, mode: eng.mode, done: eng.done, started, cam: C, rebuilds: BN }),
+// 测试用：停在第 i 段第 sec 秒（暂停播放、镜头已到位），供逐段截图检查
+function seekTest(i, sec) { if (playing) { playing = false; try { audio.pause(); synth.cancel(); } catch (e) {} } startSeg(i, nowT);
+  const T = TIMES[SEGS[i].key]; if (T && !realDur[SEGS[i].key]) realDur[SEGS[i].key] = T[T.length - 1] + .4;
+  yearFrom = SEGS[i].y; segT0 = nowT - 10; el = Math.min(sec, dur(i)); }
+window.__j = jump; window.__t = { seek: seekTest, speed: v => { speed = v; }, st: () => ({ cur, el, playing, mode: eng.mode, done: eng.done, started, cam: C, rebuilds: BN }),
   sync: i => { const sy = syncFor(i); return { beats: sy.beats, fx: sy.fx.map(f => ({ k: f.k, w: f.w, u: f.u })), years: sy.years, people: sy.people.map(p => [p.u, p.p[0]]), terms: sy.terms, quotes: sy.quotes } } };
 })(JSON.parse(document.getElementById('geodata').textContent));
 </script>
