@@ -30,7 +30,10 @@
 | `web/gen_audio.py` | 用 OpenAI 文字转语音批量生成旁白 mp3，并用语音识别生成逐字时间表 `timing.json` |
 | `geo.py` | 手绘的海岸线、疆域、长城、黄河长江运河与地名坐标 |
 | `video/` | 早期的 MP4 版本（`make.py` 卷轴版，`film.py` 地图版）与配乐合成脚本 |
-| `tests/` | 自动测试（完整播放、逐字时间、时间对齐）与截图脚本 |
+| `tests/` | 自动测试（完整播放、逐字时间、时间对齐、配音自动加载）与截图脚本 |
+| `data/` | 真实海岸线（Natural Earth）与画像来源，由“下载外部素材”流程生成 |
+| `web/img/emperors/` | 明代帝王坐像（台北故宫藏，公有领域）及裁出的头像 |
+| `tools/` | 下载外部素材、裁头像的脚本 |
 
 ## 修改内容
 
@@ -50,6 +53,16 @@ python tests/test_full.py  # 完整播放一遍，检查卡顿与报错
 
 ## 生成配音
 
+**推荐：在 GitHub 上生成（不用在自己电脑上装任何东西）**
+
+1. 仓库 Settings → Secrets and variables → Actions → New repository secret，名字填 `OPENAI_API_KEY`，值填你的密钥。密钥只保存在 GitHub，不会出现在代码和网页里。
+2. Actions 标签页 → “生成配音” → Run workflow。约十几分钟后完成，配音和逐字时间表放在 Release “audio” 里，网页自动重新发布，打开就是配音版。
+3. 以后修改 `web/story.json` 推送时，会自动只重做改过的段落。
+
+费用参考（按 OpenAI 公布的价格）：gpt-4o-mini-tts 约每分钟 1.5 美分，whisper-1 每分钟 0.6 美分；全片约 26 分钟，一次全部生成不到 1 美元。
+
+**也可以在自己电脑上生成：**
+
 ```bash
 pip install openai
 export OPENAI_API_KEY="sk-..."      # 只放在环境变量里，不要写进网页或代码
@@ -64,5 +77,6 @@ python gen_audio.py --timing-only   # 已有 mp3，只补做逐字时间表
 
 ## 说明
 
-- 地图海岸线为手绘近似，疆域范围为示意；国力曲线为示意，非量化数据。
+- 海岸线来自 Natural Earth（公有领域）；疆域范围为示意；国力曲线为示意，非量化数据。
+- 皇帝画像为台北故宫博物院藏明代帝王坐像，经维基共享资源取得，属公有领域，来源见 `data/portraits.json`。
 - 有争议或史料不一的数字，旁白中以“号称”“约”“史家多认为”等标出。

@@ -1,0 +1,61 @@
+name: 生成配音
+
+# 需要先在仓库 Settings → Secrets and variables → Actions 里添加 OPENAI_API_KEY。
+# 运行方式：Actions 标签页里选“生成配音”→ Run workflow；之后旁白改稿推送时会自动只重做改过的段落。
+on:
+  workflow_dispatch:
+    inputs:
+      voice:
+        description: "音色（cedar / marin / alloy / ash / coral / sage ...）"
+        default: "cedar"
+      force:
+        description: "全部重新生成（换音色时选 true）"
+        type: boolean
+        default: false
+  push:
+    branches: [main]
+    paths: ["web/story.json"]
+
+permissions:
+  contents: write
+  actions: write
+
+concurrency:
+  group: audio
+
+jobs:
+  audio:
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    env:
+      OPENAI_API_KEY: ${{ secrets.OPENAI_API_KEY }}
+      GH_TOKEN: ${{ github.token }}
+    steps:
+      - name: 检查密钥
+        id: key
+        run: |
+          if [ -z "$OPENAI_API_KEY" ]; then echo "未设置 OPENAI_API_KEY，跳过。"; echo "ok=false" >> "$GITHUB_OUTPUT"; else echo "ok=true" >> "$GITHUB_OUTPUT"; fi
+      - uses: actions/checkout@v4
+        if: steps.key.outputs.ok == 'true'
+      - uses: actions/setup-python@v5
+        if: steps.key.outputs.ok == 'true'
+        with:
+          python-version: "3.12"
+      - name: 取回已有配音（只重做缺的和改过的）
+        if: steps.key.outputs.ok == 'true'
+        run: |
+          pip install openai
+          mkdir -p web/audio
+          gh release download audio -D web/audio --clobber || echo "还没有配音，全部生成"
+      - name: 生成配音和逐字时间表
+        if: steps.key.outputs.ok == 'true'
+        working-directory: web
+        run: python gen_audio.py --voice "${{ inputs.voice || 'cedar' }}" ${{ inputs.force && '--force' || '' }}
+      - name: 上传到 Release“audio”
+        if: steps.key.outputs.ok == 'true'
+        run: |
+          gh release view audio >/dev/null 2>&1 || gh release create audio --title "配音" --notes "网页旁白配音（OpenAI gpt-4o-mini-tts）与逐字时间表，由“生成配音”流程自动更新。"
+          gh release upload audio web/audio/*.mp3 web/audio/timing.json --clobber
+      - name: 重新发布网页
+        if: steps.key.outputs.ok == 'true'
+        run: gh workflow run pages.yml

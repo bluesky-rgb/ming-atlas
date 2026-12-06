@@ -12,7 +12,7 @@ async def main():
     async with async_playwright() as p:
         b = await p.chromium.launch()
         pg = await b.new_page(viewport={'width':1400,'height':860})
-        errs=[]; pg.on('pageerror', lambda e: errs.append('PAGEERR '+str(e))); pg.on('console', lambda m: m.type=='error' and 'ERR_TUNNEL' not in m.text and errs.append(m.text))
+        errs=[]; pg.on('pageerror', lambda e: errs.append('PAGEERR '+str(e))); pg.on('console', lambda m: m.type=='error' and 'ERR_TUNNEL' not in m.text and not (m.location or {}).get('url','').endswith('audio/timing.json') and errs.append(m.text))  # 没有配音时 timing.json 404 属正常
         await pg.goto(PAGE); await pg.wait_for_timeout(500)
         # 1) TTS mode (headless has no voices) should still advance via watchdog/errors
         await pg.click('#go'); 

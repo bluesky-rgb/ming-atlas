@@ -87,7 +87,7 @@ button,select{font:inherit;color:inherit}
 .mcard{position:absolute;right:16px;top:16px;background:#f3e8d2;color:#2a1f19;border:2px solid #2a1f19;padding:10px 18px 12px;box-shadow:0 0 0 4px #f3e8d2,0 0 0 5px #2a1f19;opacity:0;transform:translateY(-6px);transition:.4s}
 .mcard.on{opacity:1;transform:none}.mcard b{display:block;color:var(--red);font-size:26px;font-weight:900}.mcard span{font-size:15px}
 .who{position:absolute;left:16px;top:16px;display:flex;gap:12px;align-items:center;background:rgba(29,22,19,.9);border:1px solid var(--gold);padding:10px 16px 10px 10px;opacity:0;transform:translateX(-8px);transition:.45s;max-width:min(360px,70%)}
-.who.on{opacity:1;transform:none}.who .av{width:52px;height:52px;flex:none;border-radius:50%;background:#6b2219;display:grid;place-items:center;font-size:26px;font-weight:900;box-shadow:inset 0 0 0 2px var(--gold)}
+.who.on{opacity:1;transform:none}.who .av.ph{background:#3a2a22 center/cover}.who .av{width:52px;height:52px;flex:none;border-radius:50%;background:#6b2219;display:grid;place-items:center;font-size:26px;font-weight:900;box-shadow:inset 0 0 0 2px var(--gold)}
 .who b{display:block;font-size:20px;line-height:1.2}.who small{color:var(--gold);font-size:13px}.who span{display:block;font-size:13.5px;color:#d9c8aa}
 .intro{position:absolute;left:50%;top:18%;transform:translate(-50%,-10px);text-align:center;pointer-events:none;opacity:0;transition:opacity .5s,transform .5s}
 .intro.on{opacity:1;transform:translate(-50%,0)}.intro .act{display:inline-block;background:var(--ink);color:var(--gold);border:1px solid var(--gold);padding:2px 14px;font-size:15px;font-weight:700;letter-spacing:.1em}
@@ -143,10 +143,11 @@ button,select{font:inherit;color:inherit}
 .pane{display:none}.pane.on{display:block}
 .emhint{margin:0 0 8px;color:var(--dim);font-size:13px}
 .emp{list-style:none;margin:0;padding:0;border-top:1px solid var(--line)}
-.emp li{display:grid;grid-template-columns:3.4em 1fr auto;gap:10px;align-items:center;padding:9px 8px;border-bottom:1px solid rgba(74,58,48,.6);border-left:3px solid transparent;cursor:pointer}
+.emp li{display:grid;grid-template-columns:3em 44px 1fr auto;gap:10px;align-items:center;padding:9px 8px;border-bottom:1px solid rgba(74,58,48,.6);border-left:3px solid transparent;cursor:pointer}
 .emp li:hover{background:#3a2a22}.emp li.on{background:#5a1f18;border-left-color:var(--gold)}
 .emp .nh{font-weight:900;font-size:18px;color:var(--gold);letter-spacing:.05em}.emp b{font-size:15.5px}.emp b i{font-style:normal;font-weight:400;color:var(--dim);font-size:13px;margin-left:6px}
-.emp .vd{grid-column:2/4;margin-top:-2px;padding-left:9px;border-left:2px solid rgba(201,162,90,.7);font-size:13.5px;line-height:1.7;color:#eadcc2}
+.emp .fc{width:44px;height:44px;border-radius:50%;background:#3a2a22 center/cover;box-shadow:inset 0 0 0 1.5px var(--gold);display:grid;place-items:center;color:var(--dim);font-weight:900;font-size:18px}
+.emp .vd{grid-column:3/5;margin-top:-2px;padding-left:9px;border-left:2px solid rgba(201,162,90,.7);font-size:13.5px;line-height:1.7;color:#eadcc2}
 .emp small{display:block;color:#cdb99a;font-size:13px;margin-top:2px;line-height:1.5}.emp .yr{color:var(--dim);font-size:13px;white-space:nowrap;text-align:right}.emp .yr em{display:block;font-style:normal;color:var(--gold);font-weight:700;font-size:13.5px;margin-top:2px}
 .rf h4{margin:2px 0 6px;color:var(--gold);font-size:14px;letter-spacing:.15em}
 .rf dl{margin:0 0 18px}.rf dt{font-weight:700;font-size:15px;margin-top:12px}.rf dd{margin:4px 0 0;font-size:14px;line-height:1.8;color:#d9c8aa}
@@ -293,7 +294,9 @@ function setYear(y) {
 }
 
 /* ---------- 名词解释、世系、参考 ---------- */
-const GL = STORY.glossary || {}, EMP = STORY.emperors || [];
+const GL = STORY.glossary || {}, EMP = STORY.emperors || [], PORT = STORY.portraits || {};
+const faceKey = nh => PORT[nh] ? nh : (nh === '天顺' && PORT['正统'] ? '正统' : null);
+const faceUrl = k => `img/emperors/${encodeURIComponent(k)}_face.jpg`;
 let shownEmp = -2, lastSubH = '', glossT = 0;
 const GRE = Object.keys(GL).length ? new RegExp(Object.keys(GL).sort((a, b) => b.length - a.length).join('|'), 'g') : null;
 const termCache = new Map();
@@ -336,7 +339,7 @@ $('tabs').addEventListener('click', e => {
 });
 // 世系
 $('emp').innerHTML = EMP.map(([nh, name, miao, a, b, rel, vd, len], i) =>
-  `<li data-i="${i}"><span class="nh">${nh}</span><span><b>${name}<i>明${miao}</i></b><small>${esc(rel)}</small></span><span class="yr">${a === b ? a : a + '—' + b}${len ? `<em>${esc(len)}</em>` : ''}</span>${vd ? `<span class="vd">${esc(vd)}</span>` : ''}</li>`).join('');
+  `<li data-i="${i}"><span class="nh">${nh}</span>${(k => k ? `<span class="fc" style="background-image:url(${faceUrl(k)})"></span>` : `<span class="fc nf">${miao[0]}</span>`)(faceKey(nh))}<span><b>${name}<i>明${miao}</i></b><small>${esc(rel)}</small></span><span class="yr">${a === b ? a : a + '—' + b}${len ? `<em>${esc(len)}</em>` : ''}</span>${vd ? `<span class="vd">${esc(vd)}</span>` : ''}</li>`).join('');
 $('emp').addEventListener('click', e => {
   const li = e.target.closest('li'); if (!li) return; const [, , , a, b] = EMP[+li.dataset.i];
   let k = SEGS.findIndex(s => s.y >= a && s.y < b + 1); if (k < 0) k = SEGS.findIndex(s => s.y >= a); if (k >= 0) jump(k);
@@ -344,7 +347,8 @@ $('emp').addEventListener('click', e => {
 // 参考
 $('p-rf').innerHTML = `<h4>本片的处理说明</h4><dl>${(STORY.notes || []).map(([t, d]) => `<dt>${esc(t)}</dt><dd>${esc(d)}</dd>`).join('')}</dl>
   <h4>可对照查阅的史料与著作</h4><ul>${(STORY.refs || []).map(([t, d]) => `<li>${esc(t)}<span>${esc(d)}</span></li>`).join('')}</ul>
-  <p class="fine">旁白中带虚线下划线的词，点一下可以看简短解释。旁白由 AI 协助撰写，关键史实逐条核对过；如发现错误，欢迎指正。</p>`;
+  <p class="fine">皇帝画像：台北故宫博物院藏明代帝王坐像，经维基共享资源取得，属公有领域；建文、景泰、崇祯三帝没有可用的公有领域画像。海岸线：Natural Earth（公有领域）。</p>
+  <p class="fine" style="margin-top:8px">旁白中带虚线下划线的词，点一下可以看简短解释。旁白由 AI 协助撰写，关键史实逐条核对过；如发现错误，欢迎指正。</p>`;
 
 /* ---------- side panel & chips ---------- */
 $('chips').innerHTML = STORY.chapters.map((c, i) => `<button data-c="${i}" title="${c.title}">${c.num}</button>`).join('');
@@ -373,7 +377,7 @@ const ro = new ResizeObserver(() => { DPR = Math.min(2, devicePixelRatio || 1); 
 ro.observe(cv);
 const noise = document.createElement('canvas'); noise.width = noise.height = 256;
 { const n = noise.getContext('2d'), d = n.createImageData(256, 256); for (let i = 0; i < d.data.length; i += 4) { const v = Math.random(); d.data[i] = d.data[i + 1] = d.data[i + 2] = v > .5 ? 255 : 60; d.data[i + 3] = Math.random() * 26; } n.putImageData(d, 0, 0); }
-let pattern = null;
+let pattern = null, landAll = null;
 let C = { lon: 111.5, lat: 33, span: 30 }, camFrom = { ...C };
 const zoom = () => Math.min(H / C.span, W / (C.span * (W > H ? 16 / 9 : 1.2)));
 const X = p => (p[0] - C.lon) * KX * zoom() + W / 2, Yp = p => (C.lat - p[1]) * zoom() + H / 2;
@@ -458,14 +462,25 @@ function wallPath(poly, hi) {
 let cur = 0, el = 0, playing = false, started = false, mode = 'tts', speed = 1, segT0 = 0, yearFrom = 1351, wallHi = 0;
 const FONT = () => getComputedStyle(document.body).fontFamily;
 
+// 明朝疆域：手绘多边形 + 沿手绘海岸线加宽一圈（补齐与真实海岸之间的空隙）+ 海南岛，
+// 先在离屏画布上用不透明色画好，再整体半透明贴上，避免重叠处颜色加深
+const occ = document.createElement('canvas'); let octx = null;
+const HAINAN = [[108.4, 18], [111.3, 18], [111.3, 20.3], [108.4, 20.3]];
+function fillMing(rgb, a, jz, y) {
+  if (!octx || occ.width !== cv.width || occ.height !== cv.height) { occ.width = cv.width; occ.height = cv.height; octx = occ.getContext('2d'); }
+  octx.setTransform(1, 0, 0, 1, 0, 0); octx.clearRect(0, 0, occ.width, occ.height); octx.setTransform(DPR, 0, 0, DPR, 0, 0);
+  octx.fillStyle = octx.strokeStyle = rgb; octx.lineJoin = 'round'; octx.lineCap = 'round';
+  octx.fill(path(GEO.MING)); octx.fill(path(HAINAN)); if (jz) octx.fill(path(GEO.JIAOZHI));
+  octx.lineWidth = .7 * zoom(); octx.stroke(path(y >= 1621 ? GEO.COAST.filter(q => !(q[0] > 121 && q[1] > 38.5)) : GEO.COAST, false));  // 辽东失陷后不再沿辽东海岸加宽
+  ctx.save(); ctx.setTransform(1, 0, 0, 1, 0, 0); ctx.globalAlpha = a; ctx.drawImage(occ, 0, 0); ctx.restore();
+}
 function terr(y) {
   ctx.save();
   if (y < 1368) { const r = y < 1356 ? 0 : .8 + (y - 1356) * .5; if (r <= 0) { ctx.restore(); return; } const c = P['应天']; ctx.beginPath(); ctx.arc(X(c), Yp(c), r * zoom(), 0, 7); ctx.clip(); }
   else if (y < 1388) { const r = 11 + (y - 1368) * 2; const c = P['应天']; ctx.beginPath(); ctx.arc(X(c), Yp(c), r * zoom(), 0, 7); ctx.clip(); }
-  ctx.fillStyle = 'rgba(214,150,80,.36)'; ctx.fill(path(GEO.MING));
-  if (y >= 1407 && y < 1428) ctx.fill(path(GEO.JIAOZHI));
+  fillMing('rgb(214,150,80)', .36, y >= 1407 && y < 1428, y);
   ctx.restore();
-  if (y > 1644.4) { ctx.save(); const c = P['北京'], r = (y - 1644.4) * 1.25 + 1; ctx.beginPath(); ctx.arc(X(c), Yp(c), r * zoom(), 0, 7); ctx.clip(); ctx.fillStyle = 'rgba(70,96,120,.34)'; ctx.fill(path(GEO.MING)); ctx.restore(); }
+  if (y > 1644.4) { ctx.save(); const c = P['北京'], r = (y - 1644.4) * 1.25 + 1; ctx.beginPath(); ctx.arc(X(c), Yp(c), r * zoom(), 0, 7); ctx.clip(); fillMing('rgb(70,96,120)', .34, false, y); ctx.restore(); }
   if (y >= 1616) {
     ctx.fillStyle = 'rgba(70,96,120,.38)'; ctx.fill(path(GEO.JURCHEN));
     if (y >= 1634.5) { ctx.globalAlpha = clamp((y - 1634.5) / 1.2); ctx.fillStyle = 'rgba(70,96,120,.30)'; ctx.fill(path(GEO.MN)); ctx.globalAlpha = 1; }
@@ -487,10 +502,11 @@ function render(now) {
   ctx.setTransform(DPR, 0, 0, DPR, 0, 0);
   ctx.fillStyle = '#c9cdbf'; ctx.fillRect(0, 0, W, H);
   const lands = GEO.LANDS.map(l => path(l));
+  landAll = () => { const all = new Path2D(); lands.forEach(p => all.addPath(p)); return all; };
   ctx.lineJoin = 'round';
   lands.forEach(p => { ctx.strokeStyle = 'rgba(240,236,224,.55)'; ctx.lineWidth = 16; ctx.stroke(p); ctx.lineWidth = 7; ctx.strokeStyle = 'rgba(240,236,224,.7)'; ctx.stroke(p); });
   ctx.fillStyle = '#eadfc6'; lands.forEach(p => ctx.fill(p));
-  terr(yr);
+  ctx.save(); ctx.clip(landAll()); terr(yr); ctx.restore();  // 疆域只画在陆地上
   ctx.strokeStyle = 'rgba(120,104,84,.25)'; ctx.lineWidth = 1;
   for (let lo = 30; lo <= 150; lo += 5) { const x = X([lo, 0]); if (x > 0 && x < W) { ctx.beginPath(); ctx.moveTo(x, 0); ctx.lineTo(x, H); ctx.stroke(); } }
   for (let la = -30; la <= 60; la += 5) { const y = Yp([0, la]); if (y > 0 && y < H) { ctx.beginPath(); ctx.moveTo(0, y); ctx.lineTo(W, y); ctx.stroke(); } }
@@ -563,7 +579,7 @@ function render(now) {
   const fage = (t - segT0);
   if (fq && fage > 1.2 && fage < 4.2) { const x = X(fq), y = Yp(fq), ph = (fage - 1.2) / 3; ctx.strokeStyle = `rgba(201,162,90,${1 - ph})`; ctx.lineWidth = 3; ctx.setLineDash([6, 6]); ctx.lineDashOffset = -t * 20; ctx.beginPath(); ctx.arc(x, y, 26 + 10 * Math.sin(t * 5), 0, 7); ctx.stroke(); ctx.setLineDash([]); }
   const wh = $('who');
-  if (s.who) { if (wh.dataset.k !== s.key) { wh.dataset.k = s.key; wh.querySelector('.av').textContent = s.who[0][0]; wh.querySelector('b').textContent = s.who[0]; wh.querySelector('small').textContent = s.who[1]; wh.querySelector('span').textContent = s.who[2]; } wh.classList.toggle('on', u > .04); } else wh.classList.remove('on');
+  if (s.who) { if (wh.dataset.k !== s.key) { wh.dataset.k = s.key; { const av = wh.querySelector('.av'), e = EMP.find(e => s.who[0] === e[1] || s.who[0] === e[0] + '帝' || s.who[0] === '明' + e[2] || (s.who[2] || '').startsWith(e[1])), k = e && faceKey(e[0]); av.textContent = k ? '' : s.who[0][0]; av.style.backgroundImage = k ? `url(${faceUrl(k)})` : ''; av.classList.toggle('ph', !!k); } wh.querySelector('b').textContent = s.who[0]; wh.querySelector('small').textContent = s.who[1]; wh.querySelector('span').textContent = s.who[2]; } wh.classList.toggle('on', u > .04); } else wh.classList.remove('on');
   const ib = $('intro'), chStart = s.si === 0 && (t - segT0) < 3.2 && playing;
   if (chStart && ib.dataset.c !== String(s.ci)) { ib.dataset.c = s.ci; const c = STORY.chapters[s.ci], act = STORY.acts.find(a => a.chs.includes(s.ci)); ib.querySelector('.act').textContent = act ? act.name : ''; ib.querySelector('h3').textContent = `${c.num}　${c.title}`; ib.querySelector('p').textContent = c.sub; }
   ib.classList.toggle('on', chStart && (t - segT0) > .15);
@@ -694,6 +710,19 @@ const TIMES = {};
 // 第 i 个字开始读的时刻 ≤ t 的最大 i，再 +1：正在读的字也算已读
 function charAt(T, t) { let lo = 0, hi = T.length - 2; if (t < T[0]) return 0; while (lo < hi) { const m = (lo + hi + 1) >> 1; if (T[m] <= t) lo = m; else hi = m - 1; } return Math.min(T.length - 1, lo + 1); }
 function fileStat() { const nt = Object.keys(TIMES).length; $('fstat').textContent = `已匹配 ${Object.keys(files).length} / ${SEGS.length} 段音频` + (nt ? `，${nt} 段有逐字时间。` : '。没有 timing.json 时，高亮按字数估算。'); }
+// 网站上已有配音（GitHub 上“生成配音”流程产出）时自动使用；本地或 Claude 预览里没有就保持浏览器朗读
+(async () => {
+  try {
+    const r = await fetch('audio/timing.json', { cache: 'no-cache' }); if (!r.ok) return;
+    const data = await r.json(); let n = 0;
+    SEGS.forEach(sg => { const d = data[sg.key]; if (!d || d.text !== sg.text || !Array.isArray(d.t) || d.t.length !== sg.text.length + 1) return;
+      files[sg.key] = 'audio/' + sg.key + '.mp3'; TIMES[sg.key] = d.t; realDur[sg.key] = d.t[d.t.length - 1]; n++; });
+    if (!n) return;
+    mode = 'files'; document.querySelector('input[value=files]').checked = true; fileStat();
+    const mins = Math.round(SEGS.reduce((a, _, i) => a + dur(i), 0) / 60);
+    $('go').textContent = `▶ 播放全部（约 ${mins} 分钟 · 配音版）`;
+  } catch (e) { /* 没有配音文件 */ }
+})();
 $('files').onchange = e => {
   [...e.target.files].filter(f => /\.json$/i.test(f.name)).forEach(f => f.text().then(txt => {
     let data; try { data = JSON.parse(txt); } catch (x) { toast('timing.json 读取失败'); return; }

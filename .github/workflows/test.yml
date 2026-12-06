@@ -27,5 +27,7 @@ jobs:
         run: python tests/test_align.py
       - name: 逐字时间表
         run: python tests/test_timing.py
+      - name: 网站配音自动加载
+        run: python tests/test_autoload.py
       - name: 完整播放一遍
         run: python tests/test_full.py

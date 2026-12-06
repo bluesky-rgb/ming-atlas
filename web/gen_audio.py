@@ -134,8 +134,10 @@ def main():
         tag = f"[{n}/{len(jobs)}] {name}"
         path = out / f"{name}.mp3"
         have = path.exists() and path.stat().st_size > 1000
+        old = timing.get(name)
+        changed = bool(old) and old.get("text") != text  # 时间表里记的原稿和现在不同 → 这段改过稿，配音也要重做
         made = False
-        if not args.timing_only and (args.force or not have):
+        if not args.timing_only and (args.force or not have or changed):
             def speak():
                 tmp = path.with_suffix(".part")
                 with client.audio.speech.with_streaming_response.create(
@@ -150,6 +152,8 @@ def main():
                 print(f"{tag} 配音 ✓ {text[:18]}…")
         elif have:
             print(f"{tag} 配音已存在，跳过")
+        if changed and not made and not args.timing_only:
+            continue  # 改过稿但配音没重做成功：保留旧时间表，下次重跑再补
 
         if args.no_timing or not path.exists():
             continue

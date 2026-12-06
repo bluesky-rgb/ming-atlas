@@ -3,7 +3,7 @@ name: 发布网页
 on:
   push:
     branches: [main]
-    paths: ["web/**", "geo.py", ".github/workflows/pages.yml"]
+    paths: ["web/**", "geo.py", "data/**", ".github/workflows/pages.yml"]
   workflow_dispatch:
 
 permissions:
@@ -28,7 +28,12 @@ jobs:
           mkdir -p _site
           cp web/index.html web/cover.jpg web/icon.png _site/
           cp -r web/fonts _site/
+          mkdir -p _site/img/emperors && cp web/img/emperors/*_face.jpg _site/img/emperors/
           touch _site/.nojekyll
+      - name: 附上配音（如果已经生成）
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: gh release download audio -D _site/audio --clobber || echo "还没有配音，网页用浏览器朗读"
       - name: 推送到 gh-pages 分支
         uses: peaceiris/actions-gh-pages@v4
         with:
