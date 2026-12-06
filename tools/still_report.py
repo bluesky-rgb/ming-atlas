@@ -36,6 +36,7 @@ for ci, c in enumerate(story['chapters'], 1):
         ev += [at(txt.find(w)) for w in ('黄河', '长江', '运河', '长城') if w in txt]
         ev += [at(m.start()) for m in re.finditer(r'“[^”]{4,40}”', txt)]
         ev += [x[1] * d for x in g.get('steps', [])]
+        ev += [at(txt.find(f['w'])) for f in g.get('fx', []) if f.get('w') and f['w'] in txt]  # 动作特效
         people = {w for c2 in story['chapters'] for g2 in c2['segs'] if g2.get('who') for w in [g2['who'][0]]}
         for nh, name, miao, *_ in story.get('emperors', []): people |= {nh + '帝', nh + '皇帝', name, '明' + miao, miao}
         ev += [at(txt.find(w)) for w in people if len(w) >= 2 and w in txt]
