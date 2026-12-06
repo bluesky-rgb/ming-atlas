@@ -1,17 +1,19 @@
 == final-verse: gpt-4o-mini-tts / verse
-   AI 听感（3 次平均）：{'mandarin': 9.0, 'accent': 9.0, 'natural': 8.0, 'rhythm': 8.0, 'fit': 9.0, 'avg': 8.6, 'misread': ['周密', '怂恿', '溃兵', '溃兵力', '蘇州', '驶向'], 'comment': '整体表现出色，气势到位 / 整体表现出色，语调稳重。 / 整体表现专业，节奏沉稳有力度', 'times': 3}
-   忠实度 100.0%  多出 0.0%  时长 60.6s  语速 185字/分  停顿 21  响度 -24.7 LUFS
+   AI 听感（3 次平均）：{'mandarin': 8.7, 'accent': 9.0, 'natural': 8.0, 'rhythm': 7.7, 'fit': 8.3, 'avg': 8.3, 'misread': ['五十万', '几乎', '刘家港', '可应天', '号称', '大同', '朱棣', '苏州', '郑和'], 'comment': '整体表现出色，略有轻微瑕疵 / 整体表现不错，略有瑕疵 / 整体表现流畅，但节奏略急', 'times': 3}
+   忠实度 98.9%  多出 1.1%  时长 54.9s  语速 204字/分  停顿 20  响度 -25.0 LUFS
+   差异： 可(ke)→何(he)；天(tian)→迁(qian)
 == final-echo: gpt-4o-mini-tts / echo
-   AI 听感（3 次平均）：{'mandarin': 9.0, 'accent': 9.0, 'natural': 8.0, 'rhythm': 8.0, 'fit': 8.7, 'avg': 8.5, 'misread': ['中流矢', '居庸关', '鄱阳湖', '驶向'], 'comment': '整体表现出色，庄重大气 / 整体表现很专业，语音庄重有力 / 发音清晰有力，稍有个别读音失准', 'times': 3}
-   忠实度 100.0%  多出 0.0%  时长 54.7s  语速 205字/分  停顿 19  响度 -21.0 LUFS
+   AI 听感（3 次平均）：{'mandarin': 9.0, 'accent': 9.0, 'natural': 8.0, 'rhythm': 8.0, 'fit': 9.0, 'avg': 8.6, 'misread': ['中流矢', '决战', '几乎', '夹在', '溃兵力', '火攻击', '燃火', '远洋船队', '郑和', '驶向'], 'comment': '整体表现出色，略有瑕疵 / 整体表现出色，庄重有力 / 整体表现专业，但有少量读音欠准确', 'times': 3}
+   忠实度 100.0%  多出 0.0%  时长 58.4s  语速 192字/分  停顿 19  响度 -21.0 LUFS
 == final-marin: gpt-4o-mini-tts / marin
-   AI 听感（3 次平均）：{'mandarin': 9.0, 'accent': 9.3, 'natural': 8.3, 'rhythm': 8.0, 'fit': 9.0, 'avg': 8.7, 'misread': ['以火攻击', '可应天', '夹在', '溃兵力', '遭宝船', '郭兵力'], 'comment': '整体表现出色，略有读音瑕疵 / 整体表现出色，适合历史纪录片。 / 整体表现出色，节奏庄重适宜', 'times': 3}
-   忠实度 100.0%  多出 0.0%  时长 58.9s  语速 190字/分  停顿 19  响度 -20.9 LUFS
+   AI 听感（3 次平均）：{'mandarin': 9.0, 'accent': 9.0, 'natural': 8.0, 'rhythm': 8.0, 'fit': 9.0, 'avg': 8.6, 'misread': ['中流矢', '可应天', '溃兵力'], 'comment': '整体表现出色，庄重有力 / 整体表现沉稳有力，适合纪录片 / 读音准确流畅，气质庄重', 'times': 3}
+   忠实度 100.0%  多出 0.0%  时长 62.3s  语速 180字/分  停顿 20  响度 -21.0 LUFS
 == final-cedar: gpt-4o-mini-tts / cedar
-   AI 听感（3 次平均）：{'mandarin': 9.0, 'accent': 9.0, 'natural': 8.0, 'rhythm': 8.0, 'fit': 9.0, 'avg': 8.6, 'misread': ['决战', '可应天', '号称', '应天', '归他', '正驶向', '溃兵力', '窝夹', '鄱阳湖', '驰向'], 'comment': '整体表现出色，庄重感良好 / 整体表现优秀，语音清晰庄重 / 整体表现沉稳有力，略有瑕疵', 'times': 3}
-   忠实度 100.0%  多出 0.0%  时长 56.8s  语速 198字/分  停顿 18  响度 -21.4 LUFS
+   AI 听感（3 次平均）：{'mandarin': 8.3, 'accent': 8.7, 'natural': 7.7, 'rhythm': 7.3, 'fit': 7.7, 'avg': 7.9, 'misread': ['1363年', '1405年', '中下游（读为中下由）', '亲征（读为新征）', '兵力（读成宾利）', '几乎没有周密的', '可应天', '宝船', '宦官', '宦官（读为换官）', '居庸关', '应天（读为硬天）', '火攻击溃兵', '火攻（读成火攻击）', '鄱阳湖（读作破阳湖）'], 'comment': '整体表现不错，稍有瑕疵 / 整体表现不错，但有一些读音错误 / 整体表现尚可，略有不足', 'times': 3}
+   忠实度 98.9%  多出 1.1%  时长 55.8s  语速 201字/分  停顿 19  响度 -21.3 LUFS
+   差异： 个(ge)→的(de)；怂(song)→所(suo)
 == final-rt-cedar: gpt-realtime-2.1-mini / cedar
-   实时接口事件： {'session.created': 1, 'session.updated': 1, 'conversation.item.added': 3, 'conversation.item.done': 3, 'response.created': 1, 'response.output_item.added': 2, 'response.content_part.added': 2, 'response.output_audio_transcript.delta': 210, 'response.output_audio.delta': 131, 'response.output_audio.done': 2, 'response.output_audio_transcript.done': 2, 'response.content_part.done': 2, 'response.output_item.done': 2, 'response.done': 1}
-   AI 听感（3 次平均）：{'mandarin': 8.7, 'accent': 9.0, 'natural': 8.0, 'rhythm': 7.7, 'fit': 8.3, 'avg': 8.3, 'misread': ['中流矢', '仓促出', '友谅', '叩兵力', '可应天', '居庸关', '王振', '鄱阳湖'], 'comment': '整体表现不错，略有瑕疵 / 整体表现优秀，庄重有力 / 整体表现出色，语音清晰有感染力', 'times': 3}
-   忠实度 98.3%  多出 11.9%  时长 52.1s  语速 215字/分  停顿 19  响度 -22.6 LUFS
-   差异： ∅()→好的让我先把这段文字完整清晰地朗读出来(hao de rang wo xian ba zhe duan wen zi wan zheng qing xi di lang du chu lai)；振(zhen)→战(zhan)；同(tong)→军(jun)；就(jiu)→∅()
+   实时接口事件： {'session.created': 1, 'session.updated': 1, 'conversation.item.added': 2, 'conversation.item.done': 2, 'response.created': 1, 'response.output_item.added': 1, 'response.content_part.added': 1, 'response.output_audio_transcript.delta': 190, 'response.output_audio.delta': 112, 'response.output_audio.done': 1, 'response.output_audio_transcript.done': 1, 'response.content_part.done': 1, 'response.output_item.done': 1, 'response.done': 1}
+   AI 听感（3 次平均）：{'mandarin': 8.7, 'accent': 9.0, 'natural': 8.0, 'rhythm': 7.7, 'fit': 8.3, 'avg': 8.3, 'misread': ['1363年', '1365年', '刘家港', '可应天', '宝船', '宦官', '庞阳湖', '远洋船队', '郑和', '鄱阳湖'], 'comment': '整体表现稳定，略有细微改动 / 整体表现不错，但有些读音偏差 / 整体表现自然流畅，具庄重感', 'times': 3}
+   忠实度 94.9%  多出 4.5%  时长 44.6s  语速 252字/分  停顿 13  响度 -23.1 LUFS
+   差异： 应(ying)→印(yin)；鄱阳(po yang)→咆哮(pao xiao)；兵(bing)→丁(ding)；振(zhen)→战(zhan)；居庸(ju yong)→军(jun)；整(zheng)→这(zhe)；港(gang)→党(dang)

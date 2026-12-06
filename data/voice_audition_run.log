@@ -1,0 +1,43 @@
+密钥：已设置
+
+Running kernel seems to be up-to-date.
+
+Restarting services...
+
+Service restarts being deferred:
+ systemctl restart hosted-compute-agent.service
+
+No containers need to be restarted.
+
+No user sessions are running outdated binaries.
+
+No VM guests are running outdated hypervisor (qemu) binaries on this host.
+openai 3.65.0 websockets 17.4
+提示：OPENAI_API_KEY 首尾带有空白或引号，已自动去掉。
+== final-verse: gpt-4o-mini-tts / verse
+   AI 听感（3 次平均）：{'mandarin': 8.7, 'accent': 9.0, 'natural': 8.0, 'rhythm': 7.7, 'fit': 8.3, 'avg': 8.3, 'misread': ['五十万', '几乎', '刘家港', '可应天', '号称', '大同', '朱棣', '苏州', '郑和'], 'comment': '整体表现出色，略有轻微瑕疵 / 整体表现不错，略有瑕疵 / 整体表现流畅，但节奏略急', 'times': 3}
+   忠实度 98.9%  多出 1.1%  时长 54.9s  语速 204字/分  停顿 20  响度 -25.0 LUFS
+   差异： 可(ke)→何(he)；天(tian)→迁(qian)
+== final-echo: gpt-4o-mini-tts / echo
+   AI 听感（3 次平均）：{'mandarin': 9.0, 'accent': 9.0, 'natural': 8.0, 'rhythm': 8.0, 'fit': 9.0, 'avg': 8.6, 'misread': ['中流矢', '决战', '几乎', '夹在', '溃兵力', '火攻击', '燃火', '远洋船队', '郑和', '驶向'], 'comment': '整体表现出色，略有瑕疵 / 整体表现出色，庄重有力 / 整体表现专业，但有少量读音欠准确', 'times': 3}
+   忠实度 100.0%  多出 0.0%  时长 58.4s  语速 192字/分  停顿 19  响度 -21.0 LUFS
+== final-marin: gpt-4o-mini-tts / marin
+   AI 听感（3 次平均）：{'mandarin': 9.0, 'accent': 9.0, 'natural': 8.0, 'rhythm': 8.0, 'fit': 9.0, 'avg': 8.6, 'misread': ['中流矢', '可应天', '溃兵力'], 'comment': '整体表现出色，庄重有力 / 整体表现沉稳有力，适合纪录片 / 读音准确流畅，气质庄重', 'times': 3}
+   忠实度 100.0%  多出 0.0%  时长 62.3s  语速 180字/分  停顿 20  响度 -21.0 LUFS
+== final-cedar: gpt-4o-mini-tts / cedar
+   AI 听感（3 次平均）：{'mandarin': 8.3, 'accent': 8.7, 'natural': 7.7, 'rhythm': 7.3, 'fit': 7.7, 'avg': 7.9, 'misread': ['1363年', '1405年', '中下游（读为中下由）', '亲征（读为新征）', '兵力（读成宾利）', '几乎没有周密的', '可应天', '宝船', '宦官', '宦官（读为换官）', '居庸关', '应天（读为硬天）', '火攻击溃兵', '火攻（读成火攻击）', '鄱阳湖（读作破阳湖）'], 'comment': '整体表现不错，稍有瑕疵 / 整体表现不错，但有一些读音错误 / 整体表现尚可，略有不足', 'times': 3}
+   忠实度 98.9%  多出 1.1%  时长 55.8s  语速 201字/分  停顿 19  响度 -21.3 LUFS
+   差异： 个(ge)→的(de)；怂(song)→所(suo)
+== final-rt-cedar: gpt-realtime-2.1-mini / cedar
+   实时接口事件： {'session.created': 1, 'session.updated': 1, 'conversation.item.added': 2, 'conversation.item.done': 2, 'response.created': 1, 'response.output_item.added': 1, 'response.content_part.added': 1, 'response.output_audio_transcript.delta': 190, 'response.output_audio.delta': 112, 'response.output_audio.done': 1, 'response.output_audio_transcript.done': 1, 'response.content_part.done': 1, 'response.output_item.done': 1, 'response.done': 1}
+   AI 听感（3 次平均）：{'mandarin': 8.7, 'accent': 9.0, 'natural': 8.0, 'rhythm': 7.7, 'fit': 8.3, 'avg': 8.3, 'misread': ['1363年', '1365年', '刘家港', '可应天', '宝船', '宦官', '庞阳湖', '远洋船队', '郑和', '鄱阳湖'], 'comment': '整体表现稳定，略有细微改动 / 整体表现不错，但有些读音偏差 / 整体表现自然流畅，具庄重感', 'times': 3}
+   忠实度 94.9%  多出 4.5%  时长 44.6s  语速 252字/分  停顿 13  响度 -23.1 LUFS
+   差异： 应(ying)→印(yin)；鄱阳(po yang)→咆哮(pao xiao)；兵(bing)→丁(ding)；振(zhen)→战(zhan)；居庸(ju yong)→军(jun)；整(zheng)→这(zhe)；港(gang)→党(dang)
+total 4336
+drwxr-xr-x 2 runner runner   4096 Dec  6 05:26 .
+drwxr-xr-x 3 runner runner   4096 Dec  6 05:25 ..
+-rw-r--r-- 1 runner runner 894764 Dec  6 05:26 final-cedar.mp3
+-rw-r--r-- 1 runner runner 935852 Dec  6 05:25 final-echo.mp3
+-rw-r--r-- 1 runner runner 998060 Dec  6 05:25 final-marin.mp3
+-rw-r--r-- 1 runner runner 715820 Dec  6 05:26 final-rt-cedar.mp3
+-rw-r--r-- 1 runner runner 879020 Dec  6 05:25 final-verse.mp3
