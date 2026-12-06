@@ -47,7 +47,7 @@ jobs:
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          grep -q 'sk-' data/voice_audition_run.log && : > data/voice_audition_run.log  # 双保险：日志里出现疑似密钥就清空
+          if grep -q 'sk-' data/voice_audition_run.log 2>/dev/null; then : > data/voice_audition_run.log; fi  # 双保险：日志里出现疑似密钥就清空
           git add -f data/voice_audition_run.log; git add data/voice_report.json data/voice_audition.log web/voices.html 2>/dev/null || true
           git diff --cached --quiet && exit 0
           git commit -m "配音试音报告（自动）"
