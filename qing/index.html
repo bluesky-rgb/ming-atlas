@@ -206,8 +206,8 @@ button,select{font:inherit;color:inherit}
   <label><input type="radio" name="vm" value="tts" checked> 浏览器朗读</label>
   <select id="voices"></select>
   <label><input type="radio" name="vm" value="files"> 导入配音文件（OpenAI 生成的 mp3）</label>
-  <input type="file" id="files" accept="audio/*" multiple>
-  <p class="hint" id="fstat">文件名按 <code>c01_s01.mp3</code>（第 1 章第 1 段）命名，可一次多选。文件只在本机浏览器里读取，不会上传。</p>
+  <input type="file" id="files" accept="audio/*,.json" multiple>
+  <p class="hint" id="fstat">文件名按 <code>c01_s01.mp3</code>（第 1 章第 1 段）命名，可一次多选；把 <code>timing.json</code> 一起选上，字幕会和声音逐字对齐。文件只在本机浏览器里读取，不会上传。</p>
   <label><input type="radio" name="vm" value="silent"> 静音，只看字幕</label>
   <p class="hint">缺少某段音频时，该段自动改用浏览器朗读。</p>
 </div>
@@ -688,7 +688,8 @@ function render(now) {
   if (card && !s.steps) { mc.querySelector('b').textContent = card[0]; mc.querySelector('span').textContent = card[1]; mc.classList.add('on'); } else mc.classList.remove('on');
 
   // subtitle
-  const n = Math.floor(s.text.length * clamp(u * 1.04));
+  const TT = eng.mode === 'files' && TIMES[s.key];
+  const n = TT ? charAt(TT, el) : Math.floor(s.text.length * clamp(u * 1.04));
   let a0 = 0, a1 = s.text.length;
   if (W < 600) { const sen = s.text.match(/[^。；！？]+[。；！？”]*/g) || [s.text]; let acc = 0; for (const x of sen) { if (n < acc + x.length || acc + x.length >= s.text.length) { a0 = acc; a1 = acc + x.length; break; } acc += x.length; } }
   const rd = s.text.slice(a0, Math.max(a0, Math.min(n, a1))), ur = s.text.slice(Math.max(a0, Math.min(n, a1)), a1);
@@ -795,9 +796,32 @@ $('sbtn').onclick = () => { $('pop').classList.remove('on'); $('srcpop').classLi
 $('sclose').onclick = () => $('srcpop').classList.remove('on');
 document.addEventListener('click', e => { if (!e.target.closest('#pop') && e.target.id !== 'vbtn') $('pop').classList.remove('on'); if (!e.target.closest('#srcpop') && e.target.id !== 'sbtn') $('srcpop').classList.remove('on'); });
 document.querySelectorAll('input[name=vm]').forEach(r => r.onchange = () => { mode = r.value; if (playing) startSeg(cur, performance.now() / 1000, true); });
+const TIMES = {};
+// 第 i 个字开始读的时刻 ≤ t 的最大 i，再 +1：正在读的字也算已读
+function charAt(T, t) { let lo = 0, hi = T.length - 2; if (t < T[0]) return 0; while (lo < hi) { const m = (lo + hi + 1) >> 1; if (T[m] <= t) lo = m; else hi = m - 1; } return Math.min(T.length - 1, lo + 1); }
+function fileStat() { const nt = Object.keys(TIMES).length; $('fstat').textContent = `已匹配 ${Object.keys(files).length} / ${SEGS.length} 段音频` + (nt ? `，${nt} 段有逐字时间。` : '。没有 timing.json 时，高亮按字数估算。'); }
+// 网站上已有配音（GitHub 上“生成配音”流程产出）时自动使用；本地或预览里没有就保持浏览器朗读
+(async () => {
+  try {
+    const r = await fetch('audio/timing.json', { cache: 'no-cache' }); if (!r.ok) return;
+    const data = await r.json(); let n = 0;
+    SEGS.forEach(sg => { const d = data[sg.key]; if (!d || d.text !== sg.text || !Array.isArray(d.t) || d.t.length !== sg.text.length + 1) return;
+      files[sg.key] = 'audio/' + sg.key + '.mp3'; TIMES[sg.key] = d.t; realDur[sg.key] = d.t[d.t.length - 1]; n++; });
+    if (!n) return;
+    mode = 'files'; document.querySelector('input[value=files]').checked = true; fileStat();
+    const mins = Math.round(SEGS.reduce((a, _, i) => a + dur(i), 0) / 60);
+    $('go').textContent = `▶ 播放全部（约 ${mins} 分钟 · 配音版）`;
+  } catch (e) { /* 没有配音文件 */ }
+})();
 $('files').onchange = e => {
-  let n = 0; [...e.target.files].forEach(f => { const m = f.name.match(/c(\d{1,2})_s(\d{1,2})/i); if (!m) return; const key = `c${m[1].padStart(2, '0')}_s${m[2].padStart(2, '0')}`; if (!SEGS.some(s => s.key === key)) return; if (files[key]) URL.revokeObjectURL(files[key]); files[key] = URL.createObjectURL(f); delete realDur[key]; n++; });
-  $('fstat').textContent = `已匹配 ${Object.keys(files).length} / ${SEGS.length} 段音频。`;
+  [...e.target.files].filter(f => /\.json$/i.test(f.name)).forEach(f => f.text().then(txt => {
+    let data; try { data = JSON.parse(txt); } catch (x) { toast('timing.json 读取失败'); return; }
+    let stale = 0; SEGS.forEach(sg => { const d = data[sg.key]; if (!d || !Array.isArray(d.t)) return; if (d.text !== sg.text || d.t.length !== sg.text.length + 1) { stale++; return; } TIMES[sg.key] = d.t; });
+    fileStat(); if (stale) toast(`${stale} 段旁白已改稿，时间表对不上，这些段按字数估算`);
+  }));
+  [...e.target.files].forEach(f => { const m = f.name.match(/c(\d{1,2})_s(\d{1,2})/i); if (!m) return; const key = `c${m[1].padStart(2, '0')}_s${m[2].padStart(2, '0')}`; if (!SEGS.some(s => s.key === key)) return; if (files[key]) URL.revokeObjectURL(files[key]); files[key] = URL.createObjectURL(f); delete realDur[key]; });
+  fileStat();
+  if (!Object.keys(files).length) return;
   document.querySelector('input[value=files]').checked = true; mode = 'files'; if (playing) startSeg(cur, performance.now() / 1000, true);
 };
 document.addEventListener('keydown', e => { if (e.target.tagName === 'SELECT' || e.target.tagName === 'INPUT') return; if (e.code === 'Space') { e.preventDefault(); $('play').onclick(); } if (e.key === 'ArrowRight') jump(cur + 1); if (e.key === 'ArrowLeft') jump(cur - 1); if (e.key === 'l' || e.key === 'L') lySet(!lyOn); });

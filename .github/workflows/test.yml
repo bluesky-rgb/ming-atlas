@@ -31,3 +31,9 @@ jobs:
         run: python tests/test_autoload.py
       - name: 完整播放一遍
         run: python tests/test_full.py
+      - name: 清朝：构建并检查（地名、缺字）
+        run: |
+          python qing/build.py --strict
+          git diff --exit-code qing/index.html || (echo "::error::qing/index.html 不是最新构建，请本地运行 python qing/build.py 后再提交" && exit 1)
+      - name: 清朝：配音自动加载与逐章跳转
+        run: python tests/test_qing.py

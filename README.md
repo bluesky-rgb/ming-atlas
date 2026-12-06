@@ -10,7 +10,7 @@
 
 旧链接 `…/ming-atlas/#c05` 会自动转到明朝对应章节。
 
-以下内容主要说明明朝部分；清朝页面是构建好的静态文件，放在 `qing/`；入口页由 `portal/build.py` 生成。
+以下内容先说明明朝部分，清朝部分见“清朝”一节；入口页由 `portal/build.py` 生成。
 
 本地预览：在 `web` 目录运行 `python -m http.server`，再打开 http://localhost:8000 。直接双击 `index.html` 也能播放，但浏览器会拦截本地字体，标题会退回系统字体。
 
@@ -42,7 +42,9 @@
 | `data/` | 真实海岸线（Natural Earth）与画像来源，由“下载外部素材”流程生成 |
 | `web/img/emperors/` | 明代帝王坐像（台北故宫藏，公有领域）及裁出的头像 |
 | `tools/` | 下载外部素材、裁头像的脚本 |
-| `qing/` | 清朝兴衰图鉴（构建好的页面、字体、封面、图标），原样发布到 `/qing/` |
+| `qing/src/` | 清朝源文件：`story.json`（旁白与地图动作）、`geo.json`（地名与长城运河山脉）、`map.json`（真实海岸、河湖与各时期疆域）、`template.html`、`voice.json` |
+| `qing/build.py` | 生成 `qing/index.html`，检查地名引用和字体缺字；`--fonts` 重新裁剪字体 |
+| `qing/index.html`、`qing/fonts/` | 生成好的清朝页面与裁剪字体，发布到 `/qing/` |
 | `portal/` | 朝代入口页；`python portal/build.py` 从各朝代页面读取章节目录重新生成，并裁剪入口页字体 |
 
 ## 修改内容
@@ -57,9 +59,22 @@ python tests/test_full.py  # 完整播放一遍，检查卡顿与报错
 
 依赖：Python 3、numpy；测试需要 `playwright`（`pip install playwright && playwright install chromium`）。
 
+## 清朝
+
+```bash
+# 改 qing/src/story.json 或 qing/src/template.html 之后
+python qing/build.py             # 检查地名引用和字体缺字，生成 qing/index.html
+python qing/build.py --fonts     # 提示缺字时：重新裁剪字体再生成
+python tests/test_qing.py        # 配音自动加载、逐章跳转
+```
+
+清朝的配音与明朝共用同一套流程和音色（`qing/src/voice.json`，读音替换里处理了曾国藩、瑷珲、奕訢等），生成结果放在 Release “audio-qing”，发布时放到 `/qing/audio/`。改 `qing/src/story.json` 推送后会自动只重做改过的段落；Actions 里手动运行“生成配音”时可以选只做明朝或清朝。
+
+疆域边界是以 Natural Earth 现代省界为底、按条约记载拼合的示意，见页面“资料”。
+
 ## 发布
 
-推送到 `main` 后，GitHub Actions（`.github/workflows/pages.yml`）会重新构建明朝页面，把入口页放在站点根目录、明朝放在 `/ming/`、清朝放在 `/qing/`，发布到 `gh-pages` 分支，由 GitHub Pages 提供上面的在线地址。明朝的配音和试音页随明朝页面一起放在 `/ming/` 下。
+推送到 `main` 后，GitHub Actions（`.github/workflows/pages.yml`）会重新构建明朝页面，把入口页放在站点根目录、明朝放在 `/ming/`、清朝放在 `/qing/`，发布到 `gh-pages` 分支，由 GitHub Pages 提供上面的在线地址。明朝的配音和试音页随明朝页面一起放在 `/ming/` 下，清朝配音放在 `/qing/audio/`。
 
 ## 生成配音
 
