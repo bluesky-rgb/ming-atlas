@@ -966,7 +966,7 @@ function render(now) {
   { const b = clamp(ZM / 30, 1.2, 4); RB.forEach(([k, v]) => { if (ZM < v.z) return; ctx.strokeStyle = v.h ? '#b08a48' : '#5c7a8c'; ctx.lineWidth = b * v.f / ZM; ctx.stroke(multi('riv' + k, v.l, false)); }); }
   { const L2 = multi('lakes', GEO.LAKES); ctx.fillStyle = '#bcc8c6'; ctx.fill(L2); ctx.strokeStyle = '#5c7a8c'; ctx.lineWidth = 1 / ZM; ctx.stroke(L2); }
   ctx.restore();
-  decor(yr); outline(yr); modernLine(ctx, DPR, 2);
+  decor(yr); outline(yr); modernLine(ctx, DPR, 2.6);
   ctx.globalAlpha = .55; ctx.fillStyle = BPAT; ctx.fillRect(0, 0, W, H); ctx.globalAlpha = 1;
   W = W0; H = H0; ctx = MCTX; }
   { const k2 = BZ ? ZM / BZ : 1, x2 = W / 2 - k2 * (W + 2 * MG) / 2 + (BX - CX) * ZM, y2 = H / 2 - k2 * (H + 2 * MG) / 2 + (CY - BY) * ZM;
