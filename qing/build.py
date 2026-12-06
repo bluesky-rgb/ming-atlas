@@ -33,6 +33,11 @@ rf = HERE.parent / 'data' / 'relief_qing.json'
 if rf.exists() and (HERE / 'img' / 'relief.webp').exists():
     m = json.loads(rf.read_text(encoding='utf-8')); story['relief'] = {k: m[k] for k in ('x0', 'y0', 'x1', 'y1')}
 print('地形晕渲:', '有' if 'relief' in story else '无')
+# 今日中国国界：tools/modern_border.py 在 GitHub 上生成；没有时网页用今日省界外缘代替
+mf = HERE.parent / 'data' / 'modern_china.json'
+if mf.exists():
+    mp['MODERN'] = json.loads(mf.read_text(encoding='utf-8'))['rings']
+print('今日国界:', '有' if 'MODERN' in mp else '无（用省界外缘代替）')
 
 # 地名引用检查：旁白里的地图动作只能用 geo.json 或 story.json 里登记过的地名
 places = {**geo['P'], **story['places']}

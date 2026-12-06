@@ -3,7 +3,7 @@ name: 下载外部素材
 on:
   push:
     branches: [main]
-    paths: ["tools/fetch_assets.py", "tools/relief.py", ".github/workflows/fetch-assets.yml"]
+    paths: ["tools/fetch_assets.py", "tools/relief.py", "tools/modern_border.py", ".github/workflows/fetch-assets.yml"]
   workflow_dispatch:
     inputs:
       target:
@@ -24,13 +24,15 @@ jobs:
       - uses: actions/setup-python@v5
         with:
           python-version: "3.12"
-      - run: pip install shapely pillow numpy
+      - run: pip install shapely pillow numpy pyshp
       - name: 下载地图轮廓和画像
         # 推送触发时只下载清朝画像（明朝素材早已入库）；手动运行可选“全部”
         run: python tools/fetch_assets.py ${{ inputs.target == '全部' && '' || '--qing' }}
       - name: 地形晕渲（Natural Earth 1:1000 万，已有则跳过）
         run: python tools/relief.py
-      - name: 重新生成清朝网页（登记新画像与地形）
+      - name: 今日中国国界（Natural Earth 中国视角，已有则跳过）
+        run: python tools/modern_border.py
+      - name: 重新生成清朝网页（登记新画像、地形与国界）
         run: python qing/build.py
       - name: 提交结果
         run: |

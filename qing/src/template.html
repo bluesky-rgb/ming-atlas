@@ -121,9 +121,11 @@ button,select{font:inherit;color:inherit}
 .backcam.on{display:block}.zoombtns{position:absolute;right:14px;bottom:150px;display:flex;flex-direction:column;gap:4px;z-index:2}
 .zoombtns button{width:32px;height:32px;border:1px solid rgba(42,31,25,.5);background:rgba(243,232,210,.92);color:#2a1f19;font:900 18px/1 inherit;font-family:inherit;cursor:pointer;border-radius:3px}
 #map{touch-action:none;cursor:grab}#map.drag{cursor:grabbing}
-@media(max-width:600px){.mini{left:auto;right:8px;width:118px;height:84px}.zoombtns{display:none}.backcam{top:6px;padding:5px 12px;font-size:12.5px}}
+@media(max-width:600px){.mini{left:auto;right:8px;width:118px;height:84px}.zoombtns{right:134px;bottom:calc(33% + 8px)}#zin,#zout{display:none}.backcam{top:6px;padding:5px 12px;font-size:12.5px}}
 .maplegend{position:absolute;left:16px;bottom:300px;background:rgba(243,232,210,.94);border:1px solid rgba(42,31,25,.5);padding:6px 10px 7px;font-size:12.5px;line-height:1.7;color:#2a1f19;z-index:2;opacity:0;transition:opacity .4s;pointer-events:none;box-shadow:0 3px 10px rgba(0,0,0,.18)}
 .maplegend.on{opacity:1}.maplegend b{display:block;color:#a8281e;font-size:13px;letter-spacing:.06em}.maplegend i{display:inline-block;width:18px;height:10px;margin-right:6px;vertical-align:-1px;border:1px solid rgba(0,0,0,.25)}
+.maplegend i.ln2{height:0;border:0;border-top:2.5px dashed #1f6f7a;vertical-align:3px}.maplegend small{display:block;color:#6b5a48;font-size:11px;line-height:1.4}
+.zoombtns button.on{background:#1f6f7a;color:#fff;border-color:#1f6f7a}#modbtn{font-size:15px}
 .maplegend i.ln{height:0;border:0;border-top:2.5px dashed #8a2a1c;vertical-align:3px}
 @media(max-width:600px){.maplegend{left:auto;right:8px;font-size:11px;padding:4px 7px;line-height:1.55}}
 .termchip{position:absolute;left:16px;top:118px;max-width:min(300px,60%);background:rgba(243,232,210,.95);color:#2a1f19;border-left:4px solid #a8281e;padding:7px 12px 8px;box-shadow:0 4px 14px rgba(0,0,0,.18);opacity:0;transform:translateX(-8px);transition:.4s;pointer-events:none;z-index:2}
@@ -152,7 +154,7 @@ button,select{font:inherit;color:inherit}
     <div class="toast" id="toast"></div>
     <div class="maplegend" id="maplegend"></div>
     <div class="mini" id="mini" title="点一下看全图"><canvas id="minicv"></canvas></div>
-    <div class="zoombtns" id="zoombtns"><button id="zin" aria-label="放大">＋</button><button id="zout" aria-label="缩小">－</button></div>
+    <div class="zoombtns" id="zoombtns"><button id="modbtn" class="on" title="今日中国国界（示意）" aria-label="显示今日中国国界">今</button><button id="zin" aria-label="放大">＋</button><button id="zout" aria-label="缩小">－</button></div>
     <button class="backcam" id="backcam">回到讲解视角</button>
     <div class="quote" id="quote" aria-hidden="true"><p></p></div>
     <div class="recap" id="recap" role="dialog" aria-live="polite"><div class="box"><small></small><h4></h4><ul></ul><p class="th"></p><p class="nx"></p><i class="bar"><b></b></i></div></div>
@@ -284,7 +286,7 @@ button,select{font:inherit;color:inherit}
 (NG => {
 const GEO = /*GEO*/null;
 const STORY = /*STORY*/null;
-Object.assign(GEO, NG.G, { LANDS: NG.LANDS, LAKES: NG.LAKES, RIVERS: NG.RIVERS });
+Object.assign(GEO, NG.G, { LANDS: NG.LANDS, LAKES: NG.LAKES, RIVERS: NG.RIVERS, MODERN: NG.MODERN || null });
 const KX = Math.cos(32 * Math.PI / 180);
 const $ = id => document.getElementById(id);
 const clamp = (x, a = 0, b = 1) => Math.max(a, Math.min(b, x));
@@ -942,7 +944,7 @@ function render(now) {
 
   ctx.setTransform(DPR, 0, 0, DPR, 0, 0); LB = []; LBO = []; LN = new Set(); LBoff = false;
   { // 底图缓存：带一圈边距绘制一次；镜头只是缓慢推近、轻微偏移时，直接平移缩放旧底图，不再重绘
-  const MG = Math.round(Math.max(W, H) * .14), yk = [W, H, DPR, Math.round(yr * 4)].join();
+  const MG = Math.round(Math.max(W, H) * .14), yk = [W, H, DPR, Math.round(yr * 4), MODON].join();
   const kz = BZ ? ZM / BZ : 0, tx = W / 2 - kz * (W + 2 * MG) / 2 + (BX - CX) * ZM, ty = H / 2 - kz * (H + 2 * MG) / 2 + (CY - BY) * ZM;
   const reuse = BK === yk && kz > .9 && kz < 1.12 && tx <= 0 && ty <= 0 && tx + kz * (W + 2 * MG) >= W && ty + kz * (H + 2 * MG) >= H;
   if (!reuse) { BN++; BK = yk; BX = CX; BY = CY; BZ = ZM; const W0 = W, H0 = H; W += 2 * MG; H += 2 * MG;
@@ -964,7 +966,7 @@ function render(now) {
   { const b = clamp(ZM / 30, 1.2, 4); RB.forEach(([k, v]) => { if (ZM < v.z) return; ctx.strokeStyle = v.h ? '#b08a48' : '#5c7a8c'; ctx.lineWidth = b * v.f / ZM; ctx.stroke(multi('riv' + k, v.l, false)); }); }
   { const L2 = multi('lakes', GEO.LAKES); ctx.fillStyle = '#bcc8c6'; ctx.fill(L2); ctx.strokeStyle = '#5c7a8c'; ctx.lineWidth = 1 / ZM; ctx.stroke(L2); }
   ctx.restore();
-  decor(yr); outline(yr);
+  decor(yr); outline(yr); modernLine(ctx, DPR, 2);
   ctx.globalAlpha = .55; ctx.fillStyle = BPAT; ctx.fillRect(0, 0, W, H); ctx.globalAlpha = 1;
   W = W0; H = H0; ctx = MCTX; }
   { const k2 = BZ ? ZM / BZ : 1, x2 = W / 2 - k2 * (W + 2 * MG) / 2 + (BX - CX) * ZM, y2 = H / 2 - k2 * (H + 2 * MG) / 2 + (CY - BY) * ZM;
@@ -1128,6 +1130,26 @@ function speakFrom(my) {
   e.wd = setTimeout(() => { if (!fired) { try { synth.cancel(); } catch (x) {} next(null); } }, (p.length * .34 / speed + 4) * 1000);
   try { synth.resume(); synth.speak(ut); } catch (x) { next(null); }
 }
+/* ---------- 今日中国国界（虚线，便于和当时的疆域对比） ----------
+   有 data/modern_china.json（Natural Earth 中国视角国界）时用它；没有时用今日省界拼合的外缘代替。 */
+let MODON = true; try { MODON = localStorage.getItem('qing-modern') !== '0'; } catch (e) {}
+const MODG = ['JUR', 'LIAO', 'IM', 'PROPER', 'TIB', 'XJ', 'TW'], MOC = document.createElement('canvas');
+function modernLine(c, s, lw) {
+  if (!MODON) return;
+  const dash = [7 / ZM, 4.5 / ZM];
+  if (GEO.MODERN) { const M = multi('modern', GEO.MODERN); c.save(); pt2(c, s); c.lineJoin = 'round';
+    c.strokeStyle = 'rgba(243,232,210,.75)'; c.lineWidth = (lw + 2.4) / ZM; c.stroke(M);
+    c.strokeStyle = '#1f6f7a'; c.lineWidth = lw / ZM; c.setLineDash(dash); c.stroke(M); c.restore(); return; }
+  let U = PK.get('modU'); if (!U) { U = new Path2D(); MODG.forEach(g => (GEO[g] || []).forEach(r => ring(U, r, true))); PK.set('modU', U); }
+  const w = Math.round(W * s), h = Math.round(H * s); if (MOC.width !== w || MOC.height !== h) { MOC.width = w; MOC.height = h; }
+  const m = MOC.getContext('2d'); m.setTransform(1, 0, 0, 1, 0, 0); m.clearRect(0, 0, w, h); pt2(m, s); m.lineJoin = 'round';
+  m.strokeStyle = 'rgba(243,232,210,.75)'; m.lineWidth = (lw * 2 + 4) / ZM; m.stroke(U);
+  m.strokeStyle = '#1f6f7a'; m.lineWidth = lw * 2 / ZM; m.setLineDash(dash); m.stroke(U); m.setLineDash([]);
+  m.globalCompositeOperation = 'destination-out'; m.fill(U); m.globalCompositeOperation = 'source-over';
+  c.save(); c.setTransform(1, 0, 0, 1, 0, 0); c.drawImage(MOC, 0, 0); c.restore();
+}
+$('modbtn').classList.toggle('on', MODON);
+$('modbtn').onclick = () => { MODON = !MODON; $('modbtn').classList.toggle('on', MODON); try { localStorage.setItem('qing-modern', MODON ? '1' : '0'); } catch (e) {} BK = ''; MK = ''; $('maplegend').dataset.k = ''; };
 /* ---------- 全图标识：当时的省份、城市、周边国家、图例 ---------- */
 // 省级区划（清代名称与设置年份）；标签位置大致取今日省域中心
 const PROV = [
@@ -1186,8 +1208,8 @@ function legendFrame(yr) {  // 全图图例：只在看得到全国时出现，�
   if (yr < 1662.5) items.push([MO, '明 / 南明']);
   if (yr >= 1858.6) items.push([LO, '割予沙俄']);
   if (yr >= 1895.6) items.push([JO, '割予日本']);
-  const k = y + '|' + items.map(i => i[1]).join(); if (lg.dataset.k === k) return; lg.dataset.k = k;
-  lg.innerHTML = `<b>${y} 年</b>` + items.map(([c, n]) => `<span style="display:block"><i style="background:${c.replace('rgb', 'rgba').replace(')', ',.55)')}"></i>${n}</span>`).join('') + '<span style="display:block"><i class="ln"></i>疆域界线</span>';
+  const k = y + '|' + MODON + '|' + items.map(i => i[1]).join(); if (lg.dataset.k === k) return; lg.dataset.k = k;
+  lg.innerHTML = `<b>${y} 年</b>` + items.map(([c, n]) => `<span style="display:block"><i style="background:${c.replace('rgb', 'rgba').replace(')', ',.55)')}"></i>${n}</span>`).join('') + '<span style="display:block"><i class="ln"></i>当年疆域界线</span>' + (MODON ? '<span style="display:block"><i class="ln2"></i>今日中国国界</span><small>示意，未标示南海诸岛</small>' : '');
 }
 /* ---------- 全图小地图、拖动缩放 ---------- */
 const WIDE = { lon: 104, lat: 37.5, span: 44 }, MINI = { lon: 104, lat: 36.5, span: 42 };
@@ -1195,11 +1217,11 @@ let openCh = -1, FREE = null, backFrom = null, backT0 = 0, MK = '';
 const lerpCam = (a, b, k) => ({ lon: a.lon + (b.lon - a.lon) * k, lat: a.lat + (b.lat - a.lat) * k, span: Math.exp(Math.log(a.span) + (Math.log(b.span) - Math.log(a.span)) * k) });
 const MCV = $('minicv'), MB = document.createElement('canvas');
 function miniBase(yr) {  // 小地图底图：全国范围 + 当年疆域，按季度年份缓存
-  const mw = $('mini').clientWidth, mh = $('mini').clientHeight, s = Math.min(DPR, 2), key = [mw, mh, s, Math.round(yr * 4)].join(); if (!mw || key === MK) return; MK = key;
+  const mw = $('mini').clientWidth, mh = $('mini').clientHeight, s = Math.min(DPR, 2), key = [mw, mh, s, Math.round(yr * 4), MODON].join(); if (!mw || key === MK) return; MK = key;
   MB.width = Math.round(mw * s); MB.height = Math.round(mh * s); const save = { W, H, CX, CY, ZM, ctx, C };
   W = mw; H = mh; C = { ...MINI }; camSet(); ctx = MB.getContext('2d'); ctx.setTransform(s, 0, 0, s, 0, 0); ctx.fillStyle = '#c9cdbf'; ctx.fillRect(0, 0, W, H);
   const LP = multi('lands', GEO.LANDS); ctx.save(); pt2(ctx, s); ctx.fillStyle = '#eadfc6'; ctx.fill(LP); ctx.strokeStyle = '#6b5a48'; ctx.lineWidth = .8 / ZM; ctx.stroke(LP); ctx.restore();
-  terr(yr); drawRelief(ctx, LP, s, .8); ctx.setTransform(s, 0, 0, s, 0, 0);
+  terr(yr); drawRelief(ctx, LP, s, .8); modernLine(ctx, s, 1.1); ctx.setTransform(s, 0, 0, s, 0, 0);
   const bj = [X([116.4, 39.9]), Yp([116.4, 39.9])]; ctx.fillStyle = '#a8281e'; ctx.fillRect(bj[0] - 2.5, bj[1] - 2.5, 5, 5);
   ({ W, H, CX, CY, ZM, ctx, C } = save); TK = '';
 }
@@ -1212,6 +1234,28 @@ function miniFrame(yr) {
   const save = { W, H, CX, CY, ZM, C }, corners = [[0, 0], [W, 0], [W, H], [0, H]].map(([x, y]) => PJI(CX + (x - W / 2) / ZM, CY - (y - H / 2) / ZM));
   W = mw; H = mh; C = { ...MINI }; camSet(); const pts = corners.map(q => [X(q), Yp(q)]); ({ W, H, CX, CY, ZM, C } = save);
   m.strokeStyle = '#a8281e'; m.lineWidth = 2; m.fillStyle = 'rgba(168,40,30,.12)'; m.beginPath(); pts.forEach((q, j) => j ? m.lineTo(q[0], q[1]) : m.moveTo(q[0], q[1])); m.closePath(); m.fill(); m.stroke();
+  // 小地图上的讲解标识：年份、本段已讲到的地点（最新的一个闪动）、正在讲的割让地区
+  { const s0 = { W, H, CX, CY, ZM, C }; W = mw; H = mh; C = { ...MINI }; camSet();
+    const sy = syncFor(cur), d = dur(cur), u = clamp(el / d), pts = [];
+    SEGS[cur].a.forEach(a => { if (a.auto || a.recap) return; const k = a.c || a.b || a.x || a.ring || a.at || (a.r && a.r[a.r.length - 1]); const q = pt(k); if (!q) return; const du = actD(a, sy); if (u >= du) pts.push([q, du, !!(a.b || a.x)]); });
+    sy.fx.forEach(f => { if (u < f.u) return; const age = (u - f.u) * d;
+      if (f.k === 'cede' && f.poly) { const life = f.life || 9; if (age > life) return; m.save(); m.beginPath(); f.poly.forEach((q, j) => j ? m.lineTo(X(q), Yp(q)) : m.moveTo(X(q), Yp(q))); m.closePath();
+        m.globalAlpha = .45 + .35 * Math.sin(nowT * 6); m.fillStyle = col(f.c); m.fill(); m.globalAlpha = 1; m.strokeStyle = col(f.c); m.lineWidth = 1.5; m.stroke(); m.restore(); return; }
+      const q = pt(f.to || f.at || (f.cities && f.cities[0])); if (q) pts.push([q, f.u, f.k === 'attack' || f.k === 'death']); });
+    { // 疆域变化：本段年份里新纳入的地区描金边，失去的地区描灰蓝边
+      const now = qingGroups(yr) || [], before = qingGroups(yr - 1.2) || [], pulse = .55 + .45 * Math.sin(nowT * 4);
+      m.save(); pt2(m, Math.min(DPR, 2)); m.lineJoin = 'round';
+      now.filter(g => !before.includes(g)).forEach(g => { const P2 = multi('g:' + g, GEO[g]); m.globalAlpha = .35 * pulse; m.fillStyle = '#e0b040'; m.fill(P2); m.globalAlpha = 1; m.strokeStyle = '#b07a10'; m.lineWidth = 2 / ZM; m.stroke(P2); });
+      before.filter(g => !now.includes(g)).forEach(g => { const P2 = multi('g:' + g, GEO[g]); m.globalAlpha = .45 * pulse; m.fillStyle = '#385068'; m.fill(P2); m.globalAlpha = 1; m.strokeStyle = '#243648'; m.lineWidth = 2 / ZM; m.stroke(P2); });
+      m.restore(); m.setTransform(Math.min(DPR, 2), 0, 0, Math.min(DPR, 2), 0, 0); }
+    pts.sort((a, b) => a[1] - b[1]); const last = pts.length - 1;
+    pts.forEach(([q, , hot], j) => { const x = X(q), y = Yp(q); m.fillStyle = hot ? '#a8281e' : '#2a1f19'; m.beginPath(); m.arc(x, y, 2.4, 0, 7); m.fill();
+      if (j === last) { m.strokeStyle = '#a8281e'; m.lineWidth = 1.5; m.beginPath(); m.arc(x, y, 5 + 2.5 * (1 + Math.sin(nowT * 5)), 0, 7); m.stroke(); } });
+    ({ W, H, CX, CY, ZM, C } = s0);
+    m.font = `900 ${mw < 150 ? 10 : 12}px ${FONT()}`; m.textAlign = 'left'; m.textBaseline = 'top'; m.fillStyle = 'rgba(243,232,210,.9)'; const ys = Math.floor(yr) + ' 年', tw = m.measureText(ys).width;
+    m.fillRect(3, 3, tw + 8, mw < 150 ? 14 : 17); m.fillStyle = '#a8281e'; m.fillText(ys, 7, 5);
+    if (MODON && mw >= 150) { m.font = `500 10px ${FONT()}`; m.textBaseline = 'bottom'; m.fillStyle = 'rgba(243,232,210,.85)'; m.fillRect(3, mh - 16, 82, 13); m.strokeStyle = '#1f6f7a'; m.setLineDash([4, 2.5]); m.lineWidth = 1.5;
+      m.beginPath(); m.moveTo(6, mh - 9.5); m.lineTo(20, mh - 9.5); m.stroke(); m.setLineDash([]); m.fillStyle = '#1f6f7a'; m.fillText('今日国界', 23, mh - 4); } }
   const w = Math.hypot(pts[1][0] - pts[0][0], pts[1][1] - pts[0][1]); if (w < 10) { const cx = (pts[0][0] + pts[2][0]) / 2, cy = (pts[0][1] + pts[2][1]) / 2; m.beginPath(); m.arc(cx, cy, 6 + 2 * Math.sin(nowT * 5), 0, 7); m.stroke(); }
   const sb = $('sub'); if (sb && sb.offsetParent && W >= 600) { const b = (cv.clientHeight - sb.offsetTop) + 12; if (box.dataset.b !== String(b)) { box.dataset.b = b; box.style.bottom = b + 'px'; $('zoombtns').style.bottom = b + 'px'; $('maplegend').style.bottom = (b + mh + 8) + 'px'; } }
   else if (W < 600 && box.dataset.b !== 'm') { box.dataset.b = 'm'; $('maplegend').style.bottom = `calc(33% + ${mh + 14}px)`; }
