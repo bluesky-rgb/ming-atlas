@@ -23,14 +23,18 @@ jobs:
           python-version: "3.12"
       - name: 构建页面
         run: |
-          pip install numpy
+          pip install numpy fonttools
           python web/build.py
           # 站点结构：/ 朝代入口，/ming/ 明朝，/qing/ 清朝（各朝代同级）
           mkdir -p _site/ming
           cp web/index.html web/cover.jpg web/icon.png _site/ming/
           cp -r web/fonts _site/ming/
           mkdir -p _site/ming/img/emperors && cp web/img/emperors/*_face.jpg _site/ming/img/emperors/
-          cp -r qing _site/qing
+          python qing/build.py
+          mkdir -p _site/qing
+          cp qing/index.html qing/cover.jpg qing/icon.png _site/qing/
+          cp -r qing/fonts _site/qing/
+          if [ -d qing/img/faces ]; then mkdir -p _site/qing/img && cp -r qing/img/faces _site/qing/img/; fi
           cp portal/index.html portal/cover.jpg portal/icon.png _site/
           cp -r portal/fonts _site/fonts
           touch _site/.nojekyll
@@ -42,7 +46,9 @@ jobs:
       - name: 附上配音（如果已经生成）
         env:
           GH_TOKEN: ${{ github.token }}
-        run: gh release download audio -D _site/ming/audio --clobber || echo "还没有配音，网页用浏览器朗读"
+        run: |
+          gh release download audio -D _site/ming/audio --clobber || echo "明朝还没有配音，网页用浏览器朗读"
+          gh release download audio-qing -D _site/qing/audio --clobber || echo "清朝还没有配音，网页用浏览器朗读"
       - name: 推送到 gh-pages 分支
         uses: peaceiris/actions-gh-pages@v4
         with:

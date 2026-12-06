@@ -1,12 +1,18 @@
 name: 生成配音
 
 # 需要先在仓库 Settings → Secrets and variables → Actions 里添加 OPENAI_API_KEY。
-# 运行方式：Actions 标签页里选“生成配音”→ Run workflow；之后旁白改稿推送时会自动只重做改过的段落。
+# 运行方式：Actions 标签页里选“生成配音”→ Run workflow（可选只做明朝或清朝）；
+# 之后旁白改稿推送时会自动只重做改过的段落（明朝看 web/story.json，清朝看 qing/src/story.json）。
 on:
   workflow_dispatch:
     inputs:
+      target:
+        description: "生成哪一部"
+        type: choice
+        options: [全部, 明朝, 清朝]
+        default: 全部
       voice:
-        description: "临时换音色（留空则用 web/voice.json 里选定的）"
+        description: "临时换音色（留空则用各自 voice.json 里选定的）"
         default: ""
       force:
         description: "全部重新生成（换音色时选 true）"
@@ -14,7 +20,7 @@ on:
         default: false
   push:
     branches: [main]
-    paths: ["web/story.json", "web/voice.json"]
+    paths: ["web/story.json", "web/voice.json", "qing/src/story.json", "qing/src/voice.json"]
 
 permissions:
   contents: write
@@ -27,6 +33,23 @@ jobs:
   audio:
     runs-on: ubuntu-latest
     timeout-minutes: 60
+    strategy:
+      fail-fast: false
+      max-parallel: 1
+      matrix:
+        include:
+          - name: 明朝
+            story: web/story.json
+            config: web/voice.json
+            out: web/audio
+            tag: audio
+            title: 配音
+          - name: 清朝
+            story: qing/src/story.json
+            config: qing/src/voice.json
+            out: qing/audio
+            tag: audio-qing
+            title: 清朝配音
     env:
       OPENAI_API_KEY: ${{ secrets.OPENAI_API_KEY }}
       GH_TOKEN: ${{ github.token }}
@@ -36,12 +59,16 @@ jobs:
         run: |
           if [ -z "$OPENAI_API_KEY" ]; then echo "未设置 OPENAI_API_KEY，跳过。"; echo "ok=false" >> "$GITHUB_OUTPUT"; else echo "ok=true" >> "$GITHUB_OUTPUT"; fi
       - uses: actions/checkout@v4
-      - name: 音色是否已选定
+      - name: 是否需要处理这一部
         id: ready
         run: |
-          r=$(python3 -c "import json;print(str(json.load(open('web/voice.json')).get('ready',False)).lower())")
-          if [ "${{ github.event_name }}" = "workflow_dispatch" ]; then r=true; fi
-          echo "音色已选定：$r"; echo "ok=$r" >> "$GITHUB_OUTPUT"
+          r=$(python3 -c "import json;print(str(json.load(open('${{ matrix.config }}')).get('ready',False)).lower())")
+          if [ "${{ github.event_name }}" = "workflow_dispatch" ]; then
+            r=true
+            t="${{ inputs.target }}"
+            if [ -n "$t" ] && [ "$t" != "全部" ] && [ "$t" != "${{ matrix.name }}" ]; then r=false; fi
+          fi
+          echo "${{ matrix.name }}：$r"; echo "ok=$r" >> "$GITHUB_OUTPUT"
       - uses: actions/setup-python@v5
         if: steps.key.outputs.ok == 'true' && steps.ready.outputs.ok == 'true'
         with:
@@ -51,17 +78,23 @@ jobs:
         run: |
           sudo apt-get update -qq && sudo apt-get install -y -qq ffmpeg
           pip install openai websockets pypinyin
-          mkdir -p web/audio
-          gh release download audio -D web/audio --clobber || echo "还没有配音，全部生成"
+          mkdir -p ${{ matrix.out }}
+          gh release download ${{ matrix.tag }} -D ${{ matrix.out }} --clobber || echo "还没有配音，全部生成"
       - name: 生成配音和逐字时间表
         if: steps.key.outputs.ok == 'true' && steps.ready.outputs.ok == 'true'
-        working-directory: web
-        run: python gen_audio.py ${{ inputs.voice && format('--voice {0}', inputs.voice) || '' }} ${{ inputs.force && '--force' || '' }}
-      - name: 上传到 Release“audio”
+        run: python web/gen_audio.py --story ${{ matrix.story }} --config ${{ matrix.config }} --out ${{ matrix.out }} ${{ inputs.voice && format('--voice {0}', inputs.voice) || '' }} ${{ inputs.force && '--force' || '' }}
+      - name: 上传到 Release
         if: steps.key.outputs.ok == 'true' && steps.ready.outputs.ok == 'true'
         run: |
-          gh release view audio >/dev/null 2>&1 || gh release create audio --title "配音" --notes "网页旁白配音（OpenAI gpt-4o-mini-tts）与逐字时间表，由“生成配音”流程自动更新。"
-          gh release upload audio web/audio/*.mp3 web/audio/timing.json --clobber
+          gh release view ${{ matrix.tag }} >/dev/null 2>&1 || gh release create ${{ matrix.tag }} --title "${{ matrix.title }}" --notes "${{ matrix.name }}网页旁白配音（OpenAI 文字转语音）与逐字时间表，由“生成配音”流程自动更新。"
+          gh release upload ${{ matrix.tag }} ${{ matrix.out }}/*.mp3 ${{ matrix.out }}/timing.json --clobber
+
+  publish:
+    needs: audio
+    if: always()
+    runs-on: ubuntu-latest
+    env:
+      GH_TOKEN: ${{ github.token }}
+    steps:
       - name: 重新发布网页
-        if: steps.key.outputs.ok == 'true' && steps.ready.outputs.ok == 'true'
-        run: gh workflow run pages.yml
+        run: gh workflow run pages.yml -R ${{ github.repository }}

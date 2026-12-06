@@ -1,0 +1,1002 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>清朝兴衰图鉴</title>
+<meta name="description" content="一张会说话的清代地图：15 章，跟着旁白从山海关入关走到宣统退位，看懂清朝二百六十八年的兴衰。">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="清朝兴衰图鉴">
+<meta property="og:title" content="清朝兴衰图鉴 · 一张会说话的清代地图">
+<meta property="og:description" content="15 章、约 33 分钟，跟着旁白从山海关入关走到宣统退位，看懂清朝二百六十八年的兴衰。">
+<meta property="og:url" content="https://bluesky-rgb.github.io/ming-atlas/qing/">
+<meta property="og:image" content="https://bluesky-rgb.github.io/ming-atlas/qing/cover.jpg">
+<meta property="og:image:width" content="1200"><meta property="og:image:height" content="630">
+<meta property="og:locale" content="zh_CN">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="theme-color" content="#141a22">
+<link rel="icon" type="image/png" href="icon.png"><link rel="apple-touch-icon" href="icon.png">
+<link rel="preload" href="fonts/qing-serif-500.woff" as="font" type="font/woff" crossorigin>
+<style>
+@font-face{font-family:"Qing Serif";src:url(fonts/qing-serif-500.woff) format("woff");font-weight:400 500;font-display:swap}
+@font-face{font-family:"Qing Serif";src:url(fonts/qing-serif-700.woff) format("woff");font-weight:600 700;font-display:swap}
+@font-face{font-family:"Qing Serif";src:url(fonts/qing-serif-900.woff) format("woff");font-weight:800 900;font-display:swap}
+</style>
+<style>
+/* VOICE: 纪录片解说，庄重而有温度
+   IDEA: 一张会说话的清代舆图，镜头随旁白移动，疆域随年份伸缩
+   PICTURE: 宣纸舆图占满中央，明黄疆域、红色清军、蓝灰列强、紫色日军随时间画出
+   COLOUR and TYPE: 石青墨框 #141a22、宣纸地图、朱红 #a8281e、明黄 #d4a73c；Noto Serif SC
+   LAYOUT: 上为年号时代轴，中为地图+右侧章节卡，下为字幕与播放控制 */
+:root{color-scheme:dark;--ink:#141a22;--ink2:#1c2430;--line:#34404f;--paper:#efe6d2;--dim:#a8b0b8;--red:#a8281e;--red2:#c23b2c;--gold:#d4a73c;--serif:"Qing Serif","Noto Serif SC","Songti SC","STSong",serif}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0;height:100%;background:var(--ink);color:var(--paper);font:16px/1.6 var(--serif);overflow:hidden}
+button,select{font:inherit;color:inherit}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+.app{display:grid;grid-template-rows:auto 1fr auto auto;height:100vh;height:100dvh}
+.seek{position:relative;height:12px;background:#1f2935;cursor:pointer;display:flex;border-top:1px solid var(--line)}
+.seek span{height:100%;border-right:2px solid var(--ink);background:#2c3846}.seek span.on{background:#3a4a5c}
+.seek .fill{position:absolute;left:0;top:0;bottom:0;background:linear-gradient(90deg,#8f2a20,#c23b2c);pointer-events:none;opacity:.9}
+.seek .knob{position:absolute;top:-3px;width:4px;height:18px;background:#f3e8d2;pointer-events:none}
+.seek:hover{height:16px}
+</style>
+</head>
+<body>
+<div class="app">
+<style>
+.top{display:grid;grid-template-columns:auto 1fr auto;align-items:center;gap:18px;padding:10px 18px;background:var(--ink);border-bottom:1px solid var(--line)}
+.brand{display:flex;align-items:center;gap:12px}
+.seal{width:44px;height:44px;background:var(--red);color:var(--paper);display:grid;place-items:center;font-weight:900;font-size:26px;border-radius:4px;box-shadow:inset 0 0 0 3px var(--red),inset 0 0 0 5px rgba(239,228,207,.85)}
+.brand h1{margin:0;font-size:24px;font-weight:900;letter-spacing:.12em;white-space:nowrap}
+.era{position:relative;height:34px;display:flex;border-radius:3px;overflow:hidden;cursor:pointer;background:#26303d}
+.era span{display:flex;align-items:center;justify-content:center;font-size:13px;font-weight:700;white-space:nowrap;overflow:hidden;color:#f4e6cc;border-right:1px solid rgba(0,0,0,.25)}
+.era .ph{position:absolute;top:-3px;bottom:-3px;width:3px;background:#fff;box-shadow:0 0 0 1px rgba(0,0,0,.4);pointer-events:none;transition:left .25s linear}
+.now{display:flex;align-items:baseline;gap:10px;white-space:nowrap}
+.now .reign{border:1px solid var(--gold);color:var(--gold);padding:2px 10px;font-size:15px;font-weight:700}
+.now .yr{font-size:15px;color:var(--dim)}.now b{font-size:clamp(30px,3.2vw,46px);font-weight:900;color:var(--paper);line-height:1}
+</style>
+<header class="top">
+  <div class="brand"><div class="seal">清</div><h1>清朝兴衰图鉴</h1></div>
+  <div class="era" id="era" title="点击跳到对应年份"></div>
+  <div class="now"><span class="reign" id="reign">天命元年</span><span class="yr">公元</span><b id="year">1616</b><span class="yr">年</span></div>
+</header>
+
+<style>
+.mid{display:grid;grid-template-columns:minmax(0,1fr) 380px;min-height:0}
+.mapwrap{position:relative;min-height:0;background:#cfd0c2}
+#map{position:absolute;inset:0;width:100%;height:100%;display:block}
+.sub{position:absolute;left:50%;bottom:18px;transform:translateX(-50%);width:min(92%,980px);background:rgba(29,22,19,.88);border:1px solid var(--line);padding:12px 22px;font-size:19px;line-height:1.65;text-align:center;border-radius:3px}
+.lyr{position:absolute;left:0;right:0;bottom:0;height:min(40%,290px);display:none;z-index:3;pointer-events:none;background:linear-gradient(to top,rgba(29,22,19,.95) 0%,rgba(29,22,19,.88) 55%,rgba(29,22,19,.55) 82%,rgba(29,22,19,0) 100%)}
+.lyrOn .lyr{display:block}.lyrOn .sub{display:none}
+.lyr .sc{position:absolute;inset:0;overflow-y:auto;scrollbar-width:none;pointer-events:auto;-webkit-mask-image:linear-gradient(to bottom,transparent 0,#000 30%,#000 82%,transparent 100%);mask-image:linear-gradient(to bottom,transparent 0,#000 30%,#000 82%,transparent 100%);overscroll-behavior:contain}
+.lyr .sc::-webkit-scrollbar{display:none}.lyr .pad{height:50%}
+.lyr p{margin:0 auto;width:min(90%,880px);text-align:center;font-size:17px;line-height:1.6;padding:5px 0;color:rgba(239,228,207,.4);cursor:pointer;transition:color .35s,transform .35s;transform-origin:50% 50%}
+.lyr p:hover{color:rgba(239,228,207,.72)}
+.lyr p.on{transform:scale(1.12);font-weight:700;color:rgba(246,231,200,.5)}.lyr p.on .r{color:#ffe7b0;text-shadow:0 0 12px rgba(201,162,90,.55)}
+.lyr p.past{color:rgba(239,228,207,.32)}
+.lyr h5{margin:16px auto 4px;text-align:center;color:var(--gold);font-size:13px;font-weight:700;letter-spacing:.22em;opacity:.85}
+.lyr h5 small{color:var(--dim);font-weight:400;letter-spacing:.05em;margin-left:8px}
+.lyr .back{position:absolute;right:14px;bottom:12px;pointer-events:auto;background:rgba(29,22,19,.9);border:1px solid var(--gold);color:var(--gold);font-size:13px;padding:6px 12px;border-radius:14px;cursor:pointer;display:none;z-index:2}
+.lyr .back.on{display:block}
+#lbtn[aria-pressed=true]{background:var(--gold);border-color:var(--gold);color:var(--ink);font-weight:700}
+@media(max-width:860px){.lyr{height:44%}.lyr p{font-size:14.5px;padding:3px 0;width:92%}.lyr p.on{transform:none;font-size:15.5px}.lyr h5{font-size:12px;margin-top:10px}}
+.sub .r{color:#f6e7c8}.sub .u{color:#8f7f6a}
+.sub b,.lyr b{font-weight:inherit}.h1{color:#f3c867}.h2{color:#9fd0f2}.h3{color:#f6e7c8;text-decoration:underline 1px rgba(246,231,200,.45);text-underline-offset:5px}.h4{color:#ffb49c}.h5{color:#ffd27a;font-weight:700!important}
+.sub .key{display:inline-flex;gap:10px;margin-left:10px;font-size:12px;color:#8f9aa6;vertical-align:2px}.sub .key i{font-style:normal}
+@media(max-width:860px){.sub .key{display:none}}
+.legend{margin-top:16px;border-top:1px solid var(--line);padding-top:12px;font-size:13px;display:grid;grid-template-columns:1fr 1fr;gap:6px 12px;color:var(--dim)}
+.legend i{display:inline-block;width:18px;height:0;border-top:3px solid;vertical-align:middle;margin-right:6px}
+.legend i.f{height:10px;border:0}
+.mcard{position:absolute;right:16px;top:16px;background:#f3e8d2;color:#1d1a17;border:2px solid #1d1a17;padding:10px 18px 12px;box-shadow:0 0 0 4px #f3e8d2,0 0 0 5px #1d1a17;opacity:0;transform:translateY(-6px);transition:.4s}
+.mcard.on{opacity:1;transform:none}.mcard b{display:block;color:var(--red);font-size:26px;font-weight:900}.mcard span{font-size:15px}
+.who{position:absolute;left:16px;top:16px;display:flex;gap:12px;align-items:center;background:rgba(29,22,19,.9);border:1px solid var(--gold);padding:10px 16px 10px 10px;opacity:0;transform:translateX(-8px);transition:.45s;max-width:min(360px,70%)}
+.who.on{opacity:1;transform:none}.who .av{width:52px;height:52px;flex:none;border-radius:50%;background:#6b2219;display:grid;place-items:center;font-size:26px;font-weight:900;box-shadow:inset 0 0 0 2px var(--gold)}
+.who b{display:block;font-size:20px;line-height:1.2}.who small{color:var(--gold);font-size:13px}.who span{display:block;font-size:13.5px;color:#d9c8aa}
+.intro{position:absolute;left:50%;top:18%;transform:translate(-50%,-10px);text-align:center;pointer-events:none;opacity:0;transition:opacity .5s,transform .5s}
+.intro.on{opacity:1;transform:translate(-50%,0)}.intro .act{display:inline-block;background:var(--ink);color:var(--gold);border:1px solid var(--gold);padding:2px 14px;font-size:15px;font-weight:700;letter-spacing:.1em}
+.intro h3{white-space:nowrap;margin:10px 0 0;font-size:clamp(34px,4.6vw,60px);font-weight:900;color:#1d1a17;letter-spacing:.12em;line-height:1.1;text-shadow:0 0 18px #f3e8d2,0 0 6px #f3e8d2}
+.intro p{display:inline-block;background:rgba(243,232,210,.9);padding:0 12px;margin:6px 0 0;font-size:18px;font-weight:700;color:#7a2018;text-shadow:0 0 8px #f3e8d2}
+.sub .pos{display:inline-block;margin-right:10px;padding:0 8px;background:var(--red);color:#fff;font-size:13px;border-radius:2px;vertical-align:2px}
+.steps{position:absolute;right:16px;top:16px;width:min(330px,46%);background:rgba(29,22,19,.92);border:1px solid var(--gold);padding:10px 14px 8px;opacity:0;transition:opacity .4s}
+.steps.on{opacity:1}.steps h4{margin:0 0 6px;font-size:15px;color:var(--gold);letter-spacing:.1em}
+.steps ol{margin:0;padding:0;list-style:none;counter-reset:st}.steps li{counter-increment:st;display:flex;gap:8px;padding:4px 0;font-size:14px;color:#8f7f6a;transition:color .3s}
+.steps li::before{content:counter(st);flex:none;width:20px;height:20px;border-radius:50%;background:#26313e;color:#cdb68f;display:grid;place-items:center;font-size:12px;font-weight:700}
+.steps li.on{color:#f6e7c8}.steps li.nomap::before{background:#4a3a1a;color:#f3c867}.steps li.on.nomap::before{background:#b8860b;color:#fff}.steps li.on::before{background:var(--red);color:#fff}.steps li.cur{font-weight:700}
+.toast{position:absolute;left:50%;top:14px;transform:translateX(-50%);background:#5a1f18;border:1px solid var(--gold);padding:8px 16px;font-size:14px;opacity:0;transition:.3s;pointer-events:none;z-index:6;max-width:90%}.toast.on{opacity:1}
+.start{position:absolute;inset:0;display:grid;place-items:center;background:rgba(29,22,19,.55);z-index:5}
+.start .box{background:var(--ink);border:1px solid var(--gold);padding:30px 38px;text-align:center;max-width:min(520px,90%)}
+.start .prev{margin:16px 0 0;font-size:14px;color:var(--dim)}.start .prev a{color:var(--gold)}
+.start h2{margin:0 0 6px;font-size:34px;font-weight:900;letter-spacing:.1em}.start p{margin:0 0 18px;color:var(--dim);font-size:15px}
+.ghost{background:transparent;border:1px solid var(--gold);color:var(--gold);padding:10px 20px;font-size:16px;border-radius:3px;cursor:pointer;min-height:44px}
+.big{background:var(--red);border:0;padding:12px 30px;font-size:18px;font-weight:700;border-radius:3px;cursor:pointer;min-height:48px}
+.big:focus-visible,.cbar button:focus-visible{outline:2px solid var(--gold);outline-offset:2px}
+</style>
+<div class="mid">
+  <div class="mapwrap" id="mapwrap">
+    <canvas id="map"></canvas>
+    <div class="mcard" id="mcard"><b></b><span></span></div>
+    <div class="steps" id="steps"><h4>战役经过</h4><ol></ol></div>
+    <div class="who" id="who"><div class="av"></div><div><b></b><small></small><span></span></div></div>
+    <div class="intro" id="intro"><span class="act"></span><h3></h3><p></p></div>
+
+    <div class="toast" id="toast"></div>
+    <div class="lyr" id="lyr" aria-label="全文稿"><div class="sc" id="lsc"></div><button class="back" id="lback">回到当前 ↓</button></div>
+    <div class="gloss" id="gloss" role="dialog" aria-live="polite"><button id="glx" aria-label="关闭">×</button><b></b><p></p></div>
+    <div class="sub" id="sub">点击开始，跟随旁白走完清朝二百六十八年。</div>
+    <div class="start" id="start"><div class="box">
+      <h2>清朝兴衰图鉴</h2>
+      <p id="intro"><span id="nch">十五章</span> · 语音讲解与动态地图 · 一键连续播放到底<br>默认用浏览器朗读；也可在“配音”里导入你生成的音频文件</p>
+      <button class="big" id="go">▶ 播放全部</button>
+      <div id="resume" style="margin-top:12px"></div>
+      <p class="prev">前作：<a href="../ming/">《明朝兴衰图鉴》</a>　·　<a href="../">全部朝代</a></p>
+    </div></div>
+  </div>
+
+<style>
+.side{background:var(--ink2);border-left:1px solid var(--line);overflow:auto;padding:20px 20px 16px}
+.chead{display:flex;gap:14px;align-items:center;margin-bottom:12px}
+.cnum{min-width:58px;height:58px;padding:0 6px;background:var(--red);display:grid;place-items:center;font-size:26px;font-weight:900;border-radius:3px;box-shadow:inset 0 0 0 3px var(--red),inset 0 0 0 5px rgba(239,228,207,.85)}
+.chead h2{margin:0;font-size:30px;font-weight:900;line-height:1.15;letter-spacing:.06em}.chead p{margin:2px 0 0;color:var(--gold);font-size:15px;font-weight:700}
+.sum{font-size:15.5px;line-height:1.8;color:#e6d8bd;margin:0 0 14px}
+.actl{color:var(--gold);font-size:13px;font-weight:700;letter-spacing:.12em;margin-bottom:6px}
+.curve{position:relative;height:118px;margin:0 0 16px;background:#151c25;border:1px solid var(--line)}.curve svg{position:absolute;inset:0;width:100%;height:100%}
+.curve .cap{position:absolute;left:8px;top:4px;font-size:12px;color:var(--dim)}
+.link{margin-top:14px;background:#1e2a38;border-left:3px solid var(--gold);padding:10px 12px;font-size:14.5px;line-height:1.75;color:#eadcc2}
+.link b{color:var(--gold)}.link .nx{display:block;margin-top:6px;color:var(--gold);font-weight:700;cursor:pointer}
+.evs{list-style:none;margin:0;padding:0;border-top:1px solid var(--line)}
+.tabs{display:flex;margin:0 0 14px;border-bottom:1px solid var(--line)}
+.tabs button{flex:1;background:none;border:0;border-bottom:2px solid transparent;color:var(--dim);font:inherit;font-size:15px;font-weight:700;letter-spacing:.2em;padding:8px 0;min-height:42px;cursor:pointer}
+.tabs button.on{color:var(--paper);border-bottom-color:var(--gold)}.tabs button:focus-visible{outline:2px solid var(--gold);outline-offset:-2px}
+.pane{display:none}.pane.on{display:block}
+.emhint{margin:0 0 8px;color:var(--dim);font-size:13px}
+.emp{list-style:none;margin:0;padding:0;border-top:1px solid var(--line)}
+.emp li{display:grid;grid-template-columns:3em 44px 1fr auto;gap:10px;align-items:center;padding:9px 8px;border-bottom:1px solid rgba(52,64,79,.7);border-left:3px solid transparent;cursor:pointer}
+.emp li:hover{background:#26313e}.emp li.on{background:#5a1f18;border-left-color:var(--gold)}
+.emp .nh{font-weight:900;font-size:18px;color:var(--gold);letter-spacing:.05em}.emp b{font-size:15.5px}.emp b i{font-style:normal;font-weight:400;color:var(--dim);font-size:13px;margin-left:6px}
+.emp .fc{width:44px;height:44px;border-radius:50%;background:#26313e center/cover;box-shadow:inset 0 0 0 1.5px var(--gold);display:grid;place-items:center;color:var(--dim);font-weight:900;font-size:18px}
+.emp .vd{grid-column:3/5;margin-top:-2px;padding-left:9px;border-left:2px solid rgba(212,167,60,.7);font-size:13.5px;line-height:1.7;color:#e6dcc6}
+.emp small{display:block;color:#c3b79e;font-size:13px;margin-top:2px;line-height:1.5}.emp .yr{color:var(--dim);font-size:13px;white-space:nowrap;text-align:right}.emp .yr em{display:block;font-style:normal;color:var(--gold);font-weight:700;font-size:13.5px;margin-top:2px}
+.rf h4{margin:2px 0 6px;color:var(--gold);font-size:14px;letter-spacing:.15em}
+.rf dl{margin:0 0 18px}.rf dt{font-weight:700;font-size:15px;margin-top:12px}.rf dd{margin:4px 0 0;font-size:14px;line-height:1.8;color:#d6ccb6}
+.rf ul{list-style:none;padding:0;margin:0 0 16px;border-top:1px solid var(--line)}.rf li{padding:8px 2px;border-bottom:1px solid rgba(52,64,79,.7);font-size:14.5px}.rf li span{display:block;color:var(--dim);font-size:13px;margin-top:2px}
+.rf .fine{color:var(--dim);font-size:13px;line-height:1.75;margin:0}.rf .fine a{color:var(--gold)}
+.term{text-decoration:underline dotted rgba(212,167,60,.95);text-decoration-thickness:2px;text-underline-offset:5px;cursor:pointer}
+.gloss{position:fixed;z-index:30;max-width:min(320px,88vw);background:var(--ink);border:1px solid var(--gold);padding:10px 14px 12px;box-shadow:0 8px 24px rgba(0,0,0,.45);display:none}
+.gloss.on{display:block}.gloss b{display:block;color:var(--gold);font-size:16px;margin-bottom:4px;padding-right:24px}.gloss p{margin:0;font-size:14.5px;line-height:1.75}
+.gloss button{position:absolute;right:4px;top:2px;background:none;border:0;color:var(--dim);font-size:20px;min-width:36px;min-height:36px;cursor:pointer}
+.who .av.ph{background:#26313e center/cover}
+.evs li{display:grid;grid-template-columns:5.6em 1fr;gap:8px;padding:9px 10px;border-bottom:1px solid rgba(74,58,48,.6);cursor:pointer;font-size:15px;border-left:3px solid transparent}
+.evs li b{color:var(--gold);font-weight:700;white-space:nowrap}
+.evs li.on{background:#5a1f18;border-left-color:var(--gold)}.evs li:hover{background:#26313e}
+</style>
+  <aside class="side" id="side">
+    <div class="curve" id="curve"><span class="cap">国势走向（示意，非量化数据）</span><svg id="csvg"></svg></div>
+    <div class="tabs" role="tablist" id="tabs"><button role="tab" data-t="ch" class="on" aria-selected="true">本章</button><button role="tab" data-t="em" aria-selected="false">世系</button><button role="tab" data-t="rf" aria-selected="false">参考</button></div>
+    <div class="pane on" id="p-ch">
+    <div class="actl" id="actl"></div>
+    <div class="chead"><div class="cnum" id="cnum">壹</div><div><h2 id="ctitle"></h2><p id="csub"></p></div></div>
+    <p class="sum" id="csum"></p>
+    <ul class="evs" id="evs"></ul>
+    <div class="link" id="link"></div>
+    <div class="legend" id="legend">
+      <span><i class="f" style="background:rgba(214,166,60,.55)"></i>清朝疆域</span><span><i style="border-color:#b3261e"></i>清军行军</span>
+      <span><i class="f" style="background:rgba(70,96,120,.45)"></i>被割占领土</span><span><i style="border-color:#3f5f7a"></i>沙俄 / 西方列强</span>
+      <span><i style="border-color:#d06a24"></i>南明 / 起义军</span><span><i style="border-color:#7a6aa8"></i>日军</span>
+      <span><i class="f" style="background:rgba(208,106,36,.3)"></i>明 / 南明控制区</span><span><i style="border-color:#9aa0a8;border-top-style:dotted"></i>白银流向</span>
+    </div>
+    </div>
+    <div class="pane" id="p-em"><p class="emhint">清十二帝 · 一句话功过　点击跳到对应时期</p><ol class="emp" id="emp"></ol></div>
+    <div class="pane rf" id="p-rf"></div>
+  </aside>
+</div>
+
+<style>
+.cbar{display:flex;align-items:center;gap:10px;padding:8px 14px;background:var(--ink);border-top:1px solid var(--line)}
+.cbar button{background:#26313e;border:1px solid var(--line);border-radius:3px;min-width:44px;min-height:44px;cursor:pointer;font-size:16px}
+.cbar #play{background:var(--red);border-color:var(--red);border-radius:50%;width:50px;height:50px;font-size:18px}
+.chips{display:flex;gap:4px;overflow-x:auto;flex:1;scrollbar-width:thin}
+.chips button{flex:none;min-width:48px;font-weight:700;color:#d9c6a6;background:#1f2935}
+.chips button.done{background:#6b2219;color:#f2dcc0}.chips button.on{background:var(--red);color:#fff;border-color:var(--gold)}
+.cbar button{white-space:nowrap}@media(max-width:480px){#lbtn,#vbtn,#sbtn{padding:0 9px!important;min-width:0;font-size:15px}.cbar select{width:62px;padding:0 4px}}
+.cbar select{background:#1f2935;border:1px solid var(--line);min-height:44px;padding:0 8px;border-radius:3px}
+.time{font-variant-numeric:tabular-nums;color:var(--dim);white-space:nowrap;font-size:15px}
+.pop{position:absolute;right:14px;bottom:70px;width:min(420px,94vw);background:var(--ink);border:1px solid var(--gold);padding:16px 18px;z-index:9;display:none;font-size:15px}
+.pop.on{display:block}.pop.src{max-height:70vh;overflow:auto;width:min(520px,94vw)}.pop.src ol{margin:8px 0 0;padding-left:20px;font-size:14px;line-height:1.7}.pop.src a{color:var(--gold)}.pop h3{margin:0 0 8px;font-size:18px}.pop label{display:flex;gap:8px;align-items:center;margin:6px 0;cursor:pointer}
+.pop .hint{color:var(--dim);font-size:13.5px;margin:6px 0}.pop code{background:#26313e;padding:1px 5px;font-size:13px}
+.pop select,.pop input[type=file]{width:100%;margin:4px 0 8px;background:#1f2935;border:1px solid var(--line);padding:8px;border-radius:3px;font-size:14px}
+@media(max-width:860px){
+  .top{grid-template-columns:1fr auto;gap:8px 12px;padding:8px 12px}.era{grid-column:1/-1;order:3;height:28px}.brand h1{font-size:19px}.seal{width:36px;height:36px;font-size:20px}
+  .mid{grid-template-columns:1fr;grid-template-rows:minmax(0,1fr) 34%}.side{border-left:0;border-top:1px solid var(--line);padding:12px 14px}
+  .chead h2{font-size:22px}.cnum{min-width:44px;height:44px;font-size:20px}.legend{display:none}
+  .sub{font-size:14px;line-height:1.55;padding:6px 10px;bottom:6px;width:96%}.cbar{gap:6px;padding:6px 8px}.time{display:none}
+  .now .yr{display:none}.now b{font-size:28px}.now .reign{font-size:13px;padding:1px 6px}
+}
+@media(max-width:480px){.intro p{white-space:nowrap;font-size:14px}.chips{display:none}.cbar{justify-content:space-between}.brand h1{display:none}.steps{top:8px;right:8px;width:64%;padding:6px 10px}.hasSteps .who{display:none}.steps li{font-size:12px;padding:2px 0}.steps h4{font-size:13px;margin-bottom:2px}.who{transform:scale(.85);transform-origin:0 0;left:8px;top:8px}.who.on{transform:scale(.85)}.mcard{right:8px;top:8px;transform:scale(.85);transform-origin:100% 0}.intro h3{font-size:30px}.curve{height:92px}
+}
+</style>
+<div class="seek" id="seek" title="点击跳转"></div>
+<footer class="cbar">
+  <button id="prev" aria-label="上一章">⏮</button><button id="play" aria-label="播放或暂停">▶</button><button id="next" aria-label="下一章">⏭</button>
+  <div class="chips" id="chips"></div>
+  <select id="speed" aria-label="播放速度"><option value="0.8">0.8×</option><option value="1" selected>1.0×</option><option value="1.25">1.25×</option><option value="1.5">1.5×</option></select>
+  <button id="lbtn" style="padding:0 12px" aria-pressed="false" title="滚动显示全文稿">文稿</button><button id="vbtn" style="padding:0 12px">配音</button><button id="sbtn" style="padding:0 12px">资料</button>
+  <span class="time" id="time">0:00 / 0:00</span>
+</footer>
+<div class="pop src" id="srcpop" role="dialog" aria-label="资料与来源">
+  <h3>资料与来源</h3>
+  <p class="hint">疆域为示意性重建：以 Natural Earth 的海岸线、河湖和现代省级界线为底，按各条约与史书记载拼合出不同年代的清朝疆域，并非精确测绘。各条约割地面积、人口等数字采用学界与通行读物的常见说法，不同来源略有出入。</p>
+  <ol><li><a href="https://www.naturalearthdata.com/" target="_blank" rel="noopener">地图底图：Natural Earth（公有领域）</a></li><li><a href="https://www.thepaper.cn/newsDetail_forward_1333203" target="_blank" rel="noopener">瑷珲条约割地六十多万平方公里 · 澎湃新闻</a></li><li><a href="https://en.wikipedia.org/wiki/Treaty_of_Tarbagatai" target="_blank" rel="noopener">塔城《勘分西北界约记》（1864）· Wikipedia</a></li><li><a href="https://www.thepaper.cn/newsDetail_forward_1925326" target="_blank" rel="noopener">乾隆六年人口约1.43亿、乾隆六十年约2.97亿 · 澎湃新闻</a></li><li><a href="https://www.cuhk.edu.hk/ics/21c/media/articles/c124-201001028.pdf" target="_blank" rel="noopener">清代人口1700年约1.5亿至1850年约4.3亿 · 《二十一世纪》</a></li><li><a href="https://www.zdic.net/hans/四庫全書" target="_blank" rel="noopener">《四库全书》收书种数与卷数 · 汉典</a></li><li><a href="https://en.wikipedia.org/wiki/Jiangyin" target="_blank" rel="noopener">江阴守城八十一天 · Wikipedia</a></li><li><a href="https://en.wikipedia.org/wiki/Destruction_of_opium_at_Humen" target="_blank" rel="noopener">虎门销烟（1839年6月3日起）· Wikipedia</a></li><li><a href="https://www.britannica.com/event/Ili-crisis" target="_blank" rel="noopener">《伊犁条约》赔款九百万卢布 · Britannica</a></li><li><a href="https://www.kankanews.com/detail/0zwqvJrO927" target="_blank" rel="noopener">北洋海军1888年成军、舰艇25艘 · 看看新闻</a></li><li><a href="https://en.wikipedia.org/wiki/Battle_of_the_Yalu_River_(1894)" target="_blank" rel="noopener">黄海海战双方兵力（各说不一）· Wikipedia</a></li><li><a href="https://m.thepaper.cn/newsDetail_forward_11899637" target="_blank" rel="noopener">《辛丑条约》赔款与本息 · 澎湃新闻</a></li><li><a href="https://en.wikipedia.org/wiki/Boxer_Indemnity" target="_blank" rel="noopener">庚子赔款本息 982,238,150 两 · Wikipedia</a></li><li><a href="https://en.wikipedia.org/wiki/Eight_Trigrams_uprising_of_1813" target="_blank" rel="noopener">1813年天理教攻入紫禁城（癸酉之变）· Wikipedia</a></li><li><a href="https://en.wikipedia.org/wiki/Republic_of_Formosa" target="_blank" rel="noopener">台湾民主国（1895年5月—10月）· Wikipedia</a></li><li><a href="https://en.wikipedia.org/wiki/Mutual_Defense_Pact_of_the_Southeastern_Provinces" target="_blank" rel="noopener">东南互保（1900）· Wikipedia</a></li></ol>
+  <button class="ghost" id="sclose" style="margin-top:6px">关闭</button>
+</div>
+<div class="pop" id="pop">
+  <h3>配音来源</h3>
+  <label><input type="radio" name="vm" value="tts" checked> 浏览器朗读</label>
+  <select id="voices"></select>
+  <label><input type="radio" name="vm" value="files"> 导入配音文件（OpenAI 生成的 mp3）</label>
+  <input type="file" id="files" accept="audio/*,.json" multiple>
+  <p class="hint" id="fstat">文件名按 <code>c01_s01.mp3</code>（第 1 章第 1 段）命名，可一次多选；把 <code>timing.json</code> 一起选上，字幕会和声音逐字对齐。文件只在本机浏览器里读取，不会上传。</p>
+  <label><input type="radio" name="vm" value="silent"> 静音，只看字幕</label>
+  <p class="hint">缺少某段音频时，该段自动改用浏览器朗读。</p>
+</div>
+</div>
+
+<script>window.addEventListener('error', function (e) { var s = document.getElementById('sub'); if (s) s.textContent = '页面出错：' + (e.message || e) + '（请把这句话发给我）'; var g = document.getElementById('go'); if (g) g.textContent = '页面出错，请刷新'; });</script>
+<script id="geodata" type="application/json">/*MAP*/</script>
+<script>
+(NG => {
+const GEO = /*GEO*/null;
+const STORY = /*STORY*/null;
+Object.assign(GEO, NG.G, { LANDS: NG.LANDS, LAKES: NG.LAKES, RIVERS: NG.RIVERS });
+const KX = Math.cos(32 * Math.PI / 180);
+const $ = id => document.getElementById(id);
+const clamp = (x, a = 0, b = 1) => Math.max(a, Math.min(b, x));
+const ez = x => 1 - Math.pow(1 - clamp(x), 3);
+const ezio = x => { x = clamp(x); return x * x * (3 - 2 * x); };
+const P = Object.assign({}, GEO.P, STORY.places);
+const pt = k => Array.isArray(k) ? k : P[k];
+const COL = { ming: '#b3261e', qing: '#b3261e', enemy: '#3f5f7a', rebel: '#d06a24', sea: '#b3261e', silver: '#e9e9ee', jp: '#7a6aa8' };
+
+/* ---------- geometry ---------- */
+function catmull(pts, n = 14) {
+  if (pts.length < 3) return pts.map(p => p.slice());
+  const Q = [pts[0], ...pts, pts[pts.length - 1]], out = [];
+  for (let i = 1; i < Q.length - 2; i++) {
+    const [p0, p1, p2, p3] = [Q[i - 1], Q[i], Q[i + 1], Q[i + 2]];
+    for (let k = 0; k < n; k++) {
+      const u = k / n, u2 = u * u, u3 = u2 * u;
+      out.push([0, 1].map(j => .5 * (2 * p1[j] + (-p0[j] + p2[j]) * u + (2 * p0[j] - 5 * p1[j] + 4 * p2[j] - p3[j]) * u2 + (-p0[j] + 3 * p1[j] - 3 * p2[j] + p3[j]) * u3)));
+    }
+  }
+  out.push(pts[pts.length - 1].slice()); return out;
+}
+function measure(w) { const c = [0]; for (let i = 1; i < w.length; i++) c.push(c[i - 1] + Math.hypot((w[i][0] - w[i - 1][0]) * KX, w[i][1] - w[i - 1][1])); return c; }
+const ROUTES = {};
+STORY.chapters.forEach((ch, ci) => ch.segs.forEach((s, si) => s.a.forEach(a => {
+  if (a.r) { const w = catmull(a.r.map(pt)); a.w = w; a.cum = measure(w); a.ci = ci; ROUTES[a.id] = a; }
+})));
+const canalW = GEO.CANAL; const canalC = measure(canalW);
+
+/* ---------- segments & timing ---------- */
+const SEGS = [];
+STORY.chapters.forEach((ch, ci) => ch.segs.forEach((s, si) => {
+  SEGS.push(Object.assign(s, { ci, si, key: `c${String(ci + 1).padStart(2, '0')}_s${String(si + 1).padStart(2, '0')}`, est: Math.max(4.5, s.text.length * 0.235) }));
+}));
+const realDur = {};
+/* ---------- 标识与旁白同步：地名、标签在被讲到时出现；讲到的地名自动标注 ---------- */
+const NAMES = Object.keys(P).filter(n => n.length >= 2).sort((a, b) => b.length - a.length);
+const NOAUTO = new Set(['北京', '沈阳']);
+SEGS.forEach(s => {
+  const raw = s.text, L = raw.length, T = raw.replace(/《[^》]*》/g, m => '　'.repeat(m.length));
+  const pos = (k, src = T) => { if (!k || typeof k !== 'string') return -1; const i = src.indexOf(k); return i < 0 ? -1 : i / L; };
+  const have = new Set();
+  s.a.forEach(a => {
+    if (typeof a.c === 'string') have.add(a.c);
+    if (a.r) { const e = a.r[a.r.length - 1], q = pos(e); if (q >= 0 && a.d == null) a.d = clamp(q - .3, .02, .7); return; }
+    let p = -1;
+    if (a.t) p = pos(a.t, raw);
+    if (p < 0 && a.as) p = pos(a.as.split(' · ').pop());
+    const key = a.c || a.b || a.x || a.ring || a.at;
+    if (p < 0) p = pos(key);
+    if (p < 0) return;
+    if (a.c || a.t) a.d = Math.max(.02, p - .01);
+    else if (a.b || a.x || a.ring) a.d = Math.max(a.d ?? 0, p + .02);
+  });
+  const taken = [];
+  NAMES.forEach(n => {
+    let i = T.indexOf(n); if (i < 0 || NOAUTO.has(n) || have.has(n)) return;
+    if (taken.some(([a, b]) => i < b && i + n.length > a)) return;
+    taken.push([i, i + n.length]); have.add(n);
+    s.a.push({ c: n, d: Math.max(.02, i / L - .01), auto: 1 });
+  });
+  (s.steps || []).forEach(x => { if (typeof x[1] === 'string') { const q = pos(x[1], raw); x[1] = q >= 0 ? Math.max(.02, q - .01) : .5; } });
+});
+/* 字幕高亮：年份 / 地名 / 书名与条约 / 人物 / 数额 */
+const HL = SEGS.map(s => {
+  const T = s.text, c = new Array(T.length).fill(0);
+  const mark = (re, k) => { let m; while ((m = re.exec(T))) for (let j = m.index; j < m.index + m[0].length; j++) c[j] = c[j] || k; };
+  mark(/《[^》]+》/g, 3);
+  mark(/\d{3,4}年代|\d{3,4}年(?:初|底|夏|秋)?(?:\d{1,2}月)?(?:\d{1,2}日)?|\d{1,2}月\d{1,2}日/g, 1);
+  mark(/[约近]?[\d.]+(?:万|亿)?(?:两白银|两|银元|箱|卷|万平方公里|平方公里|卢布|艘|人)|[一二三四五六七八九十百千万亿两多余]+(?:亿|万)[一二三四五六七八九十百千万亿多余]*(?:两白银|两|银元|平方公里|箱|卢布)/g, 5);
+  const nm = n => { let i = T.indexOf(n); while (i >= 0) { for (let j = i; j < i + n.length; j++) c[j] = c[j] || 2; i = T.indexOf(n, i + n.length); } };
+  NAMES.forEach(nm);
+  if (s.who) { const n = s.who[0]; let i = T.indexOf(n); while (i >= 0) { for (let j = i; j < i + n.length; j++) c[j] = c[j] || 4; i = T.indexOf(n, i + n.length); } }
+  return c;
+});
+function hlHTML(i, a, b) { return mk(i, a, b, true); }
+const dur = i => realDur[SEGS[i].key] || SEGS[i].est;
+
+/* ---------- top era bar ---------- */
+const REIGNS = [['天命', 1616], ['天聪', 1627], ['崇德', 1636], ['顺治', 1644], ['康熙', 1662], ['雍正', 1723], ['乾隆', 1736], ['嘉庆', 1796], ['道光', 1821], ['咸丰', 1851], ['同治', 1862], ['光绪', 1875], ['宣统', 1909]];
+const Y0 = 1616, Y1 = 1913;
+const eraEl = $('era');
+eraEl.innerHTML = REIGNS.map(([n, s], i) => {
+  const a = Math.max(s, Y0), b = i + 1 < REIGNS.length ? REIGNS[i + 1][1] : Y1;
+  const col = a < 1644 ? '#4a5868' : ['#8f2a20', '#a3352a', '#b8442f', '#9a3a26'][i % 4];
+  return `<span style="width:${(b - a) / (Y1 - Y0) * 100}%;background:${col}" title="${n} ${a}—${b - 1}">${(b - a) > 9 ? n : ''}</span>`;
+}).join('') + '<div class="ph" id="ph"></div>';
+eraEl.addEventListener('click', e => {
+  const r = eraEl.getBoundingClientRect(), y = Y0 + (e.clientX - r.left) / r.width * (Y1 - Y0);
+  let best = 0; SEGS.forEach((s, i) => { if (s.y <= y) best = i; }); jump(best);
+});
+const CN = '〇一二三四五六七八九';
+const cn = n => n === 1 ? '元' : n < 10 ? CN[n] : n < 20 ? '十' + (n % 10 ? CN[n % 10] : '') : CN[Math.floor(n / 10)] + '十' + (n % 10 ? CN[n % 10] : '');
+function setYear(y) {
+  const Y = Math.floor(y + 1e-6);
+  $('year').textContent = Y;
+  let r = REIGNS[0]; REIGNS.forEach(x => { if (Y >= x[1]) r = x; });
+  $('reign').textContent = Y >= 1912 ? '民国元年' : `${r[0]}${cn(Y - r[1] + 1)}年`;
+  $('ph').style.left = `calc(${clamp((y - Y0) / (Y1 - Y0)) * 100}% - 1px)`;
+  let ei = -1; EMP.forEach((e, i) => { if (Y >= e[3]) ei = i; }); if (Y > 1912) ei = -1;
+  if (ei !== shownEmp) { shownEmp = ei; document.querySelectorAll('#emp li').forEach((li, i) => li.classList.toggle('on', i === ei)); }
+}
+
+/* ---------- 名词解释、世系、参考 ---------- */
+const esc = s => s.replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+const GL = STORY.glossary || {}, EMP = STORY.emperors || [], PORT = STORY.portraits || {};
+const faceUrl = k => `img/faces/${encodeURIComponent(k)}_face.jpg`;
+// 人物卡：皇帝按年号找画像，其他人物按姓名
+function faceFor(name) { const e = EMP.find(e => name === e[1] || name === e[0] + '帝'); const k = e ? e[0] : name; return PORT[k] ? k : null; }
+let shownEmp = -2, lastSubH = '';
+const GRE = Object.keys(GL).length ? new RegExp(Object.keys(GL).sort((a, b) => b.length - a.length).join('|'), 'g') : null;
+const termCache = new Map();
+function termsOf(text) { let tm = termCache.get(text); if (tm) return tm; tm = []; if (GRE) { GRE.lastIndex = 0; let m; while ((m = GRE.exec(text))) tm.push([m.index, m.index + m[0].length, m[0]]); } termCache.set(text, tm); return tm; }
+// 第 i 段 text[a:b] 的 HTML：名词加虚线下划线；hl 为真时按年份、地名、人物、数额着色
+function mk(i, a, b, hl) {
+  const c = HL[i], T = SEGS[i].text, tm = termsOf(T); let out = '', k = a;
+  while (k < b) {
+    const tt = tm.find(x => x[0] <= k && k < x[1]); let e;
+    if (tt) e = Math.min(b, tt[1]); else { const nx = tm.find(x => x[0] > k); e = Math.min(b, nx ? nx[0] : b); }
+    let s2 = '', j = k;
+    while (j < e) { let f = j; while (f < e && (!hl || c[f] === c[j])) f++; const tx = esc(T.slice(j, f)); s2 += hl && c[j] ? `<b class="h${c[j]}">${tx}</b>` : tx; j = f; }
+    out += tt ? `<span class="term" data-g="${tt[2]}">${s2}</span>` : s2; k = e;
+  }
+  return out;
+}
+function showGloss(el) {
+  const k = el.dataset.g, g = $('gloss'); if (!GL[k]) return;
+  g.querySelector('b').textContent = k; g.querySelector('p').textContent = GL[k]; g.classList.add('on');
+  const r = el.getBoundingClientRect(), gw = g.offsetWidth, gh = g.offsetHeight;
+  const left = Math.max(8, Math.min(innerWidth - gw - 8, r.left + r.width / 2 - gw / 2));
+  const top = r.top - gh - 10 > 8 ? r.top - gh - 10 : Math.min(innerHeight - gh - 8, r.bottom + 10);
+  g.style.left = left + 'px'; g.style.top = top + 'px';
+}
+function hideGloss() { $('gloss').classList.remove('on'); }
+document.addEventListener('pointerdown', e => {
+  const tm = e.target.closest && e.target.closest('.term');
+  if (tm) { e.preventDefault(); showGloss(tm); return; }
+  if (!e.target.closest('#gloss')) hideGloss();
+}, true);
+$('glx').onclick = hideGloss;
+document.addEventListener('keydown', e => { if (e.key === 'Escape') hideGloss(); });
+$('tabs').addEventListener('click', e => {
+  const b = e.target.closest('button'); if (!b) return;
+  document.querySelectorAll('#tabs button').forEach(x => { x.classList.toggle('on', x === b); x.setAttribute('aria-selected', x === b); });
+  document.querySelectorAll('.side .pane').forEach(pn => pn.classList.toggle('on', pn.id === 'p-' + b.dataset.t));
+});
+$('emp').innerHTML = EMP.map(([nh, name, miao, a, b, rel, vd, len], i) =>
+  `<li data-i="${i}"><span class="nh">${nh}</span>${PORT[nh] ? `<span class="fc" style="background-image:url(${faceUrl(nh)})"></span>` : `<span class="fc">${miao[0]}</span>`}<span><b>${name}<i>清${miao}</i></b><small>${esc(rel)}</small></span><span class="yr">${a === b ? a : a + '—' + b}${len ? `<em>${esc(len)}</em>` : ''}</span>${vd ? `<span class="vd">${esc(vd)}</span>` : ''}</li>`).join('');
+$('emp').addEventListener('click', e => {
+  const li = e.target.closest('li'); if (!li) return; const [, , , a, b] = EMP[+li.dataset.i];
+  let k = SEGS.findIndex(s => s.y >= a && s.y < b + 1); if (k < 0) k = SEGS.findIndex(s => s.y >= a); if (k >= 0) jump(k);
+});
+$('p-rf').innerHTML = `<h4>本片的处理说明</h4><dl>${(STORY.notes || []).map(([a, d]) => `<dt>${esc(a)}</dt><dd>${esc(d)}</dd>`).join('')}</dl>
+  <h4>可对照查阅的史料与著作</h4><ul>${(STORY.refs || []).map(([a, d]) => `<li>${esc(a)}<span>${esc(d)}</span></li>`).join('')}</ul>
+  <p class="fine">人物画像经维基共享资源取得，均为公有领域；没有可用公有领域画像的人物只显示姓氏。海岸线、河湖与行政区界：Natural Earth（公有领域）。逐条史实的网络来源见右下角“资料”。</p>
+  <p class="fine" style="margin-top:8px">旁白中带虚线下划线的词，点一下可以看简短解释。旁白由 AI 协助撰写，关键史实逐条核对过；如发现错误，欢迎指正。</p>`;
+
+/* ---------- side panel & chips ---------- */
+$('chips').innerHTML = STORY.chapters.map((c, i) => `<button data-c="${i}" title="${c.title}">${c.num}</button>`).join('');
+$('chips').addEventListener('click', e => { const b = e.target.closest('button'); if (b) jump(SEGS.findIndex(s => s.ci === +b.dataset.c)); });
+let shownCh = -1;
+function showChapter(ci) {
+  if (ci === shownCh) return; shownCh = ci;
+  if (started) try { history.replaceState(null, '', '#c' + String(ci + 1).padStart(2, '0')); } catch (e) {}
+  const c = STORY.chapters[ci];
+  $('cnum').textContent = c.num; $('ctitle').textContent = c.title; $('csub').textContent = c.sub; $('csum').textContent = c.summary;
+  const act = STORY.acts.find(a => a.chs.includes(ci)); $('actl').textContent = act ? act.name : '';
+  $('link').innerHTML = `<b>承上启下</b>　${esc(c.link || '')}` + (c.next ? `<span class="nx" id="nx">下一章 → ${esc(c.next)}</span>` : '');
+  if (c.next) $('nx').onclick = () => $('next').onclick();
+  $('evs').innerHTML = c.events.map((e, i) => `<li data-e="${i}"><b>${e[0]}</b><span>${e[1]}</span></li>`).join('');
+  document.querySelectorAll('.chips button').forEach((b, i) => { b.classList.toggle('on', i === ci); b.classList.toggle('done', i < ci); });
+  document.querySelector(`.chips button[data-c="${ci}"]`).scrollIntoView({ block: 'nearest', inline: 'center', behavior: 'smooth' });
+}
+$('evs').addEventListener('click', e => { const li = e.target.closest('li'); if (!li) return; const s = SEGS.findIndex(x => x.ci === shownCh && x.ev === +li.dataset.e); if (s >= 0) jump(s); });
+let shownEv = -2;
+function showEvent(ev) { if (ev === shownEv) return; shownEv = ev; document.querySelectorAll('#evs li').forEach((li, i) => li.classList.toggle('on', i === ev)); }
+
+/* ---------- canvas map ---------- */
+const cv = $('map'), MCTX = cv.getContext('2d'); let ctx = MCTX;
+const BC = document.createElement('canvas'), bctx = BC.getContext('2d'); let BK = '', BPAT = null;
+let W = 0, H = 0, DPR = 1;
+const ro = new ResizeObserver(() => { DPR = Math.min(2, devicePixelRatio || 1); W = cv.clientWidth; H = cv.clientHeight; cv.width = W * DPR; cv.height = H * DPR; });
+ro.observe(cv);
+const noise = document.createElement('canvas'); noise.width = noise.height = 256;
+{ const n = noise.getContext('2d'), d = n.createImageData(256, 256); for (let i = 0; i < d.data.length; i += 4) { const v = Math.random(); d.data[i] = d.data[i + 1] = d.data[i + 2] = v > .5 ? 255 : 60; d.data[i + 3] = Math.random() * 26; } n.putImageData(d, 0, 0); }
+let pattern = null;
+let C = { lon: 111.5, lat: 33, span: 30 }, camFrom = { ...C };
+const zoom = () => Math.min(H / C.span, W / (C.span * (W > H ? 16 / 9 : 1.2)));
+/* 兰伯特等角圆锥投影（标准纬线 25°、47°，中央经线 105°E），单位约等于 1 度弧长 */
+const PJ = (() => { const r = Math.PI / 180, f1 = 25 * r, f2 = 47 * r, f0 = 36 * r, l0 = 105 * r, t = f => Math.tan(Math.PI / 4 + f / 2);
+  const n = Math.log(Math.cos(f1) / Math.cos(f2)) / Math.log(t(f2) / t(f1)), F = Math.cos(f1) * Math.pow(t(f1), n) / n, rho = f => F / Math.pow(t(f), n), r0 = rho(f0), R = 180 / Math.PI;
+  return (lon, lat) => { const p = rho(lat * r), th = n * (lon * r - l0); return [R * p * Math.sin(th), R * (r0 - p * Math.cos(th))]; }; })();
+let CX = 0, CY = 0, ZM = 1;
+const PP = new WeakMap(), PK = new Map();
+function ring(p, poly, close) { const a = proj(poly); for (let k = 0; k < a.length; k += 2) k ? p.lineTo(a[k], a[k + 1]) : p.moveTo(a[k], a[k + 1]); if (close) p.closePath(); }
+function multi(key, list, close = true) { let p = PK.get(key); if (!p) { p = new Path2D(); list.forEach(r => ring(p, r, close)); PK.set(key, p); } return p; }
+function pt2(c, s) { c.setTransform(s * ZM, 0, 0, -s * ZM, s * (W / 2 - CX * ZM), s * (H / 2 + CY * ZM)); }
+const OS = () => Math.min(DPR, 1.5);
+let RB = null;
+function riverBuckets() { const b = {}; GEO.RIVERS.forEach(r => { const f = r.s <= 2 ? 1 : r.s <= 4 ? .75 : r.s <= 6 ? .55 : .42, k = (r.h ? 'h' : 'b') + f + (r.s > 5 ? 'z' : ''); (b[k] = b[k] || { h: r.h, f, z: r.s > 5 ? 22 : 0, l: [] }).l.push(r.p); }); return Object.entries(b); }
+function camSet() { const c = PJ(C.lon, C.lat); CX = c[0]; CY = c[1]; ZM = zoom(); }
+const X = p => (PJ(p[0], p[1])[0] - CX) * ZM + W / 2, Yp = p => (CY - PJ(p[0], p[1])[1]) * ZM + H / 2;
+const PC = new WeakMap();
+function proj(poly) { let a = PC.get(poly); if (!a) { a = new Float64Array(poly.length * 2); poly.forEach((q, i) => { const p = PJ(q[0], q[1]); a[2 * i] = p[0]; a[2 * i + 1] = p[1]; }); PC.set(poly, a); } return a; }
+function path(poly, close = true) { const a = proj(poly), ox = W / 2 - CX * ZM, oy = H / 2 + CY * ZM, p = new Path2D(); for (let k = 0; k < a.length; k += 2) { const x = a[k] * ZM + ox, y = oy - a[k + 1] * ZM; k ? p.lineTo(x, y) : p.moveTo(x, y); } if (close) p.closePath(); return p; }
+function partial(w, cum, f) {
+  const L = cum[cum.length - 1] * clamp(f); const p = new Path2D(); let last = w[0], prev = w[0];
+  p.moveTo(X(w[0]), Yp(w[0]));
+  for (let i = 1; i < w.length; i++) {
+    if (cum[i] >= L) { const k = (L - cum[i - 1]) / Math.max(1e-9, cum[i] - cum[i - 1]); last = [w[i - 1][0] + (w[i][0] - w[i - 1][0]) * k, w[i - 1][1] + (w[i][1] - w[i - 1][1]) * k]; prev = w[i - 1]; p.lineTo(X(last), Yp(last)); return { p, last, prev }; }
+    p.lineTo(X(w[i]), Yp(w[i])); prev = w[i - 1]; last = w[i];
+  }
+  return { p, last, prev };
+}
+function seeded(seed) { let s = seed; return () => (s = (s * 16807) % 2147483647) / 2147483647; }
+
+let LB = [], LBO = [], LBoff = false, LN = new Set();  // LBO: faded labels from earlier segments; only tags avoid them
+function label(txt, q, side = 'r', a = 1, big = true, col = '#1d1a17') {
+  const x = X(q), y = Yp(q); if (x < -80 || x > W + 80 || y < -40 || y > H + 40) return;
+  ctx.globalAlpha = a;
+  ctx.fillStyle = col; ctx.beginPath(); ctx.arc(x, y, big ? 6 : 5, 0, 7); ctx.fill();
+  ctx.strokeStyle = '#f3e8d2'; ctx.lineWidth = 2.5; ctx.stroke();
+  const fs = big ? 19 : 16; ctx.font = `900 ${fs}px ${getComputedStyle(document.body).fontFamily}`;
+  const OFF = { r: [12, 0, 'left'], l: [-12, 0, 'right'], t: [0, -18, 'center'], b: [0, 22, 'center'] }, tw = ctx.measureText(txt).width;
+  const box = s => { const o = OFF[s], x0 = o[2] === 'left' ? x + o[0] : o[2] === 'right' ? x + o[0] - tw : x + o[0] - tw / 2; return [x0 - 2, y + o[1] - fs / 2 - 2, x0 + tw + 2, y + o[1] + fs / 2 + 2]; };
+  if (LN.has(txt)) { ctx.globalAlpha = 1; return; }
+  const hit = b => (LBoff ? LB : LB.concat(LBO)).some(c => b[0] < c[2] && b[2] > c[0] && b[1] < c[3] && b[3] > c[1]);
+  let sd = [side, 'r', 'l', 't', 'b'].find(s => !hit(box(s)));
+  if (!sd) { if (!big) { ctx.globalAlpha = 1; return; }
+    const ov = b => (LBoff ? LB : LB.concat(LBO)).reduce((m, c) => m + Math.max(0, Math.min(b[2], c[2]) - Math.max(b[0], c[0])) * Math.max(0, Math.min(b[3], c[3]) - Math.max(b[1], c[1])), 0);
+    sd = [side, 'r', 'l', 'b', 't'].reduce((m, s) => ov(box(s)) < ov(box(m)) ? s : m, side); }
+  (LBoff ? LBO : LB).push(box(sd), [x - 7, y - 7, x + 7, y + 7]); LN.add(txt);
+  const off = OFF[sd];
+  ctx.textAlign = off[2]; ctx.textBaseline = 'middle';
+  ctx.lineWidth = 4; ctx.strokeStyle = 'rgba(243,232,210,.9)'; ctx.strokeText(txt, x + off[0], y + off[1]); ctx.fillText(txt, x + off[0], y + off[1]);
+  ctx.globalAlpha = 1;
+}
+function tag(txt, q, a) {
+  const x = X(q), fz = W < 600 ? 14 : 17; let y = Yp(q) - 34; ctx.globalAlpha = a;
+  ctx.font = `900 ${fz}px ${getComputedStyle(document.body).fontFamily}`; const w = ctx.measureText(txt).width + 22;
+  const tb = yy => [x - w / 2, yy - 15, x + w / 2, yy + 15], th = b => LB.concat(LBO).some(c => b[0] < c[2] && b[2] > c[0] && b[1] - 8 < c[3] && b[3] + 8 > c[1]);
+  for (let k = 0; k < 4 && th(tb(y)) && y - 32 > 40; k++) y -= 32;
+  if (y < Yp(q) - 40) { ctx.strokeStyle = '#9e2219'; ctx.lineWidth = 1.5; ctx.beginPath(); ctx.moveTo(x, y + 20); ctx.lineTo(x, Yp(q) - 8); ctx.stroke(); }
+  if (!LBoff) LB.push(tb(y), [x - 7, Yp(q) - 7, x + 7, Yp(q) + 7]);
+  ctx.fillStyle = '#9e2219'; ctx.fillRect(x - w / 2, y - 15, w, 30);
+  ctx.strokeStyle = '#f3e8d2'; ctx.lineWidth = 1.5; ctx.strokeRect(x - w / 2 + 3, y - 12, w - 6, 24);
+  ctx.beginPath(); ctx.moveTo(x - 6, y + 15); ctx.lineTo(x, y + 23); ctx.lineTo(x + 6, y + 15); ctx.fill();
+  ctx.fillStyle = '#f6ead2'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.fillText(txt, x, y + 1); ctx.globalAlpha = 1;
+}
+function region(txt, q, a, size = 30, col = 'rgba(90,72,56,.75)') {
+  ctx.globalAlpha = a; ctx.font = `700 ${size}px ${getComputedStyle(document.body).fontFamily}`; ctx.fillStyle = col; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+  ctx.fillText(txt, X(q), Yp(q)); ctx.globalAlpha = 1;
+}
+function ship(x, y, s = 1) {
+  ctx.save(); ctx.translate(x, y); ctx.scale(s, s);
+  ctx.fillStyle = '#5f3c24'; ctx.beginPath(); ctx.moveTo(-22, -4); ctx.lineTo(22, -8); ctx.lineTo(16, 6); ctx.lineTo(-16, 6); ctx.closePath(); ctx.fill();
+  ctx.fillStyle = '#b0442f'; [[-12, 18], [0, 24], [12, 16]].forEach(([mx, h]) => ctx.fillRect(mx - 5, -6 - h, 10, h));
+  ctx.strokeStyle = '#1d1a17'; ctx.lineWidth = 1; [[-12, 18], [0, 24], [12, 16]].forEach(([mx, h]) => { for (let k = 1; k < 4; k++) { ctx.beginPath(); ctx.moveTo(mx - 5, -6 - h * k / 4); ctx.lineTo(mx + 5, -6 - h * k / 4); ctx.stroke(); } });
+  ctx.restore();
+}
+function drawRoute(a, f, t, isCur, thin) {
+  if (f <= 0) return;
+  const { p, last, prev } = partial(a.w, a.cum, f), col = COL[a.k] || '#b3261e';
+  const sil = a.k === 'silver';
+  ctx.lineCap = 'round'; ctx.lineJoin = 'round';
+  if (!thin) { ctx.strokeStyle = 'rgba(243,232,210,.75)'; ctx.lineWidth = sil ? 6 : 9; ctx.setLineDash([]); ctx.stroke(p); }
+  ctx.strokeStyle = sil ? '#8d939b' : col; ctx.lineWidth = thin ? 2.2 : sil ? 2.5 : (a.dash ? 3.5 : 5);
+  ctx.setLineDash(a.dash || sil ? [sil ? 3 : 12, sil ? 7 : 8] : []); ctx.stroke(p); ctx.setLineDash([]);
+  const x = X(last), y = Yp(last), ang = Math.atan2(Yp(last) - Yp(prev), X(last) - X(prev));
+  if (a.ship && isCur && f < 1) ship(x, y - 10 + Math.sin(t * 3) * 2, .9);
+  else if (!a.dash && !sil) { ctx.fillStyle = col; ctx.beginPath(); ctx.moveTo(x + 12 * Math.cos(ang), y + 12 * Math.sin(ang)); ctx.lineTo(x + 13 * Math.cos(ang + 2.5), y + 13 * Math.sin(ang + 2.5)); ctx.lineTo(x + 13 * Math.cos(ang - 2.5), y + 13 * Math.sin(ang - 2.5)); ctx.fill(); }
+  if (a.lab && !thin && f > .35) {
+    let lx = 0, ly = 0; ctx.font = `700 ${W < 600 ? 12 : 14}px ${FONT()}`; const tw0 = ctx.measureText(a.lab).width + 14;
+    const bxo = () => [lx - tw0 / 2, ly - 23, lx + tw0 / 2, ly - 1];
+    for (const fr of [.5, .35, .65, .22, .8]) { const q = a.w[Math.max(1, Math.floor(a.w.length * Math.min(f, 1) * fr))]; lx = X(q); ly = Yp(q); const b = bxo(); if (!LB.some(c => b[0] < c[2] && b[2] > c[0] && b[1] < c[3] && b[3] > c[1])) break; }
+    { const b = bxo(); if (LB.some(c => b[0] < c[2] && b[2] > c[0] && b[1] < c[3] && b[3] > c[1])) return; if (!LBoff) LB.push(b); }
+    ctx.font = `700 ${W < 600 ? 12 : 14}px ${FONT()}`; const tw = ctx.measureText(a.lab).width + 14; ctx.globalAlpha = clamp((f - .35) * 4);
+    ctx.fillStyle = sil ? '#5d6168' : col; ctx.fillRect(lx - tw / 2, ly - 22, tw, 20); ctx.fillStyle = '#fff'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.fillText(a.lab, lx, ly - 12); ctx.globalAlpha = 1;
+  }
+  if (a.flow && f >= 1 && !thin) {
+    const L = a.cum[a.cum.length - 1];
+    for (let k = 0; k < 12; k++) {
+      const u = (k / 12 + t * .07) % 1, s = u * L; let i = a.cum.findIndex(c => c >= s); if (i < 1) i = 1;
+      const q = a.w[i]; ctx.fillStyle = '#f4f4f8'; ctx.strokeStyle = '#3a3a40'; ctx.lineWidth = 1.5; ctx.beginPath(); ctx.arc(X(q), Yp(q), 5, 0, 7); ctx.fill(); ctx.stroke();
+    }
+  }
+}
+function wallPath(poly, hi) {
+  const p = path(poly, false); ctx.strokeStyle = hi ? '#8a1c14' : 'rgba(40,34,28,.38)'; ctx.lineWidth = hi ? 5 : 1.8; ctx.stroke(p);
+  const pts = poly.map(q => [X(q), Yp(q)]); let acc = 0; ctx.lineWidth = hi ? 3 : 1.2; const tk = hi ? 6 : 4;
+  for (let i = 1; i < pts.length; i++) {
+    const [x0, y0] = pts[i - 1], [x1, y1] = pts[i], L = Math.hypot(x1 - x0, y1 - y0); if (!L) continue;
+    const nx = (y1 - y0) / L, ny = -(x1 - x0) / L, sg = ny > 0 ? -1 : 1;
+    for (let d = (16 - acc % 16); d < L; d += 16) { const x = x0 + (x1 - x0) * d / L, y = y0 + (y1 - y0) * d / L; ctx.beginPath(); ctx.moveTo(x, y); ctx.lineTo(x + nx * tk * sg, y + ny * tk * sg); ctx.stroke(); }
+    acc += L;
+  }
+}
+
+/* ---------- player state ---------- */
+let nowT = 0, cur = 0, el = 0, playing = false, started = false, mode = 'tts', speed = 1, segT0 = 0, yearFrom = 1616, wallHi = 0;
+const FONT = () => getComputedStyle(document.body).fontFamily;
+
+const QO = 'rgb(214,166,60)', LO = 'rgb(56,80,104)', JO = 'rgb(112,94,160)', MO = 'rgb(208,106,36)';
+const TCV = document.createElement('canvas'), tctx = TCV.getContext('2d'); let TK = '', OK2 = '';
+let HATCH = null, HATCHJ = null;
+function hatch(col) { const c = document.createElement('canvas'); c.width = c.height = 10; const g = c.getContext('2d'); g.strokeStyle = col; g.lineWidth = 1.8; g.beginPath(); g.moveTo(-2, 12); g.lineTo(12, -2); g.moveTo(-2, 2); g.lineTo(2, -2); g.moveTo(8, 12); g.lineTo(12, 8); g.stroke(); return tctx.createPattern(c, 'repeat'); }
+function gf(g, col, a = 1) { if (a <= 0) return; const p = multi('g:' + g, GEO[g]); tctx.globalAlpha = a; tctx.fillStyle = col; tctx.strokeStyle = col; tctx.lineWidth = 1.2 / ZM; tctx.lineJoin = 'round'; tctx.fill(p); tctx.stroke(p); tctx.globalAlpha = 1; }
+function gh(g, pat, a) { if (a <= 0) return; const s = OS(); tctx.save(); tctx.setTransform(s, 0, 0, s, 0, 0); tctx.globalAlpha = a; tctx.fillStyle = pat; GEO[g].forEach(r => tctx.fill(path(r))); tctx.restore(); }
+function pulse(g, col, k) { if (k > 0) gf(g, col, k * .45); }
+function life(g, y, a0, a1, lost) {
+  if (y < a0) return; const fin = clamp((y - a0) / .6);
+  if (a1 == null || y < a1) { gf(g, QO, fin); if (y - a0 < 1.2 && a0 > 1645) pulse(g, '#fff2b0', 1 - (y - a0) / 1.2); return; }
+  const f = clamp((y - a1) / .5); gf(g, QO, 1 - f); gf(g, lost, f); gh(g, lost === JO ? HATCHJ : HATCH, f);
+  if (y - a1 < 1.4) pulse(g, '#c0281c', 1 - (y - a1) / 1.4);
+}
+function terr(y) {
+  const s = OS(), w = Math.round(W * s), h = Math.round(H * s);
+  if (TCV.width !== w || TCV.height !== h) { TCV.width = w; TCV.height = h; }
+  if (!HATCH) { HATCH = hatch('rgba(16,26,40,.95)'); HATCHJ = hatch('rgba(60,40,110,.95)'); }
+  const key = [Math.round(CX * 1e3), Math.round(CY * 1e3), Math.round(ZM * 1e3), w, h, Math.round(y * 10)].join();
+  if (key !== TK) { TK = key;
+  tctx.setTransform(1, 0, 0, 1, 0, 0); tctx.clearRect(0, 0, w, h); pt2(tctx, s);
+  if (y < 1662.5) { gf('PROPER', MO, .42); if (y < 1622) gf('LIAO', MO, .42); }
+  if (y < 1644.4) {
+    gf('JUR', QO);
+    if (y >= 1621) gf('LIAO', QO, clamp((y - 1621) / 1.2));
+    if (y >= 1634.5) gf('IM', QO, clamp((y - 1634.5) / 1.2));
+  } else {
+    gf('JUR', QO); gf('LIAO', QO); gf('IM', QO);
+    life('OUT_N', y, 1644, 1858.3, LO); life('OUT_E', y, 1644, 1860.3, LO);
+    tctx.save(); const r = (y - 1644.4) * 1.25 + 1;
+    if (r < 30) { const c = PJ(116.4, 39.9); tctx.beginPath(); tctx.arc(c[0], c[1], r, 0, 7); tctx.clip(); }
+    gf('PROPER', QO); tctx.restore();
+    life('TW', y, 1683.3, 1895.3, JO);
+    life('MG', y, 1690.99, null); life('TIB', y, 1720, null);
+    life('XJ', y, 1756.5, null); life('XJ_W', y, 1756.5, 1864.3, LO);
+  }
+  tctx.globalCompositeOperation = 'destination-in'; tctx.fillStyle = '#000'; tctx.fill(multi('lands', GEO.LANDS)); tctx.globalCompositeOperation = 'source-over';
+  }
+  ctx.save(); ctx.globalAlpha = .44; ctx.drawImage(TCV, 0, 0, W, H); ctx.restore();
+}
+
+function polyAt(poly, k) { return poly; }
+function decor(yr) {
+  const z = zoom(), fs = W < 600 ? 11 : 13, F = FONT();
+  ctx.save(); ctx.lineJoin = 'round'; ctx.lineCap = 'round';
+  ctx.strokeStyle = '#5c7a8c'; ctx.lineWidth = clamp(z / 34, 1.1, 3.2);
+  // mountains: small peaks along the range line
+  ctx.strokeStyle = 'rgba(112,86,58,.62)'; ctx.lineWidth = 1.4;
+  GEO.MTN.forEach(m => {
+    const pts = m.p.map(q => [X(q), Yp(q)]); let acc = 0, g = clamp(z / 9, 5, 9);
+    for (let i = 1; i < pts.length; i++) {
+      const [x0, y0] = pts[i - 1], [x1, y1] = pts[i], Lg = Math.hypot(x1 - x0, y1 - y0); if (!Lg) continue;
+      for (let d = (14 - acc % 14); d < Lg; d += 14) { const x = x0 + (x1 - x0) * d / Lg, y = y0 + (y1 - y0) * d / Lg, o = ((i * 7 + Math.round(d)) % 3) - 1; ctx.beginPath(); ctx.moveTo(x - g * .7, y + 2 + o); ctx.lineTo(x, y - g + o); ctx.lineTo(x + g * .7, y + 2 + o); ctx.stroke(); }
+      acc += Lg;
+    }
+  });
+  // deserts: stipple
+  GEO.DES.forEach(d => { const r = seeded(d.n.length * 97); ctx.fillStyle = 'rgba(150,120,70,.45)'; for (let j = 0; j < 90; j++) { const a = r() * 6.283, k = Math.sqrt(r()); const q = [d.l[0] + Math.cos(a) * d.rx * k, d.l[1] + Math.sin(a) * d.ry * k]; ctx.fillRect(X(q), Yp(q), 1.6, 1.6); } });
+  ctx.restore();
+  // names (only when the camera is wide enough to need them, and the label is on screen)
+  const nm = (t, q, col, size) => { const x = X(q), y = Yp(q); if (x < 0 || x > W || y < 0 || y > H) return; ctx.font = `italic 500 ${size}px ${F}`; ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.lineWidth = 3; ctx.strokeStyle = 'rgba(234,223,198,.8)'; ctx.strokeText(t, x, y); ctx.fillStyle = col; ctx.fillText(t, x, y); };
+  if (C.span < 30) {
+    GEO.MTN.forEach(m => nm(m.n, m.l, 'rgba(100,74,46,.85)', fs));
+    GEO.RIV.forEach(r => nm(r.n, r.l, 'rgba(52,96,122,.9)', fs));
+    GEO.LAKE.forEach(l => l.n && nm(l.n, l.l, 'rgba(52,96,122,.9)', fs));
+    GEO.DES.forEach(d => nm(d.n, d.l, 'rgba(120,92,52,.85)', fs));
+  }
+}
+function qingGroups(y) {
+  const g = [];
+  if (y < 1644.4) { g.push('JUR'); if (y >= 1622) g.push('LIAO'); if (y >= 1635.7) g.push('IM'); return g; }
+  if (y < 1662.5) return null;
+  g.push('JUR', 'LIAO', 'IM', 'PROPER');
+  if (y < 1858.6) g.push('OUT_N'); if (y < 1860.6) g.push('OUT_E');
+  if (y >= 1683.6 && y < 1895.6) g.push('TW');
+  if (y >= 1691) g.push('MG'); if (y >= 1720.4) g.push('TIB');
+  if (y >= 1757) g.push('XJ'); if (y >= 1757 && y < 1864.6) g.push('XJ_W');
+  return g;
+}
+let GRAT = null;
+const OC = document.createElement('canvas'), octx = OC.getContext('2d');
+function outline(yr) {
+  const gs = qingGroups(yr); if (!gs) return;
+  const key = 'u:' + gs.join(); let U = PK.get(key);
+  if (!U) { U = new Path2D(); gs.forEach(g => GEO[g].forEach(r => ring(U, r, true))); PK.set(key, U); }
+  const s = OS(), w = Math.round(W * s), h = Math.round(H * s);
+  if (OC.width !== w || OC.height !== h) { OC.width = w; OC.height = h; OK2 = ''; }
+  const ok = [Math.round(CX * 1e3), Math.round(CY * 1e3), Math.round(ZM * 1e3), w, h, key].join();
+  if (ok !== OK2) { OK2 = ok;
+  octx.setTransform(1, 0, 0, 1, 0, 0); octx.clearRect(0, 0, w, h); pt2(octx, s);
+  octx.lineJoin = 'round'; octx.strokeStyle = 'rgba(214,166,60,.5)'; octx.lineWidth = 10 / ZM; octx.stroke(U);
+  octx.strokeStyle = '#8a2a1c'; octx.lineWidth = 4.4 / ZM; octx.setLineDash([9 / ZM, 5 / ZM]); octx.stroke(U); octx.setLineDash([]);
+  octx.globalCompositeOperation = 'destination-out'; octx.fillStyle = '#000'; octx.fill(U);
+  octx.globalCompositeOperation = 'destination-in'; octx.fill(multi('lands', GEO.LANDS)); octx.globalCompositeOperation = 'source-over';
+  }
+  ctx.drawImage(OC, 0, 0, W, H);
+}
+const REGN = [['关 东', [127.0, 45.3], 1644.5], ['蒙 古', [103.0, 46.6], 1691], ['新 疆', [85.5, 41.0], 1759], ['西 藏', [87.0, 32.2], 1720.5], ['青 海', [96.5, 36.3], 1724]];
+const LOSTN = [['割 予 沙 俄', [131.0, 52.3], 1858.8], ['割 予 沙 俄', [137.9, 48.9], 1860.8], ['割 予 沙 俄', [77.2, 45.2], 1864.8], ['日 占', [122.6, 22.4], 1895.8]];
+function regionNames(yr) {
+  if (C.span < 9) return; const fs = W < 600 ? 16 : 24;
+  const RG = []; SEGS.forEach((sg, i) => { if (sg.ci === SEGS[cur].ci && i <= cur) sg.a.forEach(a => { if (a.reg && Array.isArray(a.at)) RG.push(a.at); }); });
+  REGN.forEach(([n, q, y0]) => { if (yr >= y0 && !RG.some(r => Math.hypot(r[0] - q[0], r[1] - q[1]) < 7)) region(n, q, clamp((yr - y0) * 2) * .9, fs, 'rgba(140,96,24,.62)'); });
+  LOSTN.forEach(([n, q, y0]) => { if (yr >= y0) region(n, q, clamp((yr - y0) * 3), fs * .7, 'rgba(36,54,74,.9)'); });
+}
+function render(now) {
+  requestAnimationFrame(render);
+  if (!W) return;
+  if (!pattern) pattern = ctx.createPattern(noise, 'repeat');
+  const t = now / 1000;
+  const s = SEGS[cur], d = dur(cur), u = clamp(el / d);
+  const ce = ezio(clamp((t - segT0) / 1.7));
+  C = { lon: camFrom.lon + (s.cam[0] - camFrom.lon) * ce, lat: camFrom.lat + (s.cam[1] - camFrom.lat) * ce, span: Math.exp(Math.log(camFrom.span) + (Math.log(s.cam[2]) - Math.log(camFrom.span)) * ce) };
+  nowT = t; camSet();
+  const yr = s.y2 ? (u < .15 ? yearFrom + (s.y - yearFrom) * ezio(u / .15) : s.y + (s.y2 - s.y) * ezio((u - .15) / .8)) : yearFrom + (s.y - yearFrom) * ezio(u / .15);
+  setYear(yr); showChapter(s.ci); showEvent(s.ev);
+
+  ctx.setTransform(DPR, 0, 0, DPR, 0, 0); LB = []; LBO = []; LN = new Set(); LBoff = false;
+  { const bk = [Math.round(CX * 1e3), Math.round(CY * 1e3), Math.round(ZM * 1e3), W, H, DPR, Math.round(yr * 10)].join();
+  if (bk !== BK) { BK = bk; const bw = Math.round(W * DPR), bh = Math.round(H * DPR); if (BC.width !== bw || BC.height !== bh) { BC.width = bw; BC.height = bh; }
+  if (!BPAT) BPAT = bctx.createPattern(noise, 'repeat');
+  ctx = bctx; ctx.setTransform(DPR, 0, 0, DPR, 0, 0); ctx.globalAlpha = 1; ctx.globalCompositeOperation = 'source-over';
+  ctx.fillStyle = '#c9cdbf'; ctx.fillRect(0, 0, W, H);
+  const LP = multi('lands', GEO.LANDS);
+  ctx.save(); pt2(ctx, DPR); ctx.lineJoin = 'round';
+  ctx.strokeStyle = 'rgba(240,236,224,.55)'; ctx.lineWidth = 16 / ZM; ctx.stroke(LP); ctx.lineWidth = 7 / ZM; ctx.strokeStyle = 'rgba(240,236,224,.7)'; ctx.stroke(LP);
+  ctx.fillStyle = '#eadfc6'; ctx.fill(LP); ctx.restore();
+  terr(yr);
+  ctx.save(); pt2(ctx, DPR); ctx.lineJoin = 'round'; ctx.lineCap = 'round';
+  if (!GRAT) { GRAT = []; for (let lo = 30; lo <= 165; lo += 5) { const l = []; for (let la = -15; la <= 76; la += 2) l.push([lo, la]); GRAT.push(l); } for (let la = -15; la <= 75; la += 5) { const l = []; for (let lo = 28; lo <= 168; lo += 2) l.push([lo, la]); GRAT.push(l); } }
+  ctx.strokeStyle = 'rgba(120,104,84,.25)'; ctx.lineWidth = 1 / ZM; ctx.stroke(multi('grat', GRAT, false));
+  ctx.strokeStyle = '#1d1a17'; ctx.lineWidth = 1.6 / ZM; ctx.stroke(LP);
+  if (!RB) RB = riverBuckets();
+  { const b = clamp(ZM / 30, 1.2, 4); RB.forEach(([k, v]) => { if (ZM < v.z) return; ctx.strokeStyle = v.h ? '#b08a48' : '#5c7a8c'; ctx.lineWidth = b * v.f / ZM; ctx.stroke(multi('riv' + k, v.l, false)); }); }
+  { const L2 = multi('lakes', GEO.LAKES); ctx.fillStyle = '#bcc8c6'; ctx.fill(L2); ctx.strokeStyle = '#5c7a8c'; ctx.lineWidth = 1 / ZM; ctx.stroke(L2); }
+  ctx.restore();
+  decor(yr); outline(yr);
+  ctx.globalAlpha = .55; ctx.fillStyle = BPAT; ctx.fillRect(0, 0, W, H); ctx.globalAlpha = 1;
+  { const vg = ctx.createRadialGradient(W / 2, H / 2, Math.min(W, H) * .42, W / 2, H / 2, Math.max(W, H) * .78); vg.addColorStop(0, 'rgba(20,26,34,0)'); vg.addColorStop(1, 'rgba(20,26,34,.38)'); ctx.fillStyle = vg; ctx.fillRect(0, 0, W, H); }
+  ctx = MCTX; }
+  ctx.drawImage(BC, 0, 0, W, H); }
+  const hiW = s.a.some(a => a.wall) ? ezio(u * 2) : 0;
+  wallPath(GEO.WALL, hiW > .3);
+  const canalNow = s.a.some(a => a.canal);
+  { const f = 1; ctx.strokeStyle = '#3f7ea6'; ctx.lineWidth = 3.5; ctx.stroke(partial(canalW, canalC, f).p); }
+  ctx.globalAlpha = 1;
+  [['东 海', [125.5, 29]], ['南 海', [114.5, 16]], ['日 本 海', [135, 40.5]], ['孟 加 拉 湾', [88, 14.5]], ['朝 鲜', [127.3, 40.6]], ['日 本', [138.2, 37.2]], ['俄 罗 斯', [98, 58]], ['印 度', [78, 22]]].forEach(([n, q]) => region(n, q, 1, 22, 'rgba(92,96,96,.7)'));
+
+  regionNames(yr);
+
+  // capital seal
+  if (yr >= 1625 && C.span > 6) { const c = yr < 1644.4 ? P['沈阳'] : P['北京']; const x = X(c) - 30, y = Yp(c) - 30; ctx.fillStyle = '#a8281e'; ctx.fillRect(x - 13, y - 13, 26, 26); ctx.strokeStyle = '#f3e8d2'; ctx.lineWidth = 1.5; ctx.strokeRect(x - 10, y - 10, 20, 20); ctx.fillStyle = '#f3e8d2'; ctx.font = `900 15px ${FONT()}`; ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.fillText('京', x, y + 1); }
+
+  // base capital labels (skipped when the chapter labels the same place)
+  const chLab = new Set(); SEGS.forEach((sg, i) => { if (sg.ci === s.ci && i <= cur) sg.a.forEach(a => { if (a.c && (i < cur || u >= (a.d ?? .05))) chLab.add(a.c); }); });
+  if (!chLab.has('北京')) label('北京', P['北京'], 'r', .95);
+  if (!chLab.has('沈阳') && yr < 1644.4) label('盛京', P['沈阳'], 'r', .95);
+  // chapter actions
+  let card = null;
+  const rng = seeded(7);
+  SEGS.forEach((sg, i) => {
+    if (sg.ci !== s.ci || i > cur) return; LBoff = i !== cur;
+    if (i === cur) sg.a.forEach(a => { const k = a.c || a.x || a.b; if (!k || u < (a.d ?? .05)) return; const q = pt(k); if (!q) return; const x = X(q), y = Yp(q); LB.push([x - 11, y - 11, x + 11, y + 11]); });
+    const isCur = i === cur, su = isCur ? u : 1, sd = dur(i), old = i < cur - 1;
+    sg.a.forEach(a => {
+      const dl = a.d ?? 0.05, k = isCur ? clamp((su - dl) * sd / .45) : 1;
+      if (su < dl) return;
+      if (a.recap) {
+        const NC = STORY.chapters.length - 1, p = isCur ? clamp((su - dl) / .88) * NC : NC, cc = Math.min(NC - 1, Math.floor(p)), fr = p >= NC ? 1 : p - cc;
+        Object.values(ROUTES).forEach(r => {
+          if (r.ci > cc) return; const now = r.ci === cc && p < NC;
+          ctx.globalAlpha = now ? 1 : p >= NC ? .7 : .22; drawRoute(r, now ? ez(fr / .7) : 1, t, false, !now);
+        });
+        ctx.globalAlpha = 1;
+        if (isCur && p < NC) { const c = STORY.chapters[cc]; card = [`${c.num} · ${c.title}`, c.sub]; }
+      }
+      else if (a.r) { if (old) ctx.globalAlpha = .55; drawRoute(a, isCur ? ez((su - dl) / Math.min(.6, 1 - dl + .001)) : 1, t, isCur, old); ctx.globalAlpha = 1; }
+      else if (a.c) label(a.as || a.c, P[a.c], a.s || 'r', (old ? .5 : k) * (a.auto ? .92 : 1), !old && !a.auto, a.auto ? '#3a3026' : undefined);
+      else if (a.t) { if (isCur) tag(a.t, pt(a.at), k * (1 - clamp((su - .93) / .07))); }
+      else if (a.reg) region(a.reg, a.at, k * .9, W < 600 ? 22 : 34, 'rgba(60,78,96,.8)');
+      else if (a.card) { if (isCur) card = a.card; }
+      else if (a.vs) { if (!isCur) return; const q = pt(a.at), x = X(q), y = Yp(q) + 46; ctx.globalAlpha = k * (isCur ? 1 : .85); ctx.font = `900 ${W < 600 ? 12 : 15}px ${FONT()}`;
+        const w1 = ctx.measureText(a.vs[0]).width + 18, w2 = ctx.measureText(a.vs[1]).width + 18, x0 = x - (w1 + w2 + 26) / 2;
+        ctx.fillStyle = '#a8281e'; ctx.fillRect(x0, y - 14, w1, 28); ctx.fillStyle = '#1d1613'; ctx.fillRect(x0 + w1, y - 14, 26, 28); ctx.fillStyle = '#3f5f7a'; ctx.fillRect(x0 + w1 + 26, y - 14, w2, 28);
+        ctx.fillStyle = '#fff'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.fillText(a.vs[0], x0 + w1 / 2, y + 1); ctx.fillText(a.vs[1], x0 + w1 + 26 + w2 / 2, y + 1); ctx.fillStyle = '#c9a25a'; ctx.fillText('VS', x0 + w1 + 13, y + 1); ctx.globalAlpha = 1; }
+      else if (a.b) { if (!isCur) return; const q = pt(a.b), x = X(q), y = Yp(q), age = isCur ? (su - dl) * sd : 9; ctx.strokeStyle = '#a3241a'; ctx.lineWidth = 3.5; const g = ez(age / .35); for (let j = 0; j < 10; j++) { const an = j * Math.PI / 5 + .3; ctx.beginPath(); ctx.moveTo(x + 10 * Math.cos(an), y + 10 * Math.sin(an)); ctx.lineTo(x + (10 + 22 * g) * Math.cos(an), y + (10 + 22 * g) * Math.sin(an)); ctx.stroke(); } if (age < 1.4) { ctx.globalAlpha = 1 - age / 1.4; ctx.beginPath(); ctx.arc(x, y, 14 + 70 * age / 1.4, 0, 7); ctx.stroke(); ctx.globalAlpha = 1; } }
+      else if (a.x) { if (old) return; const q = pt(a.x), x = X(q), y = Yp(q), z = 11 * (1.6 - .6 * k); ctx.globalAlpha = k; ctx.strokeStyle = '#5e130d'; ctx.lineWidth = 5; ctx.beginPath(); ctx.moveTo(x - z, y - z); ctx.lineTo(x + z, y + z); ctx.moveTo(x - z, y + z); ctx.lineTo(x + z, y - z); ctx.stroke(); ctx.globalAlpha = 1; }
+      else if (a.ring) { const q = pt(a.ring); ctx.globalAlpha = k; ctx.strokeStyle = '#c9a25a'; ctx.lineWidth = 5; ctx.beginPath(); ctx.arc(X(q), Yp(q), 30 + 4 * Math.sin(t * 4), 0, 7); ctx.stroke(); ctx.globalAlpha = 1; }
+      else if (a.dots) { if (old) return;
+        const [x0, y0, x1, y1] = a.dots, r = seeded(a.n * 31 + i); const n = a.n;
+        for (let j = 0; j < n; j++) {
+          let q = [x0 + r() * (x1 - x0), y0 + r() * (y1 - y0)];
+          if (a.coast) { const cs = GEO.COAST.filter(c => c[1] > y0 && c[1] < y1); const c = cs[Math.floor(r() * cs.length)]; q = [c[0] - r() * .7, c[1] + (r() - .5) * .4]; }
+          const app = j / n * .8; if (su < dl + app) continue;
+          const f = .5 + .5 * Math.sin(t * 5 + j); ctx.fillStyle = `rgba(${({ jp: '110,90,160', gt: '186,132,24', pop: '150,104,30' })[a.k] || '190,40,28'},${.45 + .45 * f})`;
+          ctx.beginPath(); ctx.arc(X(q), Yp(q), 5, 0, 7); ctx.fill();
+        }
+      }
+    });
+  });
+  // focus ring guiding the eye at segment start
+  const fa = s.a.find(a => a.c || a.t || a.b || a.x || a.ring || a.r || a.vs);
+  const fq = fa ? pt(fa.c || fa.b || fa.x || fa.ring || fa.at || (fa.r && fa.r[fa.r.length - 1])) : null;
+  const fage = (t - segT0);
+  if (fq && fage > 1.2 && fage < 4.2) { const x = X(fq), y = Yp(fq), ph = (fage - 1.2) / 3; ctx.strokeStyle = `rgba(201,162,90,${1 - ph})`; ctx.lineWidth = 3; ctx.setLineDash([6, 6]); ctx.lineDashOffset = -t * 20; ctx.beginPath(); ctx.arc(x, y, 26 + 10 * Math.sin(t * 5), 0, 7); ctx.stroke(); ctx.setLineDash([]); }
+  const wh = $('who');
+  if (s.who) { if (wh.dataset.k !== s.key) { wh.dataset.k = s.key; { const av = wh.querySelector('.av'), k = faceFor(s.who[0]); av.textContent = k ? '' : s.who[0][0]; av.classList.toggle('ph', !!k); av.style.backgroundImage = k ? `url(${faceUrl(k)})` : ''; } wh.querySelector('b').textContent = s.who[0]; wh.querySelector('small').textContent = s.who[1]; wh.querySelector('span').textContent = s.who[2]; } wh.classList.toggle('on', u > .04); } else wh.classList.remove('on');
+  const ib = $('intro'), chStart = s.si === 0 && (t - segT0) < 3.2 && playing;
+  if (chStart && ib.dataset.c !== String(s.ci)) { ib.dataset.c = s.ci; const c = STORY.chapters[s.ci], act = STORY.acts.find(a => a.chs.includes(s.ci)); ib.querySelector('.act').textContent = act ? act.name : ''; ib.querySelector('h3').textContent = `${c.num}　${c.title}`; ib.querySelector('p').textContent = c.sub; }
+  ib.classList.toggle('on', chStart && (t - segT0) > .15);
+  if (!chStart && s.si !== 0) ib.dataset.c = '';
+  curveMark(yr);
+  const stp = $('steps');
+  if (s.steps) {
+    if (stp.dataset.k !== s.key) { stp.dataset.k = s.key; stp.querySelector('h4').textContent = s.stitle || '战役经过'; stp.querySelector('ol').innerHTML = s.steps.map(x => `<li${x[2] ? '' : ' class="nomap"'}>${esc(x[0])}</li>`).join(''); }
+    let last = -1; s.steps.forEach((x, j) => { if (u >= x[1]) last = j; });
+    stp.querySelectorAll('li').forEach((li, j) => { li.classList.toggle('on', j <= last); li.classList.toggle('cur', j === last); });
+    stp.classList.toggle('on', u > .02); $('mapwrap').classList.add('hasSteps');
+    s.steps.forEach((x, j) => { if (u < x[1] || !x[2]) return; const q = pt(x[2]), px = X(q), py = Yp(q), k = clamp((u - x[1]) * dur(cur) / .35), cur2 = j === last;
+      ctx.globalAlpha = k; ctx.fillStyle = cur2 ? '#a8281e' : '#5a3a30'; ctx.strokeStyle = '#f3e8d2'; ctx.lineWidth = 2.5; ctx.beginPath(); ctx.arc(px + 16, py - 16, cur2 ? 14 : 11, 0, 7); ctx.fill(); ctx.stroke();
+      ctx.fillStyle = '#fff'; ctx.font = `900 ${cur2 ? 15 : 13}px ${FONT()}`; ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.fillText(String(j + 1), px + 16, py - 15); ctx.globalAlpha = 1; });
+  } else { stp.classList.remove('on'); $('mapwrap').classList.remove('hasSteps'); }
+  const mc = $('mcard');
+  if (card && !s.steps) { mc.querySelector('b').textContent = card[0]; mc.querySelector('span').textContent = card[1]; mc.classList.add('on'); } else mc.classList.remove('on');
+
+  // subtitle
+  const TT = eng.mode === 'files' && TIMES[s.key];
+  const n = TT ? charAt(TT, el) : Math.floor(s.text.length * clamp(u * 1.04));
+  let a0 = 0, a1 = s.text.length;
+  if (W < 600) { const sen = s.text.match(/[^。；！？]+[。；！？”]*/g) || [s.text]; let acc = 0; for (const x of sen) { if (n < acc + x.length || acc + x.length >= s.text.length) { a0 = acc; a1 = acc + x.length; break; } acc += x.length; } }
+  const rd = s.text.slice(a0, Math.max(a0, Math.min(n, a1))), ur = s.text.slice(Math.max(a0, Math.min(n, a1)), a1);
+  { const sp = Math.max(a0, Math.min(n, a1)), subH = `<span class="pos">${STORY.chapters[s.ci].num} · ${s.si + 1}/${STORY.chapters[s.ci].segs.length}</span><span class="r">${hlHTML(cur, a0, sp)}</span><span class="u">${mk(cur, sp, a1, false)}</span>`; if (subH !== lastSubH) { lastSubH = subH; $('sub').innerHTML = subH; } }
+  lyUpdate(n);
+  const tot = SEGS.reduce((a, _, i) => a + dur(i), 0), pos = SEGS.slice(0, cur).reduce((a, _, i) => a + dur(i), 0) + el;
+  $('time').textContent = `${fmt(pos)} / ${fmt(tot)}`;
+  $('fill').style.width = `${pos / tot * 100}%`; $('knob').style.left = `calc(${pos / tot * 100}% - 2px)`;
+  if (seekCh !== s.ci) { seekCh = s.ci; document.querySelectorAll('#seek span').forEach((e, i) => e.classList.toggle('on', i === s.ci)); }
+}
+const fmt = s => `${Math.floor(s / 60)}:${String(Math.floor(s % 60)).padStart(2, '0')}`;
+
+/* ---------- audio engines ----------
+   每段开始时锁定一种引擎（files / tts / timer），之后不再随语音列表变化而切换。
+   朗读逐句排队播放，每句都有超时保护；任何一句出错都会顺延，不会卡住。 */
+const files = {}; const audio = new Audio(); audio.preload = 'auto';
+let token = 0, lastT = 0, gapUntil = 0, eng = { mode: 'timer', done: false };
+const synth = window.speechSynthesis;
+function zhVoices() { return synth ? synth.getVoices().filter(v => /zh|cmn|Chinese/i.test(v.lang + v.name)) : []; }
+function fillVoices() { const vs = zhVoices(); $('voices').innerHTML = vs.length ? vs.map((v, i) => `<option value="${i}">${esc(v.name)} (${esc(v.lang)})</option>`).join('') : '<option value="-1">系统默认中文语音（未检测到专用语音）</option>'; }
+if (synth) { fillVoices(); synth.onvoiceschanged = fillVoices; }
+function chunks(text) {
+  const out = []; (text.match(/[^。；！？]+[。；！？”]*/g) || [text]).forEach(sen => {
+    if (sen.length <= 42) { out.push(sen); return; }
+    let buf = ''; sen.replace(/，/g, '，\u0001').split('\u0001').filter(Boolean).forEach(p => { if ((buf + p).length > 42 && buf) { out.push(buf); buf = p; } else buf += p; }); if (buf) out.push(buf);
+  }); return out;
+}
+function pickMode(i) { if (mode === 'files' && files[SEGS[i].key]) return 'files'; if ((mode === 'tts' || mode === 'files') && synth) return 'tts'; return 'timer'; }
+function stopAll() { clearTimeout(eng.wd); try { synth && synth.cancel(); } catch (e) {} audio.pause(); }
+function speakFrom(my) {
+  if (my !== token || !playing) return;
+  const e = eng; if (e.k >= e.parts.length) { e.done = true; return; }
+  const p = e.parts[e.k], ut = new SpeechSynthesisUtterance(p), vs = zhVoices(), vi = +$('voices').value;
+  ut.lang = 'zh-CN'; if (vi >= 0 && vs[vi]) ut.voice = vs[vi]; ut.rate = speed;
+  let fired = false;
+  const next = ev => { if (fired || my !== token) return; fired = true; clearTimeout(e.wd); e.charsDone += p.length; e.k++;
+    if (ev && ev.type === 'error' && /language|synthesis-failed|voice/.test(ev.error || '')) { e.mode = 'timer'; e.el0 = e.charsDone / e.total * dur(cur); return; }
+    setTimeout(() => speakFrom(my), 40); };
+  ut.onend = next; ut.onerror = next;
+  ut.onstart = () => { e.chunkT0 = performance.now() / 1000; };
+  e.chunkT0 = performance.now() / 1000; e.chunkLen = p.length;
+  e.wd = setTimeout(() => { if (!fired) { try { synth.cancel(); } catch (x) {} next(null); } }, (p.length * .34 / speed + 4) * 1000);
+  try { synth.resume(); synth.speak(ut); } catch (x) { next(null); }
+}
+function startSeg(i, t, keepEl) {
+  token++; const my = token; stopAll();
+  const prev = SEGS[cur]; yearFrom = (i === cur) ? yearFrom : (prev.y2 || prev.y);
+  if (i !== cur) camFrom = { ...C };
+  cur = i; el = keepEl ? el : 0; segT0 = keepEl ? segT0 : t; gapUntil = 0;
+  try { localStorage.setItem('qing-pos', String(i)); } catch (e) {}
+  const s = SEGS[i];
+  eng = { mode: pickMode(i), done: false, el0: el, lastProg: t, lastCT: -1 };
+  if (!playing) return;
+  if (eng.mode === 'files') {
+    audio.src = files[s.key]; audio.playbackRate = speed;
+    audio.onloadedmetadata = () => { if (my === token && isFinite(audio.duration)) { realDur[s.key] = audio.duration; if (keepEl) audio.currentTime = Math.min(el, audio.duration - .2); } };
+    audio.onended = () => { if (my === token) eng.done = true; };
+    audio.onerror = () => { if (my === token) { eng.mode = 'timer'; eng.el0 = el; } };
+    audio.play().catch(() => { if (my === token) { eng.mode = 'timer'; eng.el0 = el; toast('浏览器拦截了音频播放，本段改为字幕计时，点播放键可恢复声音'); } });
+  } else if (eng.mode === 'tts') {
+    const parts = chunks(s.text); let skip = 0, k = 0;
+    if (keepEl) { const target = el / dur(i) * s.text.length; while (k < parts.length - 1 && skip + parts[k].length <= target) { skip += parts[k].length; k++; } }
+    Object.assign(eng, { parts, k, charsDone: skip, total: s.text.length, chunkT0: t, chunkLen: parts[k].length });
+    setTimeout(() => speakFrom(my), 90);
+  }
+}
+function tick(t) {
+  const dt = Math.min(2, Math.max(0, t - (lastT || t))); lastT = t;
+  if (!playing) return;
+  const d = dur(cur);
+  if (eng.mode === 'files') {
+    const ct = audio.currentTime || 0; el = ct;
+    if (ct !== eng.lastCT) { eng.lastCT = ct; eng.lastProg = t; } else if (t - eng.lastProg > 6 && !eng.done) { eng.mode = 'timer'; eng.el0 = el; }
+  } else if (eng.mode === 'tts') {
+    const est = eng.chunkLen * .235 / speed, inChunk = Math.min(.95, (t - eng.chunkT0) / Math.max(.5, est));
+    el = Math.min(d, (eng.charsDone + eng.chunkLen * (eng.done ? 1 : inChunk)) / eng.total * d);
+  } else { el = Math.min(d, el + dt * speed); if (el >= d) eng.done = true; }
+  if (eng.done) {
+    el = d; if (!gapUntil) gapUntil = t + .5;
+    if (t >= gapUntil) { gapUntil = 0; if (cur < SEGS.length - 1) startSeg(cur + 1, t); else { playing = false; $('play').textContent = '▶'; finished(); } }
+  }
+}
+let toastT = 0;
+function toast(msg) { const el2 = $('toast'); el2.textContent = msg; el2.classList.add('on'); clearTimeout(toastT); toastT = setTimeout(() => el2.classList.remove('on'), 4200); }
+function jump(i) { if (i < 0 || i >= SEGS.length) return; hideGloss(); if (!started) begin(); else if (!playing) { playing = true; $('play').textContent = '❚❚'; } startSeg(i, performance.now() / 1000); }
+function begin() { try { if (synth) { const u0 = new SpeechSynthesisUtterance(' '); u0.volume = 0; u0.lang = 'zh-CN'; synth.speak(u0); } } catch (e) {} started = true; $('start').style.display = 'none'; playing = true; $('play').textContent = '❚❚'; }
+$('go').onclick = () => { begin(); startSeg(0, performance.now() / 1000); };
+$('play').onclick = () => {
+  if (!started) { $('go').onclick(); return; }
+  playing = !playing; $('play').textContent = playing ? '❚❚' : '▶';
+  if (!playing) { token++; stopAll(); return; }
+  if (eng.done) { startSeg(Math.min(cur + 1, SEGS.length - 1), performance.now() / 1000); return; }
+  if (eng.mode === 'timer' && mode === 'files' && files[SEGS[cur].key]) { startSeg(cur, performance.now() / 1000, true); return; }
+  startSeg(cur, performance.now() / 1000, true);
+};
+document.addEventListener('visibilitychange', () => { if (!document.hidden && playing && eng.mode === 'tts') try { synth.resume(); } catch (e) {} });
+$('prev').onclick = () => { const c = SEGS[cur].ci, back = (SEGS[cur].si === 0 && el < 3) ? Math.max(0, c - 1) : c; jump(SEGS.findIndex(s => s.ci === back)); };
+$('next').onclick = () => { const c = SEGS[cur].ci; if (c < STORY.chapters.length - 1) jump(SEGS.findIndex(s => s.ci === c + 1)); };
+$('speed').onchange = e => { speed = +e.target.value; audio.playbackRate = speed; if (playing && eng.mode === 'tts') startSeg(cur, performance.now() / 1000, true); };
+$('voices').onchange = () => { if (playing && eng.mode === 'tts') startSeg(cur, performance.now() / 1000, true); };
+$('vbtn').onclick = () => { $('srcpop').classList.remove('on'); $('pop').classList.toggle('on'); };
+$('sbtn').onclick = () => { $('pop').classList.remove('on'); $('srcpop').classList.toggle('on'); };
+$('sclose').onclick = () => $('srcpop').classList.remove('on');
+document.addEventListener('click', e => { if (!e.target.closest('#pop') && e.target.id !== 'vbtn') $('pop').classList.remove('on'); if (!e.target.closest('#srcpop') && e.target.id !== 'sbtn') $('srcpop').classList.remove('on'); });
+document.querySelectorAll('input[name=vm]').forEach(r => r.onchange = () => { mode = r.value; if (playing) startSeg(cur, performance.now() / 1000, true); });
+const TIMES = {};
+// 第 i 个字开始读的时刻 ≤ t 的最大 i，再 +1：正在读的字也算已读
+function charAt(T, t) { let lo = 0, hi = T.length - 2; if (t < T[0]) return 0; while (lo < hi) { const m = (lo + hi + 1) >> 1; if (T[m] <= t) lo = m; else hi = m - 1; } return Math.min(T.length - 1, lo + 1); }
+function fileStat() { const nt = Object.keys(TIMES).length; $('fstat').textContent = `已匹配 ${Object.keys(files).length} / ${SEGS.length} 段音频` + (nt ? `，${nt} 段有逐字时间。` : '。没有 timing.json 时，高亮按字数估算。'); }
+// 网站上已有配音（GitHub 上“生成配音”流程产出）时自动使用；本地或预览里没有就保持浏览器朗读
+(async () => {
+  try {
+    const r = await fetch('audio/timing.json', { cache: 'no-cache' }); if (!r.ok) return;
+    const data = await r.json(); let n = 0;
+    SEGS.forEach(sg => { const d = data[sg.key]; if (!d || d.text !== sg.text || !Array.isArray(d.t) || d.t.length !== sg.text.length + 1) return;
+      files[sg.key] = 'audio/' + sg.key + '.mp3'; TIMES[sg.key] = d.t; realDur[sg.key] = d.t[d.t.length - 1]; n++; });
+    if (!n) return;
+    mode = 'files'; document.querySelector('input[value=files]').checked = true; fileStat();
+    const mins = Math.round(SEGS.reduce((a, _, i) => a + dur(i), 0) / 60);
+    $('go').textContent = `▶ 播放全部（约 ${mins} 分钟 · 配音版）`;
+  } catch (e) { /* 没有配音文件 */ }
+})();
+$('files').onchange = e => {
+  [...e.target.files].filter(f => /\.json$/i.test(f.name)).forEach(f => f.text().then(txt => {
+    let data; try { data = JSON.parse(txt); } catch (x) { toast('timing.json 读取失败'); return; }
+    let stale = 0; SEGS.forEach(sg => { const d = data[sg.key]; if (!d || !Array.isArray(d.t)) return; if (d.text !== sg.text || d.t.length !== sg.text.length + 1) { stale++; return; } TIMES[sg.key] = d.t; });
+    fileStat(); if (stale) toast(`${stale} 段旁白已改稿，时间表对不上，这些段按字数估算`);
+  }));
+  [...e.target.files].forEach(f => { const m = f.name.match(/c(\d{1,2})_s(\d{1,2})/i); if (!m) return; const key = `c${m[1].padStart(2, '0')}_s${m[2].padStart(2, '0')}`; if (!SEGS.some(s => s.key === key)) return; if (files[key]) URL.revokeObjectURL(files[key]); files[key] = URL.createObjectURL(f); delete realDur[key]; });
+  fileStat();
+  if (!Object.keys(files).length) return;
+  document.querySelector('input[value=files]').checked = true; mode = 'files'; if (playing) startSeg(cur, performance.now() / 1000, true);
+};
+document.addEventListener('keydown', e => { if (e.target.tagName === 'SELECT' || e.target.tagName === 'INPUT') return; if (e.code === 'Space') { e.preventDefault(); $('play').onclick(); } if (e.key === 'ArrowRight') jump(cur + 1); if (e.key === 'ArrowLeft') jump(cur - 1); if (e.key === 'l' || e.key === 'L') lySet(!lyOn); });
+document.fonts && document.fonts.ready.then(() => {});
+camFrom = { lon: SEGS[0].cam[0], lat: SEGS[0].cam[1], span: 30 };
+let seekCh = -1;
+/* ---------- 全文稿（歌词式滚动） ---------- */
+const LY = []; // {seg, a, b, el}
+(function buildLyr() {
+  const sc = $('lsc'); let html = '<div class="pad"></div>', ci = -1;
+  SEGS.forEach((s, i) => {
+    if (s.ci !== ci) { ci = s.ci; const c = STORY.chapters[ci]; html += `<h5>${esc(c.num)} · ${esc(c.title)}<small>${esc(c.sub || '')}</small></h5>`; }
+    let a = 0; (s.text.match(/[^。；！？]+[。；！？”」）]*/g) || [s.text]).forEach(x => { const k = LY.length; LY.push({ seg: i, a, b: a + x.length, t: x }); html += `<p data-k="${k}">${mk(i, a, a + x.length, false)}</p>`; a += x.length; });
+  });
+  sc.innerHTML = html + '<div class="pad"></div>';
+  LY.forEach((L, k) => L.el = sc.querySelector(`p[data-k="${k}"]`));
+})();
+let lyOn = false, lyCur = -1, lyHold = 0, lyLastN = -1;
+try { lyOn = localStorage.getItem('qing-lyr') === '1'; } catch (e) {}
+function lySet(on) { lyOn = on; document.body.classList.toggle('lyrOn', on); $('lbtn').setAttribute('aria-pressed', on); try { localStorage.setItem('qing-lyr', on ? '1' : '0'); } catch (e) {} if (on) { lyCur = -1; lyHold = 0; } }
+function lyScroll(k, smooth) { const p = LY[k].el, sc = $('lsc'); sc.scrollTo({ top: p.offsetTop - sc.clientHeight * .5 + p.offsetHeight / 2, behavior: smooth ? 'smooth' : 'auto' }); }
+function lyUpdate(n) {
+  if (!lyOn) return;
+  const now = performance.now();
+  let k = LY.findIndex(L => L.seg === cur && n < L.b); if (k < 0) { k = LY.length - 1; while (k > 0 && LY[k].seg > cur) k--; }
+  if (k !== lyCur) {
+    if (lyCur >= 0) { const o = LY[lyCur].el; o.classList.remove('on'); o.innerHTML = mk(LY[lyCur].seg, LY[lyCur].a, LY[lyCur].b, false); }
+    const lo = Math.min(k, lyCur < 0 ? 0 : lyCur), hi = Math.max(k, lyCur < 0 ? LY.length - 1 : lyCur);
+    for (let j = lo; j <= hi; j++) LY[j].el.classList.toggle('past', j < k);
+    LY[k].el.classList.add('on'); const first = lyCur < 0; lyCur = k; lyLastN = -1;
+    if (now > lyHold) lyScroll(k, !first);
+  }
+  const L = LY[k], m = Math.max(0, Math.min(L.b - L.a, n - L.a));
+  if (m !== lyLastN) { lyLastN = m; L.el.innerHTML = `<span class="r">${hlHTML(L.seg, L.a, L.a + m)}</span>${mk(L.seg, L.a + m, L.b, false)}`; }
+  $('lback').classList.toggle('on', now < lyHold);
+}
+function lyFree() { if (lyOn) lyHold = performance.now() + 5000; }
+['wheel', 'touchmove'].forEach(ev => $('lsc').addEventListener(ev, lyFree, { passive: true }));
+$('lback').onclick = e => { e.stopPropagation(); lyHold = 0; if (lyCur >= 0) lyScroll(lyCur, true); };
+$('lsc').addEventListener('click', e => {
+  const p = e.target.closest('p[data-k]'); if (!p) return; const L = LY[+p.dataset.k], len = SEGS[L.seg].text.length;
+  lyHold = 0; if (!started) begin(); else if (!playing) { playing = true; $('play').textContent = '❚❚'; }
+  const t = performance.now() / 1000; if (L.seg !== cur || L.a === 0) startSeg(L.seg, t);
+  if (L.a > 0) { el = Math.min(dur(L.seg) * .98, (L.a + .5) / len * dur(L.seg)); startSeg(L.seg, t, true); }
+});
+$('lbtn').onclick = () => lySet(!lyOn);
+lySet(lyOn); window.__ly = k => ({ seg: LY[k].seg, a: LY[k].a, cur, el, on: lyCur });
+
+setInterval(() => tick(performance.now() / 1000), 100);
+const chDur = STORY.chapters.map((c, ci) => SEGS.reduce((a, s, i) => a + (s.ci === ci ? dur(i) : 0), 0));
+$('seek').innerHTML = chDur.map((d, i) => `<span style="flex:${d}" title="${STORY.chapters[i].num} ${STORY.chapters[i].title}"></span>`).join('') + '<div class="fill" id="fill"></div><div class="knob" id="knob"></div>';
+$('seek').addEventListener('click', e => {
+  const r = $('seek').getBoundingClientRect(), tot = SEGS.reduce((a, _, i) => a + dur(i), 0); let x = (e.clientX - r.left) / r.width * tot, acc = 0, best = 0;
+  for (let i = 0; i < SEGS.length; i++) { if (acc + dur(i) / 2 > x) { best = i; break; } acc += dur(i); best = i; }
+  jump(best);
+});
+const totalMin = Math.round(SEGS.reduce((a, _, i) => a + dur(i), 0) / 60);
+$('go').textContent = `▶ 播放全部（约 ${totalMin} 分钟）`;
+let saved = 0; try { saved = +localStorage.getItem('qing-pos') || 0; } catch (e) {}
+const hm = /^#c(\d{1,2})$/.exec(location.hash); if (hm) { const ci = +hm[1] - 1, si = SEGS.findIndex(x => x.ci === ci); if (si >= 0) saved = si; }
+if (saved > 0 && saved < SEGS.length) { const sc = STORY.chapters[SEGS[saved].ci]; $('resume').innerHTML = `<button class="ghost" id="cont">从第${sc.num}章「${esc(sc.title)}」继续</button>`; $('cont').onclick = () => { begin(); startSeg(saved, performance.now() / 1000); }; }
+function finished() {
+  $('start').style.display = 'grid'; started = false;
+  $('start').querySelector('h2').textContent = '全片播放完毕';
+  $('intro').innerHTML = STORY.chapters.length + ' 章、' + SEGS.length + ' 段旁白已全部播完。<br>可以点下方章节按钮回看任意一段。';
+  $('go').textContent = '↺ 从头再播一遍'; $('resume').innerHTML = '';
+  try { localStorage.removeItem('qing-pos'); } catch (e) {}
+}
+const CV = STORY.curve, cy0 = 1616, cy1 = 1913;
+function drawCurve() {
+  const sv = $('csvg'), w = sv.clientWidth, h = sv.clientHeight; if (!w) return;
+  const xs = y => (y - cy0) / (cy1 - cy0) * (w - 16) + 8, ys = v => h - 18 - v / 100 * (h - 54);
+  const bands = STORY.acts.map(a => { const ys0 = SEGS.find(q => q.ci === a.chs[0]).y, last = STORY.chapters[a.chs[a.chs.length - 1]].segs; const ye = a.name === '尾声' ? 1912 : Math.max(...last.map(q => q.y2 || q.y)); return `<rect x="${xs(Math.max(cy0, ys0))}" y="${h - 14}" width="${Math.max(2, xs(Math.min(cy1, ye + 1)) - xs(Math.max(cy0, ys0)))}" height="10" fill="${a.col}"><title>${a.name}</title></rect>`; }).join('');
+  const d = CV.map((p, i) => `${i ? 'L' : 'M'}${xs(p[0]).toFixed(1)},${ys(p[1]).toFixed(1)}`).join('');
+  const marks = [[1689, '尼布楚'], [1759, '新疆'], [1842, '南京条约'], [1895, '马关']].map(([y, n]) => { const v = CV.reduce((a, p, i) => p[0] <= y ? p : a, CV[0]); return `<text x="${xs(y)}" y="${ys(v[1]) - 7}" font-size="11" fill="#cdb68f" text-anchor="middle">${n}</text>`; }).join('');
+  sv.innerHTML = `${bands}<path d="${d} L${xs(1912)},${h - 18} L${xs(1616)},${h - 18}Z" fill="rgba(168,40,30,.28)"/><path d="${d}" fill="none" stroke="#d9573f" stroke-width="2.2"/>${marks}<line id="cm" x1="0" x2="0" y1="18" y2="${h - 16}" stroke="#f3e8d2" stroke-width="1.5" stroke-dasharray="3 3"/><circle id="cd" r="5" fill="#f3e8d2" stroke="#a8281e" stroke-width="2"/>`;
+  sv.dataset.w = w; sv.dataset.h = h;
+}
+function curveMark(y) {
+  const sv = $('csvg'), w = +sv.dataset.w, h = +sv.dataset.h; if (!w) return; const yy = clamp(y, cy0, 1912);
+  let v = CV[0][1]; for (let i = 1; i < CV.length; i++) if (yy <= CV[i][0]) { const [a, va] = CV[i - 1], [b, vb] = CV[i]; v = va + (vb - va) * (yy - a) / (b - a); break; }
+  const x = (yy - cy0) / (cy1 - cy0) * (w - 16) + 8, py = h - 18 - v / 100 * (h - 54);
+  const cm = $('cm'), cd = $('cd'); if (cm) { cm.setAttribute('x1', x); cm.setAttribute('x2', x); cd.setAttribute('cx', x); cd.setAttribute('cy', py); }
+}
+new ResizeObserver(drawCurve).observe($('curve'));
+function fitEra() { eraEl.querySelectorAll('span').forEach(sp => { const n = sp.title.split(' ')[0]; sp.textContent = sp.getBoundingClientRect().width > n.length * 14 + 6 ? n : ''; }); }
+new ResizeObserver(fitEra).observe(eraEl);
+requestAnimationFrame(render);
+window.__j = jump; window.__t = { speed: v => { speed = v; }, st: () => ({ cur, el, playing, mode: eng.mode, done: eng.done, started }) };
+})(JSON.parse(document.getElementById('geodata').textContent));
+</script>
+</body>
+</html>

@@ -6,3 +6,4 @@ web/audio/
 *.mp4
 *.wav
 .env
+qing/audio/
