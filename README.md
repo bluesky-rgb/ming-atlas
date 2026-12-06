@@ -56,7 +56,8 @@ python tests/test_full.py  # 完整播放一遍，检查卡顿与报错
 **推荐：在 GitHub 上生成（不用在自己电脑上装任何东西）**
 
 1. 仓库 Settings → Secrets and variables → Actions → New repository secret，名字填 `OPENAI_API_KEY`，值填你的密钥。密钥只保存在 GitHub，不会出现在代码和网页里。
-2. Actions 标签页 → “生成配音” → Run workflow。约十几分钟后完成，配音和逐字时间表放在 Release “audio” 里，网页自动重新发布，打开就是配音版。
+2. 先试音：“配音试音”流程会用多个候选音色读同一段旁白，生成试听页 `/voices.html`（含读错字检查、语速、停顿等指标）。选定后把音色写进 `web/voice.json` 并把 `ready` 改为 `true`，推送即开始正式生成。
+   也可以在 Actions 标签页 → “生成配音” → Run workflow 手动开始。约十几分钟后完成，配音和逐字时间表放在 Release “audio” 里，网页自动重新发布，打开就是配音版。
 3. 以后修改 `web/story.json` 推送时，会自动只重做改过的段落。
 
 费用参考（按 OpenAI 公布的价格）：gpt-4o-mini-tts 约每分钟 1.5 美分，whisper-1 每分钟 0.6 美分；全片约 26 分钟，一次全部生成不到 1 美元。

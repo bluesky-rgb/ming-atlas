@@ -6,15 +6,15 @@ on:
   workflow_dispatch:
     inputs:
       voice:
-        description: "音色（cedar / marin / alloy / ash / coral / sage ...）"
-        default: "cedar"
+        description: "临时换音色（留空则用 web/voice.json 里选定的）"
+        default: ""
       force:
         description: "全部重新生成（换音色时选 true）"
         type: boolean
         default: false
   push:
     branches: [main]
-    paths: ["web/story.json"]
+    paths: ["web/story.json", "web/voice.json"]
 
 permissions:
   contents: write
@@ -36,26 +36,32 @@ jobs:
         run: |
           if [ -z "$OPENAI_API_KEY" ]; then echo "未设置 OPENAI_API_KEY，跳过。"; echo "ok=false" >> "$GITHUB_OUTPUT"; else echo "ok=true" >> "$GITHUB_OUTPUT"; fi
       - uses: actions/checkout@v4
-        if: steps.key.outputs.ok == 'true'
+      - name: 音色是否已选定
+        id: ready
+        run: |
+          r=$(python3 -c "import json;print(str(json.load(open('web/voice.json')).get('ready',False)).lower())")
+          if [ "${{ github.event_name }}" = "workflow_dispatch" ]; then r=true; fi
+          echo "音色已选定：$r"; echo "ok=$r" >> "$GITHUB_OUTPUT"
       - uses: actions/setup-python@v5
-        if: steps.key.outputs.ok == 'true'
+        if: steps.key.outputs.ok == 'true' && steps.ready.outputs.ok == 'true'
         with:
           python-version: "3.12"
       - name: 取回已有配音（只重做缺的和改过的）
-        if: steps.key.outputs.ok == 'true'
+        if: steps.key.outputs.ok == 'true' && steps.ready.outputs.ok == 'true'
         run: |
-          pip install openai
+          sudo apt-get update -qq && sudo apt-get install -y -qq ffmpeg
+          pip install openai websockets
           mkdir -p web/audio
           gh release download audio -D web/audio --clobber || echo "还没有配音，全部生成"
       - name: 生成配音和逐字时间表
-        if: steps.key.outputs.ok == 'true'
+        if: steps.key.outputs.ok == 'true' && steps.ready.outputs.ok == 'true'
         working-directory: web
-        run: python gen_audio.py --voice "${{ inputs.voice || 'cedar' }}" ${{ inputs.force && '--force' || '' }}
+        run: python gen_audio.py ${{ inputs.voice && format('--voice {0}', inputs.voice) || '' }} ${{ inputs.force && '--force' || '' }}
       - name: 上传到 Release“audio”
-        if: steps.key.outputs.ok == 'true'
+        if: steps.key.outputs.ok == 'true' && steps.ready.outputs.ok == 'true'
         run: |
           gh release view audio >/dev/null 2>&1 || gh release create audio --title "配音" --notes "网页旁白配音（OpenAI gpt-4o-mini-tts）与逐字时间表，由“生成配音”流程自动更新。"
           gh release upload audio web/audio/*.mp3 web/audio/timing.json --clobber
       - name: 重新发布网页
-        if: steps.key.outputs.ok == 'true'
+        if: steps.key.outputs.ok == 'true' && steps.ready.outputs.ok == 'true'
         run: gh workflow run pages.yml

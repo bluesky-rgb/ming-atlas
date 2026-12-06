@@ -28,11 +28,9 @@ import sys
 import time
 from pathlib import Path
 
-INSTRUCTIONS = (
-    "用标准普通话朗读，像历史纪录片的旁白：沉稳、清晰、有画面感。"
-    "语速中等偏慢，句与句之间稍作停顿；年份和数字读得清楚；"
-    "引号里的原话略微加重语气，但不要夸张表演。"
-)
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+import tts  # noqa: E402
+
 
 PUNCT = set("，。、；：？！“”‘’（）《》〈〉—…·「」『』【】,.;:?!\"'()[]-~ 　\n\t")
 
@@ -104,8 +102,8 @@ def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--story", default="story.json")
     ap.add_argument("--out", default="audio")
-    ap.add_argument("--model", default="gpt-4o-mini-tts")
-    ap.add_argument("--voice", default="cedar", help="如 alloy / ash / ballad / coral / echo / sage / shimmer / verse / marin / cedar")
+    ap.add_argument("--config", default="voice.json", help="音色配置：model、voice、instructions")
+    ap.add_argument("--voice", default="", help="临时换音色（默认用 voice.json 里的）")
     ap.add_argument("--only", default="", help="只处理文件名以此开头的段落，例如 c05 或 c05_s02")
     ap.add_argument("--force", action="store_true", help="旁白改稿后使用：覆盖已存在的音频和时间重新生成")
     ap.add_argument("--no-timing", action="store_true", help="不做时间表（省一点识别费用）")
@@ -115,10 +113,18 @@ def main():
     from openai import OpenAI
 
     story = json.loads(Path(args.story).read_text(encoding="utf-8"))
+    cfg = tts.load_cfg(args.config)
+    if args.voice:
+        cfg["voice"] = args.voice
+    sig = f'{cfg["model"]}|{cfg["voice"]}|{cfg["instructions"]}' 
     out = Path(args.out)
     out.mkdir(exist_ok=True)
     tpath = out / "timing.json"
     timing = json.loads(tpath.read_text(encoding="utf-8")) if tpath.exists() else {}
+    if timing and timing.get("_voice") != sig and not args.timing_only:  # 旧配音没有记录或音色变了
+        print("音色或朗读要求变了，全部重新配音。")
+        args.force = True
+    timing["_voice"] = sig
     client = OpenAI()  # 自动读取环境变量 OPENAI_API_KEY
 
     jobs = []
@@ -128,6 +134,7 @@ def main():
             if name.startswith(args.only):
                 jobs.append((name, seg["text"]))
 
+    print(f"音色：{cfg['model']} / {cfg['voice']}")
     print(f"共 {len(jobs)} 段，{sum(len(t) for _, t in jobs)} 字，输出到 {out.resolve()}")
     low = []
     for n, (name, text) in enumerate(jobs, 1):
@@ -139,13 +146,8 @@ def main():
         made = False
         if not args.timing_only and (args.force or not have or changed):
             def speak():
-                tmp = path.with_suffix(".part")
-                with client.audio.speech.with_streaming_response.create(
-                    model=args.model, voice=args.voice, input=text,
-                    instructions=INSTRUCTIONS, response_format="mp3",
-                ) as resp:
-                    resp.stream_to_file(tmp)
-                tmp.replace(path)
+                tts.speak(client, cfg, text, path)
+                tts.normalize(path)  # 统一响度到 -16 LUFS（需要 ffmpeg，没有则跳过）
                 return True
             made = bool(retry(f"{tag} 配音", speak))
             if made:

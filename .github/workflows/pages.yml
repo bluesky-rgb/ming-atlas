@@ -30,6 +30,11 @@ jobs:
           cp -r web/fonts _site/
           mkdir -p _site/img/emperors && cp web/img/emperors/*_face.jpg _site/img/emperors/
           touch _site/.nojekyll
+      - name: 附上试音页（如果有）
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          if [ -f web/voices.html ]; then cp web/voices.html _site/; gh release download voice-samples -D _site/voices --clobber || true; fi
       - name: 附上配音（如果已经生成）
         env:
           GH_TOKEN: ${{ github.token }}
