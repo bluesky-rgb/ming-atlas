@@ -42,7 +42,11 @@ jobs:
             ls -la out/voices || true
             gh release view voice-samples >/dev/null 2>&1 || gh release create voice-samples --title "配音试音" --notes "各候选音色的试音音频，由“配音试音”流程生成。"
             gh release upload voice-samples out/voices/*.mp3 --clobber
-          } 2>&1 | tee data/voice_audition_run.log
+          } 2>&1 | tee data/voice_audition_run.log || {
+            msg=$(tail -n 30 data/voice_audition_run.log | sed -E 's/sk-[A-Za-z0-9_-]+/sk-***/g' | awk '{printf "%s%%0A", $0}')
+            echo "::error title=试音失败（日志末尾）::$msg"
+            exit 1
+          }
       - name: 把日志和结果推到 voice-report 分支（不动 main）
         if: always()
         run: |
@@ -53,4 +57,4 @@ jobs:
           git add -f data/voice_audition_run.log
           for f in data/voice_report.json data/voice_audition.log web/voices.html; do if [ -f "$f" ]; then git add -f "$f"; fi; done
           git commit -q --allow-empty -m "配音试音结果（自动，run ${{ github.run_id }}）"
-          git push -f origin voice-report
+          out=$(git push -f origin voice-report 2>&1) || { echo "::error title=推送 voice-report 失败::$(echo "$out" | awk '{printf "%s%%0A", $0}')"; exit 1; }
