@@ -1,8 +1,16 @@
-# 明朝兴衰图鉴
+# 王朝兴衰图鉴（明 · 清）
 
-一部以动态地图为主线的明朝通史讲解：从元末群雄到甲申国变，再到明朝的遗产，共 14 章、87 段旁白，约 26 分钟。
+以动态地图为主线的王朝通史讲解。网站分三部分，各朝代同级：
 
-在线观看：https://bluesky-rgb.github.io/ming-atlas/
+| 地址 | 内容 |
+| --- | --- |
+| https://bluesky-rgb.github.io/ming-atlas/ | 朝代入口：时间长卷、各朝代简介与章节目录 |
+| https://bluesky-rgb.github.io/ming-atlas/ming/ | 明朝兴衰图鉴：从元末群雄到甲申国变，14 章、87 段旁白，约 26 分钟 |
+| https://bluesky-rgb.github.io/ming-atlas/qing/ | 清朝兴衰图鉴：从后金崛起到宣统退位，15 章、88 段旁白，约 33 分钟 |
+
+旧链接 `…/ming-atlas/#c05` 会自动转到明朝对应章节。
+
+以下内容主要说明明朝部分；清朝页面是构建好的静态文件，放在 `qing/`；入口页由 `portal/build.py` 生成。
 
 本地预览：在 `web` 目录运行 `python -m http.server`，再打开 http://localhost:8000 。直接双击 `index.html` 也能播放，但浏览器会拦截本地字体，标题会退回系统字体。
 
@@ -34,6 +42,8 @@
 | `data/` | 真实海岸线（Natural Earth）与画像来源，由“下载外部素材”流程生成 |
 | `web/img/emperors/` | 明代帝王坐像（台北故宫藏，公有领域）及裁出的头像 |
 | `tools/` | 下载外部素材、裁头像的脚本 |
+| `qing/` | 清朝兴衰图鉴（构建好的页面、字体、封面、图标），原样发布到 `/qing/` |
+| `portal/` | 朝代入口页；`python portal/build.py` 从各朝代页面读取章节目录重新生成，并裁剪入口页字体 |
 
 ## 修改内容
 
@@ -49,7 +59,7 @@ python tests/test_full.py  # 完整播放一遍，检查卡顿与报错
 
 ## 发布
 
-推送到 `main` 后，GitHub Actions（`.github/workflows/pages.yml`）会重新构建页面并发布到 `gh-pages` 分支，由 GitHub Pages 提供上面的在线地址。
+推送到 `main` 后，GitHub Actions（`.github/workflows/pages.yml`）会重新构建明朝页面，把入口页放在站点根目录、明朝放在 `/ming/`、清朝放在 `/qing/`，发布到 `gh-pages` 分支，由 GitHub Pages 提供上面的在线地址。明朝的配音和试音页随明朝页面一起放在 `/ming/` 下。
 
 ## 生成配音
 
