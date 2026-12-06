@@ -1,0 +1,10 @@
+{
+ "lon0": 30.0,
+ "lon1": 160.0,
+ "lat0": -12.0,
+ "lat1": 62.0,
+ "w": 3600,
+ "h": 2416,
+ "flat": 206,
+ "source": "Natural Earth 1:10m Shaded Relief (SR_HR), public domain"
+}
