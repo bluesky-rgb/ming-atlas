@@ -23,5 +23,9 @@ async def main(seg, times):
     sheet = Image.new('RGB', (sw * 3, sh * ((len(ims) + 2) // 3)), 'white')
     for n, im in enumerate(ims): sheet.paste(im.resize((sw, sh)), ((n % 3) * sw, (n // 3) * sh))
     sheet.save(OUT / f'sync_{seg}.jpg', quality=82)
+import json
 seg = int(sys.argv[1]) if len(sys.argv) > 1 else 0
-asyncio.run(main(seg, [1.5, 4, 7, 10, 13, 16]))
+st = json.loads((ROOT / 'web' / 'story.json').read_text(encoding='utf-8'))
+txt = [g['text'] for c in st['chapters'] for g in c['segs']][seg]
+est = max(4.5, len(txt) * .235)  # 和页面在没有配音时的时长估算一致
+asyncio.run(main(seg, [round(est * f, 1) for f in (.12, .3, .45, .6, .78, .95)]))
