@@ -18,7 +18,7 @@ EXTRA = '，。、；：？！“”‘’（）《》—…·「」【】〔〕
 import re as _re
 def visible_text(h):
     """去掉 CSS/JS 注释后的页面文字（注释里的字不会显示，不必放进字体）。"""
-    h = _re.sub(r"/\*[\s\S]*?\*/", "", h)
+    h = _re.sub(r"(?<![\w\"'])/\*[\s\S]*?\*/", "", h)  # 不把 accept="audio/*" 这类属性当成注释开头
     return _re.sub(r"(?<![:'\"\\])//[^\n]*", "", h)
 html = visible_text((HERE / 'index.html').read_text(encoding='utf-8'))
 chars = {c for c in html if ord(c) > 127} | {chr(i) for i in range(32, 127)} | set(EXTRA)

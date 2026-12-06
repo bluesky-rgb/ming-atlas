@@ -45,7 +45,7 @@ for _k, _f in (('MODERN', 'modern_china.json'), ('SCS', 'scs_china.json')):
     if _p.exists():
         _d = json.loads(_p.read_text(encoding='utf-8'))
         geo[_k] = _d['rings'] if _k == 'MODERN' else {'dashes': _d['dashes'], 'islands': _d['islands']}
-geo['POL'] = json.loads((HERE / 'polities.json').read_text(encoding='utf-8'))['pol']  # 周边政权示意疆域
+_pol = json.loads((HERE / 'polities.json').read_text(encoding='utf-8')); geo['POL'] = _pol['pol']; geo['ZHU'] = _pol['zhu']  # 各方势力示意疆域（web/make_polities.py 生成）
 _rm = HERE.parent / 'data' / 'relief_ming.json'
 if _rm.exists() and (HERE / 'img' / 'relief.webp').exists():
     story['relief'] = dict(json.loads(_rm.read_text(encoding='utf-8')), src='img/relief.webp')
@@ -56,7 +56,7 @@ open(HERE / 'index.html', 'w', encoding='utf-8').write(html); print(len(html))
 import re as _re
 def visible_text(h):
     """去掉 CSS/JS 注释后的页面文字（注释里的字不会显示，不必放进字体）。"""
-    h = _re.sub(r"/\*[\s\S]*?\*/", "", h)
+    h = _re.sub(r"(?<![\w\"'])/\*[\s\S]*?\*/", "", h)  # 不把 accept="audio/*" 这类属性当成注释开头
     return _re.sub(r"(?<![:'\"\\])//[^\n]*", "", h)
 try:
     from fontTools.ttLib import TTFont
