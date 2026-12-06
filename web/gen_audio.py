@@ -92,7 +92,7 @@ def retry(label, fn):
         try:
             return fn()
         except Exception as e:  # 网络抖动或限流时重试
-            print(f"{label} 第 {attempt} 次失败：{e}", file=sys.stderr)
+            print(f"{label} 第 {attempt} 次失败：{tts.redact(e)}", file=sys.stderr)
             time.sleep(3 * attempt)
     print(f"{label} 失败，稍后重跑脚本即可补齐。", file=sys.stderr)
     return None
@@ -125,6 +125,7 @@ def main():
         print("音色或朗读要求变了，全部重新配音。")
         args.force = True
     timing["_voice"] = sig
+    tts.clean_key()
     client = OpenAI()  # 自动读取环境变量 OPENAI_API_KEY
 
     jobs = []

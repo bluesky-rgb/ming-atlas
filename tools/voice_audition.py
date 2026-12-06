@@ -61,7 +61,7 @@ log_lines = []
 
 
 def log(*a):
-    line = " ".join(str(x) for x in a)
+    line = tts.redact(" ".join(str(x) for x in a))
     print(line, flush=True)
     log_lines.append(line)
 
@@ -96,6 +96,7 @@ def fidelity(client, path):
 
 def main():
     from openai import OpenAI
+    tts.clean_key()
     client = OpenAI()
     results = []
     for cid, model, voice, note in CANDIDATES:
@@ -116,9 +117,9 @@ def main():
             if res["diffs"]:
                 log("   差异：", "；".join(res["diffs"]))
         except Exception as e:
-            res["error"] = f"{type(e).__name__}: {e}"[:600]
+            res["error"] = tts.redact(f"{type(e).__name__}: {e}")[:600]
             log("   失败：", res["error"])
-            log(traceback.format_exc()[-1500:])
+            log(traceback.format_exc()[-1500:])  # log() 会抹掉密钥
         results.append(res)
 
     ok = [r for r in results if "error" not in r]

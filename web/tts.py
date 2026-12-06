@@ -16,6 +16,26 @@ from pathlib import Path
 HERE = Path(__file__).resolve().parent
 
 
+def clean_key():
+    """去掉密钥首尾的空白、换行和引号（粘贴时常带进来，会导致请求头无效）。"""
+    k = os.environ.get("OPENAI_API_KEY", "")
+    c = k.strip().strip('"').strip("'").strip()
+    if c != k:
+        os.environ["OPENAI_API_KEY"] = c
+        print("提示：OPENAI_API_KEY 首尾带有空白或引号，已自动去掉。")
+    return c
+
+
+def redact(text):
+    """错误信息里可能带出密钥，写日志或报告前先抹掉。"""
+    import re
+    k = os.environ.get("OPENAI_API_KEY", "")
+    text = str(text)
+    if k:
+        text = text.replace(k, "sk-***")
+    return re.sub(r"sk-[A-Za-z0-9_\-]{6,}", "sk-***", text)
+
+
 def load_cfg(path=None):
     return json.loads(Path(path or HERE / "voice.json").read_text(encoding="utf-8"))
 
@@ -41,7 +61,7 @@ def speak(client, cfg, text, path, voice=None, model=None):
 async def _realtime(model, voice, style, text, out):
     import websockets
     url = f"wss://api.openai.com/v1/realtime?model={model}"
-    headers = {"Authorization": f"Bearer {os.environ['OPENAI_API_KEY']}"}
+    headers = {"Authorization": f"Bearer {clean_key()}"}
     pcm, kinds = bytearray(), {}
     try:
         conn = websockets.connect(url, additional_headers=headers, max_size=None)
