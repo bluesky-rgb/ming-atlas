@@ -30,6 +30,7 @@ jobs:
           cp web/index.html web/cover.jpg web/icon.png _site/ming/
           cp -r web/fonts _site/ming/
           mkdir -p _site/ming/img/emperors && cp web/img/emperors/*_face.jpg _site/ming/img/emperors/
+          if [ -f web/img/relief.webp ]; then cp web/img/relief.webp _site/ming/img/; fi
           python qing/build.py
           mkdir -p _site/qing
           cp qing/index.html qing/cover.jpg qing/icon.png _site/qing/

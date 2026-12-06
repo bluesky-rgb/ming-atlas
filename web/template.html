@@ -125,10 +125,33 @@ button,select{font:inherit;color:inherit}
 .ghost{background:transparent;border:1px solid var(--gold);color:var(--gold);padding:10px 20px;font-size:16px;border-radius:3px;cursor:pointer;min-height:44px}
 .big{background:var(--red);border:0;padding:12px 30px;font-size:18px;font-weight:700;border-radius:3px;cursor:pointer;min-height:48px}
 .big:focus-visible,.cbar button:focus-visible{outline:2px solid var(--gold);outline-offset:2px}
+/* 小地图、拖动缩放、今日国界开关、南海诸岛插图、全图图例（与清朝页面一致） */
+.mini{position:absolute;left:16px;bottom:150px;width:200px;height:140px;border:1px solid rgba(42,31,25,.55);box-shadow:0 4px 14px rgba(0,0,0,.25);background:#c9cdbf;cursor:pointer;z-index:2;opacity:.95;transition:opacity .3s}
+.mini:hover{opacity:1}.mini::after{content:'全图';position:absolute;right:4px;top:3px;font-size:11px;color:#2a1f19;background:rgba(243,232,210,.85);padding:0 4px;pointer-events:none}
+.mini canvas{width:100%;height:100%;display:block}
+.backcam{position:absolute;left:50%;top:14px;transform:translateX(-50%);background:#a8281e;color:#fff;border:0;padding:7px 16px;font:900 14px/1.2 inherit;font-family:inherit;letter-spacing:.08em;border-radius:3px;box-shadow:0 4px 14px rgba(0,0,0,.3);cursor:pointer;z-index:5;display:none}
+.backcam.on{display:block}.zoombtns{position:absolute;right:14px;bottom:150px;display:flex;flex-direction:column;gap:4px;z-index:2}
+.zoombtns button{width:32px;height:32px;border:1px solid rgba(42,31,25,.5);background:rgba(243,232,210,.92);color:#2a1f19;font:900 18px/1 inherit;font-family:inherit;cursor:pointer;border-radius:3px}
+#map{touch-action:none;cursor:grab}#map.drag{cursor:grabbing}
+@media(max-width:600px){.mini{left:auto;right:8px;width:118px;height:84px}.zoombtns{right:134px;bottom:calc(33% + 8px)}#zin,#zout{display:none}.backcam{top:6px;padding:5px 12px;font-size:12.5px}}
+.scsbox{position:absolute;right:14px;bottom:150px;width:132px;height:152px;border:1.5px solid #2a1f19;box-shadow:0 4px 14px rgba(0,0,0,.25);z-index:2;display:none;pointer-events:none}
+.scsbox.on{display:block}.scsbox canvas{width:100%;height:100%;display:block}
+@media(max-width:600px){.scsbox{right:8px;bottom:calc(33% + 8px);width:96px;height:111px}}
+.maplegend{position:absolute;left:16px;bottom:300px;background:rgba(243,232,210,.94);border:1px solid rgba(42,31,25,.5);padding:6px 10px 7px;font-size:12.5px;line-height:1.7;color:#2a1f19;z-index:2;opacity:0;transition:opacity .4s;pointer-events:none;box-shadow:0 3px 10px rgba(0,0,0,.18)}
+.maplegend.on{opacity:1}.maplegend b{display:block;color:#a8281e;font-size:13px;letter-spacing:.06em}.maplegend i{display:inline-block;width:18px;height:10px;margin-right:6px;vertical-align:-1px;border:1px solid rgba(0,0,0,.25)}
+.maplegend i.ln2{height:0;border:0;border-top:2.5px dashed #1f6f7a;vertical-align:3px}.maplegend small{display:block;color:#6b5a48;font-size:11px;line-height:1.4}
+.zoombtns button.on{background:#1f6f7a;color:#fff;border-color:#1f6f7a}#modbtn{font-size:15px}
+.maplegend i.ln{height:0;border:0;border-top:2.5px dashed #8a2a1c;vertical-align:3px}
+@media(max-width:600px){.maplegend{left:auto;right:8px;font-size:11px;padding:4px 7px;line-height:1.55}}
 </style>
 <div class="mid">
   <div class="mapwrap" id="mapwrap">
     <canvas id="map"></canvas>
+    <div class="maplegend" id="maplegend"></div>
+    <div class="scsbox" id="scsbox"><canvas id="scscv"></canvas></div>
+    <div class="mini" id="mini" title="点一下看全图"><canvas id="minicv"></canvas></div>
+    <div class="zoombtns" id="zoombtns"><button id="modbtn" class="on" title="今日中国国界">今</button><button id="zin" title="放大">＋</button><button id="zout" title="缩小">－</button></div>
+    <button class="backcam" id="backcam">回到讲解视角</button>
     <div class="mcard" id="mcard"><b></b><span></span></div>
     <div class="steps" id="steps"><h4>战役经过</h4><ol></ol></div>
     <div class="who" id="who"><div class="av"></div><div><b></b><small></small><span></span></div></div>
@@ -395,7 +418,13 @@ let shownEv = -2;
 function showEvent(ev) { if (ev === shownEv) return; shownEv = ev; document.querySelectorAll('#evs li').forEach((li, i) => li.classList.toggle('on', i === ev)); }
 
 /* ---------- canvas map ---------- */
-const cv = $('map'), ctx = cv.getContext('2d');
+const cv = $('map'), MCTX = cv.getContext('2d'); let ctx = MCTX;
+const BC = document.createElement('canvas'), bctx = BC.getContext('2d');  // 底图缓存
+let BK = '', BPAT = null, BX = 0, BY = 0, BZ = 0, BN = 0, MK = '';
+// 地形晕渲（tools/relief.py --equirect 生成，等经纬度）：有就加载，加载好后重画底图
+const REL = STORY.relief || null, RELI = REL ? new Image() : null;
+if (REL) Object.assign(REL, { x0: REL.lon0 * KX, x1: REL.lon1 * KX, y0: REL.lat0, y1: REL.lat1 });
+if (RELI) { RELI.onload = () => { BK = ''; MK = ''; }; RELI.src = REL.src || 'img/relief.webp'; }
 let W = 0, H = 0, DPR = 1;
 const ro = new ResizeObserver(() => { DPR = Math.min(2, devicePixelRatio || 1); W = cv.clientWidth; H = cv.clientHeight; cv.width = W * DPR; cv.height = H * DPR; });
 ro.observe(cv);
@@ -403,8 +432,29 @@ const noise = document.createElement('canvas'); noise.width = noise.height = 256
 { const n = noise.getContext('2d'), d = n.createImageData(256, 256); for (let i = 0; i < d.data.length; i += 4) { const v = Math.random(); d.data[i] = d.data[i + 1] = d.data[i + 2] = v > .5 ? 255 : 60; d.data[i + 3] = Math.random() * 26; } n.putImageData(d, 0, 0); }
 let pattern = null, landAll = null;
 let C = { lon: 111.5, lat: 33, span: 30 }, camFrom = { ...C };
-const zoom = () => Math.min(H / C.span, W / (C.span * (W > H ? 16 / 9 : 1.2)));
-const X = p => (p[0] - C.lon) * KX * zoom() + W / 2, Yp = p => (C.lat - p[1]) * zoom() + H / 2;
+// 投影坐标：x = 经度 × cos32°，y = 纬度；ZM 为每单位像素数，由 camSet() 按当前镜头 C 和画布尺寸算出
+let CX = 0, CY = 0, ZM = 1, nowT = 0;
+const zoomCalc = () => Math.min(H / C.span, W / (C.span * (W > H ? 16 / 9 : 1.2))), zoom = () => ZM;
+function camSet() { CX = C.lon * KX; CY = C.lat; ZM = zoomCalc(); }
+const PJI = (x, y) => [x / KX, y];
+const X = p => (p[0] * KX - CX) * ZM + W / 2, Yp = p => (CY - p[1]) * ZM + H / 2;
+function drawRelief(c, LP, s, alpha) {
+  if (!RELI || !RELI.complete || !RELI.naturalWidth) return;
+  const vx0 = CX - W / 2 / ZM, vx1 = CX + W / 2 / ZM, vy1 = CY + H / 2 / ZM, vy0 = CY - H / 2 / ZM;  // 画面范围（投影坐标）
+  const ax0 = Math.max(vx0, REL.x0), ax1 = Math.min(vx1, REL.x1), ay0 = Math.max(vy0, REL.y0), ay1 = Math.min(vy1, REL.y1); if (ax1 <= ax0 || ay1 <= ay0) return;
+  const kx = RELI.naturalWidth / (REL.x1 - REL.x0), ky = RELI.naturalHeight / (REL.y1 - REL.y0);
+  c.save(); c.setTransform(s, 0, 0, s, 0, 0); c.clip(LP); c.globalCompositeOperation = 'soft-light'; c.globalAlpha = alpha; c.imageSmoothingQuality = 'high';
+  c.drawImage(RELI, (ax0 - REL.x0) * kx, (REL.y1 - ay1) * ky, (ax1 - ax0) * kx, (ay1 - ay0) * ky, (ax0 - CX) * ZM + W / 2, (CY - ay1) * ZM + H / 2, (ax1 - ax0) * ZM, (ay1 - ay0) * ZM);
+  c.restore();
+}
+// 今日中国国界（虚线，便于和明朝疆域对比）；“今”按钮可关
+let MODON = true; try { MODON = localStorage.getItem('ming-modern') !== '0'; } catch (e) {}
+function modernLine(c, lw) {
+  if (!MODON || !GEO.MODERN) return;
+  const M = new Path2D(); GEO.MODERN.forEach(r => M.addPath(path(r)));
+  c.save(); c.lineJoin = 'round'; c.strokeStyle = 'rgba(243,232,210,.75)'; c.lineWidth = lw + 2.4; c.stroke(M);
+  c.strokeStyle = '#1f6f7a'; c.lineWidth = lw; c.setLineDash([7, 4.5]); c.stroke(M); c.restore();
+}
 function path(poly, close = true) { const p = new Path2D(); poly.forEach((q, i) => i ? p.lineTo(X(q), Yp(q)) : p.moveTo(X(q), Yp(q))); if (close) p.closePath(); return p; }
 function partial(w, cum, f) {
   const L = cum[cum.length - 1] * clamp(f); const p = new Path2D(); let last = w[0], prev = w[0];
@@ -417,8 +467,9 @@ function partial(w, cum, f) {
 }
 function seeded(seed) { let s = seed; return () => (s = (s * 16807) % 2147483647) / 2147483647; }
 
+let LB = [], LN = new Set();  // 本帧已占用的文字框、已标注的地名（全图标识避开它们）
 function label(txt, q, side = 'r', a = 1, big = true, col = '#2a1f19') {
-  const x = X(q), y = Yp(q); if (x < -80 || x > W + 80 || y < -40 || y > H + 40) return;
+  const x = X(q), y = Yp(q); if (!isFinite(x + y) || x < -80 || x > W + 80 || y < -40 || y > H + 40) return;
   ctx.globalAlpha = a;
   ctx.fillStyle = col; ctx.beginPath(); ctx.arc(x, y, big ? 6 : 5, 0, 7); ctx.fill();
   ctx.strokeStyle = '#f3e8d2'; ctx.lineWidth = 2.5; ctx.stroke();
@@ -427,6 +478,8 @@ function label(txt, q, side = 'r', a = 1, big = true, col = '#2a1f19') {
   ctx.textAlign = off[2]; ctx.textBaseline = 'middle';
   ctx.lineWidth = 4; ctx.strokeStyle = 'rgba(243,232,210,.9)'; ctx.strokeText(txt, x + off[0], y + off[1]); ctx.fillText(txt, x + off[0], y + off[1]);
   ctx.globalAlpha = 1;
+  if (a > .3) { const tw = ctx.measureText(txt).width, tx = x + off[0] - (off[2] === 'right' ? tw : off[2] === 'center' ? tw / 2 : 0), ty = y + off[1];
+    LB.push([tx - 3, ty - fs / 2 - 3, tx + tw + 3, ty + fs / 2 + 3], [x - 8, y - 8, x + 8, y + 8]); LN.add(txt); }
 }
 function tag(txt, q, a) {
   const x = X(q), y = Yp(q) - 34; ctx.globalAlpha = a;
@@ -435,6 +488,7 @@ function tag(txt, q, a) {
   ctx.strokeStyle = '#f3e8d2'; ctx.lineWidth = 1.5; ctx.strokeRect(x - w / 2 + 3, y - 12, w - 6, 24);
   ctx.beginPath(); ctx.moveTo(x - 6, y + 15); ctx.lineTo(x, y + 23); ctx.lineTo(x + 6, y + 15); ctx.fill();
   ctx.fillStyle = '#f6ead2'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.fillText(txt, x, y + 1); ctx.globalAlpha = 1;
+  if (a > .3) LB.push([x - w / 2, y - 15, x + w / 2, y + 23]);
 }
 function region(txt, q, a, size = 30, col = 'rgba(90,72,56,.75)') {
   ctx.globalAlpha = a; ctx.font = `700 ${size}px ${getComputedStyle(document.body).fontFamily}`; ctx.fillStyle = col; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
@@ -491,8 +545,9 @@ const FONT = () => getComputedStyle(document.body).fontFamily;
 const occ = document.createElement('canvas'); let octx = null;
 const HAINAN = [[108.4, 18], [111.3, 18], [111.3, 20.3], [108.4, 20.3]];
 function fillMing(rgb, a, jz, y) {
-  if (!octx || occ.width !== cv.width || occ.height !== cv.height) { occ.width = cv.width; occ.height = cv.height; octx = occ.getContext('2d'); }
-  octx.setTransform(1, 0, 0, 1, 0, 0); octx.clearRect(0, 0, occ.width, occ.height); octx.setTransform(DPR, 0, 0, DPR, 0, 0);
+  const cw = ctx.canvas.width, chh = ctx.canvas.height, sc = ctx.getTransform().a || DPR;
+  if (!octx || occ.width !== cw || occ.height !== chh) { occ.width = cw; occ.height = chh; octx = occ.getContext('2d'); }
+  octx.setTransform(1, 0, 0, 1, 0, 0); octx.clearRect(0, 0, occ.width, occ.height); octx.setTransform(sc, 0, 0, sc, 0, 0);
   octx.fillStyle = octx.strokeStyle = rgb; octx.lineJoin = 'round'; octx.lineCap = 'round';
   octx.fill(path(GEO.MING)); octx.fill(path(HAINAN)); if (jz) octx.fill(path(GEO.JIAOZHI));
   octx.lineWidth = .7 * zoom(); octx.stroke(path(y >= 1621 ? GEO.COAST.filter(q => !(q[0] > 121 && q[1] > 38.5)) : GEO.COAST, false));  // 辽东失陷后不再沿辽东海岸加宽
@@ -529,7 +584,8 @@ function syncFor(i) {
   const sg = SEGS[i], T = eng.mode === 'files' && TIMES[sg.key], d = dur(i), txt = sg.text, L = txt.length;
   const ck = `${i}|${T ? 1 : 0}|${d.toFixed(2)}`; if (syncCache && syncCache.ck === ck) return syncCache;
   const uAt = idx => clamp(T ? T[Math.min(idx, T.length - 1)] / d : idx / (L * 1.04));
-  const first = list => { let best = -1; list.forEach(w => { if (!w) return; const j = txt.indexOf(w); if (j >= 0 && (best < 0 || j < best)) best = j; }); return best; };
+  const MT = txt.replace(/《[^》]*》/g, m => '　'.repeat(m.length));  // 书名里的地名、人名不算念到
+  const first = list => { let best = -1; list.forEach(w => { if (!w) return; const j = MT.indexOf(w); if (j >= 0 && (best < 0 || j < best)) best = j; }); return best; };
   const acts = new Map(), beats = [];
   sg.a.forEach(a => {
     let cand = [], endIdx = -1;
@@ -538,29 +594,42 @@ function syncFor(i) {
     else if (a.b) cand = names(a.b); else if (a.x) cand = names(a.x); else if (a.ring) cand = names(a.ring);
     else if (a.t) cand = [a.t, ...names(a.at)]; else if (a.vs) cand = names(a.at); else if (a.reg) cand = [a.reg];
     else if (a.r) cand = [a.lab, ...a.r.slice(1).flatMap(names)];
-    if (a.r) { const last = a.r.slice(1).flatMap(names).map(w => txt.lastIndexOf(w)).filter(j => j >= 0); if (last.length) endIdx = Math.max(...last); }
+    if (a.r) { const last = a.r.slice(1).flatMap(names).map(w => MT.lastIndexOf(w)).filter(j => j >= 0); if (last.length) endIdx = Math.max(...last); }
     const j = first(cand);
     if (j < 0) return;  // 旁白里没提到：沿用原来设定的出场时刻
     const du = Math.max(0, uAt(j) - .35 / d);
     const dd = endIdx > j ? Math.max(uAt(endIdx) + .4 / d, du + 1.5 / d) : 0;
     acts.set(a, { d: Math.min(.97, du), d2: dd });
     const q = pt(a.c || a.b || a.x || a.ring || a.at || (a.r && a.r[a.r.length - 1]));
-    if (q) beats.push({ u: du, q });
+    if (q) beats.push({ u: du, q, ev: 1 });  // ev：事件发生地（镜头只朝这些偏移）
   });
   // 旁白提到的地名（最长匹配，不重叠）
   const ments = [], used = new Array(L).fill(false);
-  PLACE_KEYS.forEach(k => { let j = txt.indexOf(k); while (j >= 0) { if (!used.slice(j, j + k.length).some(Boolean)) { for (let x = j; x < j + k.length; x++) used[x] = true; ments.push({ u: uAt(j), k, q: P[k] }); } j = txt.indexOf(k, j + k.length); } });
+  PLACE_KEYS.forEach(k => { let j = MT.indexOf(k); while (j >= 0) { if (!used.slice(j, j + k.length).some(Boolean)) { for (let x = j; x < j + k.length; x++) used[x] = true; ments.push({ u: uAt(j), k, q: P[k] }); } j = MT.indexOf(k, j + k.length); } });
   ments.sort((a, b) => a.u - b.u); ments.forEach(m => beats.push({ u: m.u, q: m.q }));
   beats.sort((a, b) => a.u - b.u);
-  const years = []; for (const m of txt.matchAll(/(1[3-6]\d\d)年/g)) years.push({ u: uAt(m.index), y: +m[1] });
+  // 念到的年份：只认本段前后十年以内的（“1550年代”这类不算），避免顶部年份乱跳
+  const years = []; for (const m of txt.matchAll(/(1[3-6]\d\d)年(?!代)/g)) { const y = +m[1]; if (y >= sg.y - 10 && y <= (sg.y2 || sg.y) + 10) years.push({ u: uAt(m.index), y }); }
   // 河流、运河、长城：念到时整条发亮
-  const feats = []; [['黄河', 'HUANGHE'], ['长江', 'CHANGJIANG'], ['运河', 'CANAL'], ['长城', 'WALL']].forEach(([w, g]) => { const j = txt.indexOf(w); if (j >= 0) feats.push({ u: uAt(j), g }); });
+  const feats = []; [['黄河', 'HUANGHE'], ['长江', 'CHANGJIANG'], ['运河', 'CANAL'], ['长城', 'WALL']].forEach(([w, g]) => { const j = MT.indexOf(w); if (j >= 0) feats.push({ u: uAt(j), g }); });
   // 引号里的原话：念的时候在地图上方显示
   const quotes = []; for (const m of txt.matchAll(/“([^”]{4,40})”/g)) quotes.push({ u: uAt(m.index), u2: uAt(m.index + m[0].length) + 1.5 / d, q: m[1] });
   // 人物：念到谁，人物卡就换成谁；名词：念到时弹出一句话解释
   const pused = new Array(L).fill(false), people = [];
-  PEOPLE_KEYS.forEach(w => { let j = txt.indexOf(w); while (j >= 0) { if (!pused.slice(j, j + w.length).some(Boolean)) { for (let x = j; x < j + w.length; x++) pused[x] = true; people.push({ u: uAt(j), p: PEOPLE[w] }); } j = txt.indexOf(w, j + w.length); } });
+  PEOPLE_KEYS.forEach(w => { let j = MT.indexOf(w); while (j >= 0) { if (!pused.slice(j, j + w.length).some(Boolean)) { for (let x = j; x < j + w.length; x++) pused[x] = true; people.push({ u: uAt(j), p: PEOPLE[w], j, w }); } j = MT.indexOf(w, j + w.length); } });
   people.sort((a, b) => a.u - b.u);
+  const rawFirst = people.length ? people[0].p[0] : null, defAt = sg.who ? people.findIndex(m => m.p[0] === sg.who[0]) : -1;
+  { // 人物卡出场要合理：年号当年代用（洪武三年、嘉靖年间）、书名里的、正在讲去世的都不算；换人后至少停留 4 秒，避免一串人名来回闪
+    const keep = []; let lastU = -1, lastP = sg.who ? sg.who[0] : null;
+    people.forEach(m => { const j = m.j, w = m.w, after = txt.slice(j + w.length, j + w.length + 3), before = txt.slice(Math.max(0, j - 1), j);
+      const clause = txt.slice(j).split(/[，。；]/)[0];
+      if (/^[年初末中间时朝]|^[元二三四五六七八九十]/.test(after) || /去世|病逝|驾崩|死后|死去/.test(clause) || before === '《' || before === '以' || MT[j] !== txt[j]) return;
+      if (keep.length && keep[keep.length - 1].u > m.u) { keep.pop(); lastP = keep.length ? keep[keep.length - 1].p[0] : (sg.who ? sg.who[0] : null); lastU = keep.length ? keep[keep.length - 1].u : -1; }  // 还没轮到就被后面提到的人取代
+      if (m.p[0] === lastP) return; const uu = lastU >= 0 ? Math.max(m.u, lastU + 4 / d) : m.u;  // 太快的换人顺延，不丢
+      if (uu > .97) return; keep.push({ ...m, u: uu }); lastU = uu; lastP = m.p[0]; });
+    people.length = 0; keep.forEach(m => people.push(m)); }
+  // 本段的主角如果没被点名、或别人先被点名，开头先不显示人物卡
+  const whoStart = sg.who && !(rawFirst && rawFirst !== sg.who[0] && defAt !== 0) ? sg.who : null;
   const terms = []; termsOf(txt).forEach(([j, , w]) => { if (!terms.some(x => x.w === w)) terms.push({ u: uAt(j), w }); });
   // 兜底：句子开头前 6 秒内画面没有任何变化时，重新点亮本段的主要地点
   const all = [...beats.map(b => b.u), ...years.map(y => y.u), ...feats.map(f => f.u), ...quotes.map(q => q.u), ...people.map(p => p.u), ...terms.map(x => x.u), ...(sg.steps || []).map(x => x[1])].sort((a, b) => a - b);
@@ -568,11 +637,11 @@ function syncFor(i) {
   if (fq) { let pos = 0; (txt.match(/[^。；！？]+[。；！？”]*/g) || []).forEach((sen, k) => { const su = uAt(pos); pos += sen.length; if (k === 0) return;
     const lastB = Math.max(0, ...all.filter(x => x <= su), ...idle.map(x => x.u)); if ((su - lastB) * d >= 6) { idle.push({ u: su, q: fq }); beats.push({ u: su, q: [fq[0] + (k % 2 ? .6 : -.6), fq[1] + (k % 2 ? -.3 : .3)] }); } }); beats.sort((a, b) => a.u - b.u); }
   // 动作特效（story.json 里每段的 fx）：按触发词 w 在旁白中的位置排时间，同一个词出现多次时按顺序往后找；往后找不到就从头找（同一个词可触发多个效果）
-  let from = 0; const fx = (sg.fx || []).map(f => { let j = f.w ? txt.indexOf(f.w, from) : -1; if (f.w && j < 0) j = txt.indexOf(f.w); if (j >= 0) from = j + 1; const fu = j >= 0 ? Math.max(0, uAt(j) - .2 / d) : (f.d ?? .1); const q = pt(f.to || f.at || (f.cities && f.cities[0])); if (q) beats.push({ u: fu, q }); return { ...f, u: fu }; });
+  let from = 0; const fx = (sg.fx || []).map(f => { let j = f.w ? txt.indexOf(f.w, from) : -1; if (f.w && j < 0) j = txt.indexOf(f.w); if (j >= 0) from = j + 1; const fu = j >= 0 ? Math.max(0, uAt(j) - .2 / d) : (f.d ?? .1); const q = pt(f.to || f.at || (f.cities && f.cities[0])); if (q) beats.push({ u: fu, q, ev: 1 }); return { ...f, u: fu }; });
   fx.forEach(f => { if (f.k === 'quote' || f.k === 'theme') quotes.push({ u: f.u, u2: f.u + (f.dur || 4.5) / d, q: f.text, theme: f.k === 'theme' }); });
   quotes.sort((a, b) => a.u - b.u);
   beats.sort((a, b) => a.u - b.u);
-  return (syncCache = { ck, acts, ments, beats, years, feats, quotes, people, terms, idle, fx });
+  return (syncCache = { ck, acts, ments, beats, years, feats, quotes, people, terms, idle, fx, whoStart });
 }
 const actD = (a, sy) => { const v = sy && sy.acts.get(a); return v ? v.d : (a.d ?? 0.05); };
 
@@ -717,52 +786,232 @@ function drawFx(sy, u, d, t, yr) {
   Object.entries(flags).forEach(([cty, c]) => { const q = pt(cty); if (q) flag(X(q) + 5, Yp(q) - 2, col(c)); });
 }
 
+/* ---------- 全图标识：两京十三布政使司、城市、周边政权、图例 ---------- */
+// 省级区划：[名称, 标签位置, 设置年, 撤销/失去年]
+const PROV = [
+  ['京 师', [118.6, 32.3], 1368, 1421], ['南 直 隶', [118.6, 32.3], 1421, 1645.5], ['北 平', [115.6, 38.7], 1369, 1403], ['北 直 隶', [115.6, 38.7], 1403, 1644.4],
+  ['山 东', [118.1, 36.3], 1368, 1644.4], ['山 西', [112.3, 37.6], 1369, 1644.4], ['河 南', [113.6, 33.8], 1368, 1644.4], ['陕 西', [107.6, 35.6], 1369, 1644.4],
+  ['四 川', [103.3, 30.2], 1371, 1646], ['湖 广', [112.5, 29.5], 1368, 1646], ['浙 江', [120.1, 29.2], 1368, 1646], ['江 西', [115.8, 27.5], 1368, 1646],
+  ['福 建', [117.9, 26.1], 1368, 1646], ['广 东', [113.3, 23.6], 1368, 1646], ['广 西', [108.6, 23.9], 1368, 1646], ['云 南', [101.6, 24.6], 1382, 1646],
+  ['贵 州', [106.7, 26.9], 1413, 1646], ['交 趾', [105.6, 21.0], 1407, 1428], ['辽 东 都 司', [122.6, 41.9], 1371, 1621], ['奴 儿 干 都 司', [134, 51], 1411, 1435],
+];
+// 城市：1 = 全图也显示，2 = 中等缩放，3 = 近看（其余故事地点自动补上）。北京、应天另有专门标注
+const CITY = [
+  ['西安', [108.94, 34.27], 1], ['成都', [104.07, 30.67], 1], ['武昌', [114.31, 30.55], 1], ['杭州', [120.16, 30.27], 1], ['广州', [113.26, 23.13], 1], ['昆明', [102.83, 25.04], 1], ['辽阳', [123.17, 41.27], 1],
+  ['济南', [117.0, 36.67], 2], ['太原', [112.55, 37.87], 2], ['开封', [114.31, 34.8], 2], ['苏州', [120.62, 31.3], 2], ['扬州', [119.42, 32.39], 2], ['南昌', [115.86, 28.68], 2],
+  ['福州', [119.3, 26.08], 2], ['泉州', [118.59, 24.91], 2], ['长沙', [112.94, 28.23], 2], ['桂林', [110.29, 25.27], 2], ['贵阳', [106.71, 26.58], 2], ['重庆', [106.55, 29.56], 2],
+  ['兰州', [103.83, 36.06], 2], ['甘州', [100.45, 38.93], 2], ['宁夏', [106.27, 38.47], 2], ['大同', [113.3, 40.09], 2], ['宣府', [115.05, 40.6], 2], ['山海关', [119.75, 40.0], 2],
+  ['沈阳', [123.43, 41.8], 2], ['宁波', [121.55, 29.87], 2], ['凤阳', [117.56, 32.87], 2], ['天津', [117.2, 39.13], 2], ['嘉峪关', [98.29, 39.8], 2], ['南宁', [108.37, 22.82], 2],
+];
+const NOAUTO = new Set(['北京', '应天', '鄱阳湖', '交趾', '斡难河', '奴儿干', '盛京']);  // 不是城市、或已有专门标注
+// 周边政权与地区：[名称, 位置, 起, 止]
+const NEIGH = [
+  ['蒙 古 高 原', [108, 45.5], 0, 1368], ['北 元', [108, 45.5], 1368, 1402], ['鞑 靼', [111, 45.5], 1402, 1635], ['瓦 剌', [92, 47.5], 1402, 9999],
+  ['女 真', [129.5, 46.2], 0, 1616], ['高 丽', [127.3, 40.4], 0, 1392], ['朝 鲜', [127.3, 40.4], 1392, 9999], ['日 本', [138.2, 37.2], 0, 9999], ['琉 球', [127.8, 26.6], 0, 9999],
+  ['安 南', [105.6, 19.2], 0, 1407], ['安 南', [105.6, 19.2], 1428, 9999], ['暹 罗', [101.0, 15.5], 0, 9999], ['缅 甸', [96.0, 21.5], 0, 9999], ['乌 思 藏', [89.0, 31.5], 0, 9999],
+  ['吐 鲁 番', [89.2, 42.9], 0, 9999], ['帖 木 儿', [64, 39], 1370, 1507], ['莫 卧 儿', [77, 25], 1526, 9999],
+];
+function atlasLabels(yr) {
+  const fsP = W < 600 ? 12 : C.span > 22 ? 13 : 15, F = FONT();
+  const hit = b => LB.some(c => b[0] < c[2] && b[2] > c[0] && b[1] < c[3] && b[3] > c[1]);
+  // 省份：中等缩放时显示，淡色、字距拉开，压不过事件标签
+  if (C.span > 4.5 && C.span < 40) {
+    ctx.font = `700 ${fsP}px ${F}`; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+    PROV.forEach(([n, q, y0, y1]) => { if (yr < y0 || yr >= y1) return; const x = X(q), y = Yp(q); if (x < 20 || x > W - 20 || y < 20 || y > H - 20) return;
+      const tw = ctx.measureText(n).width, b = [x - tw / 2 - 3, y - fsP / 2 - 3, x + tw / 2 + 3, y + fsP / 2 + 3]; if (hit(b)) return;
+      ctx.globalAlpha = clamp((yr - y0) * 2) * .78; ctx.lineWidth = 3.5; ctx.strokeStyle = 'rgba(243,232,210,.75)'; ctx.strokeText(n, x, y); ctx.fillStyle = '#7a5528'; ctx.fillText(n, x, y); LB.push(b); });
+    ctx.globalAlpha = 1;
+  }
+  // 城市：按缩放分层，事件标签优先，碰撞就不画
+  const fsC = W < 600 ? 11.5 : 13, tier = C.span > 20 ? 1 : C.span > 9.5 ? 2 : 3, seen = new Set();
+  const city = (n, q) => { if (seen.has(n) || LN.has(n) || !q) return; seen.add(n); const x = X(q), y = Yp(q); if (!isFinite(x + y) || x < 8 || x > W - 8 || y < 8 || y > H - 8) return;
+    ctx.font = `700 ${fsC}px ${F}`; const tw = ctx.measureText(n).width;
+    const sides = [[x + 6, 'left', [x + 4, y - fsC / 2 - 2, x + 8 + tw, y + fsC / 2 + 2]], [x - 6, 'right', [x - 8 - tw, y - fsC / 2 - 2, x - 4, y + fsC / 2 + 2]]];
+    const sd = sides.find(v => !hit(v[2]) && !hit([x - 4, y - 4, x + 4, y + 4])); if (!sd) return;
+    ctx.globalAlpha = .9; ctx.fillStyle = '#3a2c20'; ctx.beginPath(); ctx.arc(x, y, 2.6, 0, 7); ctx.fill();
+    ctx.textAlign = sd[1]; ctx.textBaseline = 'middle'; ctx.lineWidth = 3; ctx.strokeStyle = 'rgba(243,232,210,.85)'; ctx.strokeText(n, sd[0], y); ctx.fillStyle = '#3a2c20'; ctx.fillText(n, sd[0], y);
+    LB.push(sd[2], [x - 4, y - 4, x + 4, y + 4]); ctx.globalAlpha = 1; };
+  CITY.forEach(([n, q, tr]) => { if (tr <= tier) city(n, P[n] || q); });
+  if (tier === 3) Object.keys(P).forEach(n => { if (n.length >= 2 && !NOAUTO.has(n)) city(n, P[n]); });
+}
+function legendFrame(yr) {  // 全图图例：只在看得到全国时出现，内容随年份变
+  const lg = $('maplegend'), on = C.span >= 22; lg.classList.toggle('on', on); if (!on) return;
+  const y = Math.floor(yr), items = [['rgba(214,150,80,.55)', yr < 1368 ? '朱元璋控制区' : yr > 1644.4 ? '明 / 南明' : '明朝疆域']];
+  if (yr >= 1616) items.push(['rgba(70,96,120,.5)', yr < 1636 ? '后金' : '清']);
+  const k = y + '|' + MODON + '|' + items.map(i => i[1]).join(); if (lg.dataset.k === k) return; lg.dataset.k = k;
+  lg.innerHTML = `<b>${y} 年</b>` + items.map(([c, n]) => `<span style="display:block"><i style="background:${c}"></i>${n}</span>`).join('')
+    + (yr >= 1368 ? '<span style="display:block"><i class="ln"></i>明朝边界（示意）</span>' : '') + (MODON && GEO.MODERN ? '<span style="display:block"><i class="ln2"></i>今日中国国界</span>' : '');
+}
+/* ---------- 南海诸岛插图：全国视角时显示于右下角（数据：Natural Earth 中国视角海上界线与岛屿） ---------- */
+const SCSB = [105, 2.5, 124.5, 24], SCSN = [['东沙群岛', [116.72, 20.7], [119.6, 21.0]], ['西沙群岛', [112.0, 16.5], [110.6, 15.0]], ['中沙群岛', [114.6, 15.6], [115.4, 13.7]], ['黄岩岛', [117.75, 15.15], [120.4, 16.2]], ['南沙群岛', [114.4, 9.6], [115.2, 7.6]], ['曾母暗沙', [112.3, 4.0], [114.6, 3.9]]];
+let SCSK = '';
+function scsDraw(c, x0, y0, w, h, fine) {  // 在 c 上 (x0,y0,w,h) 范围内画南海诸岛插图
+  const [a0, b0, a1, b1] = SCSB, sx = q => x0 + (q[0] - a0) / (a1 - a0) * w, sy = q => y0 + (b1 - q[1]) / (b1 - b0) * h;
+  c.save(); c.beginPath(); c.rect(x0, y0, w, h); c.clip(); c.fillStyle = '#c9cdbf'; c.fillRect(x0, y0, w, h);
+  const poly = (list, close) => { c.beginPath(); list.forEach(r => { if (!r.some(q => q[0] > a0 - 4 && q[0] < a1 + 4 && q[1] > b0 - 4 && q[1] < b1 + 4)) return; r.forEach((q, j) => j ? c.lineTo(sx(q), sy(q)) : c.moveTo(sx(q), sy(q))); if (close) c.closePath(); }); };
+  poly(GEO.LANDS, true); c.fillStyle = '#eadfc6'; c.fill(); c.strokeStyle = '#5a4a3a'; c.lineWidth = .7; c.stroke();
+  if (GEO.MODERN) { poly(GEO.MODERN, true); c.fillStyle = 'rgba(214,166,60,.35)'; c.fill(); }
+  if (GEO.SCS) {
+    c.strokeStyle = '#1f6f7a'; c.lineWidth = fine ? 1.8 : 1.3; c.lineCap = 'round'; GEO.SCS.dashes.forEach(l => { c.beginPath(); l.forEach((q, j) => j ? c.lineTo(sx(q), sy(q)) : c.moveTo(sx(q), sy(q))); c.stroke(); });
+    c.fillStyle = '#2a1f19'; GEO.SCS.islands.forEach(q => { c.beginPath(); c.arc(sx(q), sy(q), fine ? 1.3 : .9, 0, 7); c.fill(); });
+  }
+  if (fine) { c.font = `500 ${w < 110 ? 8 : 9.5}px ${FONT()}`; c.textAlign = 'center'; c.textBaseline = 'middle'; c.fillStyle = '#3a2c20';
+    SCSN.forEach(([n, q, l]) => { c.beginPath(); c.arc(sx(q), sy(q), 1.4, 0, 7); c.fill(); c.lineWidth = 2.5; c.strokeStyle = 'rgba(201,205,191,.9)'; c.strokeText(n, sx(l), sy(l)); c.fillText(n, sx(l), sy(l)); });
+    c.font = `900 ${w < 110 ? 10 : 12}px ${FONT()}`; c.textAlign = 'left'; c.textBaseline = 'top'; c.fillStyle = 'rgba(243,232,210,.92)'; const tw = c.measureText('南海诸岛').width;
+    c.fillRect(x0 + 3, y0 + 3, tw + 8, w < 110 ? 14 : 17); c.fillStyle = '#2a1f19'; c.fillText('南海诸岛', x0 + 7, y0 + 5); }
+  c.restore(); c.strokeStyle = '#2a1f19'; c.lineWidth = 1; c.strokeRect(x0 + .5, y0 + .5, w - 1, h - 1);
+}
+function scsFrame() {  // 全国视角时显示插图；内容不变，只在尺寸变化时重画
+  const box = $('scsbox'), on = C.span >= 22; box.classList.toggle('on', on); if (!on) return;
+  const w = box.clientWidth, h = box.clientHeight, s = Math.min(DPR, 2), k = [w, h, s, !!GEO.SCS].join(); if (!w || k === SCSK) return; SCSK = k;
+  const cvv = $('scscv'); cvv.width = Math.round(w * s); cvv.height = Math.round(h * s); const c = cvv.getContext('2d'); c.setTransform(s, 0, 0, s, 0, 0); scsDraw(c, 0, 0, w, h, true);
+}
+/* ---------- 全图小地图、拖动缩放 ---------- */
+const WIDE = { lon: 108, lat: 33.5, span: 30 }, MINI = { lon: 108, lat: 34, span: 28 };
+let openCh = -1, FREE = null, backFrom = null, backT0 = 0;
+const lerpCam = (a, b, k) => ({ lon: a.lon + (b.lon - a.lon) * k, lat: a.lat + (b.lat - a.lat) * k, span: Math.exp(Math.log(a.span) + (Math.log(b.span) - Math.log(a.span)) * k) });
+// 疆域变化：[地区, 起, 止, 1 = 纳入（描金） / 0 = 失去（灰蓝）]，在小地图上闪动
+const TCHG = [['MING', 1368, 1369.2, 1], ['JIAOZHI', 1407, 1408.2, 1], ['JIAOZHI', 1428, 1429.2, 0], ['LIAO_LOST', 1621, 1622.4, 0], ['MING', 1644.4, 1646, 0]];
+const MCV = $('minicv'), MB = document.createElement('canvas');
+function landPath() { const LP = new Path2D(); GEO.LANDS.forEach(l => LP.addPath(path(l))); return LP; }
+function miniBase(yr) {  // 小地图底图：全国范围 + 当年疆域，按季度年份缓存
+  const mw = $('mini').clientWidth, mh = $('mini').clientHeight, s = DPR, key = [mw, mh, s, Math.round(yr * 4), MODON].join(); if (!mw || key === MK) return; MK = key;
+  MB.width = Math.round(mw * s); MB.height = Math.round(mh * s); const save = { W, H, CX, CY, ZM, ctx, C };
+  try {
+    W = mw; H = mh; C = { ...MINI }; camSet(); ctx = MB.getContext('2d'); ctx.setTransform(s, 0, 0, s, 0, 0); ctx.fillStyle = '#c9cdbf'; ctx.fillRect(0, 0, W, H);
+    const LP = landPath(); ctx.fillStyle = '#eadfc6'; ctx.fill(LP); ctx.strokeStyle = '#6b5a48'; ctx.lineWidth = .8; ctx.stroke(LP);
+    ctx.save(); ctx.clip(LP); terr(yr); ctx.restore(); drawRelief(ctx, LP, s, .8); modernLine(ctx, 1.1); ctx.setTransform(s, 0, 0, s, 0, 0);
+    if (GEO.SCS) { const iw = Math.round(mw * .17), ih = Math.round(iw * 1.15); scsDraw(ctx, mw - iw - 3, mh - ih - 3, iw, ih, false); }
+    const cq = yr < 1421 ? P['应天'] : P['北京'], cx = X(cq), cy = Yp(cq); if (yr >= 1356) { ctx.fillStyle = '#a8281e'; ctx.fillRect(cx - 2.5, cy - 2.5, 5, 5); }
+  } finally { ({ W, H, CX, CY, ZM, ctx, C } = save); }
+}
+function miniFrame(yr) {
+  const box = $('mini'); box.style.visibility = C.span >= 24 || (W < 600 && C.span >= 20) ? 'hidden' : '';  // 已经是全图时不必再显示小地图（手机上让位给南海插图）
+  if (!box.offsetWidth) return; miniBase(yr); const mw = box.clientWidth, mh = box.clientHeight, s = DPR;
+  if (MCV.width !== Math.round(mw * s) || MCV.height !== Math.round(mh * s)) { MCV.width = Math.round(mw * s); MCV.height = Math.round(mh * s); }
+  const m = MCV.getContext('2d'); m.setTransform(1, 0, 0, 1, 0, 0); m.drawImage(MB, 0, 0); m.setTransform(s, 0, 0, s, 0, 0);
+  // 主画面的范围：四角反投影后画到小地图上
+  const save = { W, H, CX, CY, ZM, C }, corners = [[0, 0], [W, 0], [W, H], [0, H]].map(([x, y]) => PJI(CX + (x - W / 2) / ZM, CY - (y - H / 2) / ZM));
+  let pts;
+  try {
+    W = mw; H = mh; C = { ...MINI }; camSet(); pts = corners.map(q => [X(q), Yp(q)]);
+    // 疆域变化：本段年份里新纳入的地区描金边，失去的地区描灰蓝边
+    const pulse = .55 + .45 * Math.sin(nowT * 4);
+    TCHG.forEach(([g, y0, y1, gain]) => { if (yr < y0 || yr >= y1 || !GEO[g]) return; const P2 = path(GEO[g]); m.globalAlpha = (gain ? .35 : .45) * pulse; m.fillStyle = gain ? '#e0b040' : '#385068'; m.fill(P2);
+      m.globalAlpha = 1; m.strokeStyle = gain ? '#b07a10' : '#243648'; m.lineWidth = 2; m.stroke(P2); });
+    // 本段已讲到的地点（最新的一个闪动）
+    const sy = syncFor(cur), d = dur(cur), u = clamp(el / d), lp = [];
+    SEGS[cur].a.forEach(a => { if (a.recap) return; const k = a.c || a.b || a.x || a.ring || a.at || (a.r && a.r[a.r.length - 1]); const q = pt(k); if (!q) return; const du = actD(a, sy); if (u >= du) lp.push([q, du, !!(a.b || a.x)]); });
+    sy.fx.forEach(f => { if (u < f.u) return; const q = pt(f.to || f.at || (f.cities && f.cities[0])); if (q) lp.push([q, f.u, f.k === 'attack' || f.k === 'death']); });
+    lp.sort((a, b) => a[1] - b[1]); const last = lp.length - 1;
+    lp.forEach(([q, , hot], j) => { const x = X(q), y = Yp(q); if (!isFinite(x + y)) return; m.fillStyle = hot ? '#a8281e' : '#2a1f19'; m.beginPath(); m.arc(x, y, 2.4, 0, 7); m.fill();
+      if (j === last) { m.strokeStyle = '#a8281e'; m.lineWidth = 1.5; m.beginPath(); m.arc(x, y, 5 + 2.5 * (1 + Math.sin(nowT * 5)), 0, 7); m.stroke(); } });
+  } finally { ({ W, H, CX, CY, ZM, C } = save); }
+  m.strokeStyle = '#a8281e'; m.lineWidth = 2; m.fillStyle = 'rgba(168,40,30,.12)'; m.beginPath(); pts.forEach((q, j) => j ? m.lineTo(q[0], q[1]) : m.moveTo(q[0], q[1])); m.closePath(); m.fill(); m.stroke();
+  { const w = Math.hypot(pts[1][0] - pts[0][0], pts[1][1] - pts[0][1]); if (w < 10) { const cx = (pts[0][0] + pts[2][0]) / 2, cy = (pts[0][1] + pts[2][1]) / 2; m.beginPath(); m.arc(cx, cy, 6 + 2 * Math.sin(nowT * 5), 0, 7); m.stroke(); } }
+  // 年份、今日国界图例
+  m.font = `900 ${mw < 150 ? 10 : 12}px ${FONT()}`; m.textAlign = 'left'; m.textBaseline = 'top'; m.fillStyle = 'rgba(243,232,210,.9)'; const ys = Math.floor(yr) + ' 年', tw = m.measureText(ys).width;
+  m.fillRect(3, 3, tw + 8, mw < 150 ? 14 : 17); m.fillStyle = '#a8281e'; m.fillText(ys, 7, 5);
+  if (MODON && GEO.MODERN && mw >= 150) { m.font = `500 10px ${FONT()}`; m.textBaseline = 'bottom'; m.fillStyle = 'rgba(243,232,210,.85)'; m.fillRect(3, mh - 16, 82, 13); m.strokeStyle = '#1f6f7a'; m.setLineDash([4, 2.5]); m.lineWidth = 1.5;
+    m.beginPath(); m.moveTo(6, mh - 9.5); m.lineTo(20, mh - 9.5); m.stroke(); m.setLineDash([]); m.fillStyle = '#1f6f7a'; m.fillText('今日国界', 23, mh - 4); }
+  // 跟着字幕高度上下移动，不挡字幕
+  const sb = $('sub'); if (sb && sb.offsetParent && W >= 600) { const b = (cv.clientHeight - sb.offsetTop) + 12; if (box.dataset.b !== String(b)) { box.dataset.b = b; box.style.bottom = b + 'px'; $('zoombtns').style.bottom = b + 'px'; $('scsbox').style.bottom = b + 'px'; $('maplegend').style.bottom = (b + mh + 8) + 'px'; } }
+  $('zoombtns').style.right = $('scsbox').classList.contains('on') && W >= 600 ? '158px' : '';
+  if (W < 600) { const lb = $('scsbox').classList.contains('on') ? 111 : mh, k2 = 'm' + lb; if (box.dataset.b !== k2) { box.dataset.b = k2; $('maplegend').style.bottom = `calc(33% + ${lb + 14}px)`; } }
+}
+function setFree(c) { FREE = { lon: clamp(c.lon, 25, 165), lat: clamp(c.lat, -15, 65), span: clamp(c.span, 1.5, 70) }; $('backcam').classList.add('on'); }
+function zoomAt(f, sx, sy) {  // 以屏幕上某一点为中心缩放
+  const base = FREE || { ...C }; const p = [CX + (sx - W / 2) / ZM, CY - (sy - H / 2) / ZM], span = clamp(base.span / f, 1.5, 70), z2 = ZM * base.span / span;
+  const q = PJI(p[0] - (sx - W / 2) / z2, p[1] + (sy - H / 2) / z2); setFree({ lon: q[0], lat: q[1], span });
+}
+function panBy(dx, dy) { const base = FREE || { ...C }; setFree({ lon: base.lon - dx / (KX * ZM), lat: base.lat + dy / ZM, span: base.span }); }
+{ const ptrs = new Map(); let pinch = 0, moved = 0;
+  const local = e => { const r = cv.getBoundingClientRect(); return [e.clientX - r.left, e.clientY - r.top]; };
+  cv.addEventListener('pointerdown', e => { cv.setPointerCapture(e.pointerId); ptrs.set(e.pointerId, local(e)); moved = 0; if (ptrs.size === 2) { const [a, b] = [...ptrs.values()]; pinch = Math.hypot(a[0] - b[0], a[1] - b[1]); } });
+  cv.addEventListener('pointermove', e => { if (!ptrs.has(e.pointerId)) return; const prev = ptrs.get(e.pointerId), now = local(e); ptrs.set(e.pointerId, now);
+    if (ptrs.size === 1) { const dx = now[0] - prev[0], dy = now[1] - prev[1]; moved += Math.abs(dx) + Math.abs(dy); if (moved > 4) { cv.classList.add('drag'); panBy(dx, dy); } }
+    else if (ptrs.size === 2) { const [a, b] = [...ptrs.values()], dd = Math.hypot(a[0] - b[0], a[1] - b[1]); if (pinch) zoomAt(dd / pinch, (a[0] + b[0]) / 2, (a[1] + b[1]) / 2); pinch = dd; moved = 99; } });
+  const up = e => { ptrs.delete(e.pointerId); if (ptrs.size < 2) pinch = 0; if (!ptrs.size) cv.classList.remove('drag'); };
+  cv.addEventListener('pointerup', up); cv.addEventListener('pointercancel', up);
+  cv.addEventListener('wheel', e => { e.preventDefault(); const [x, y] = local(e); zoomAt(Math.exp(-e.deltaY * .0015), x, y); }, { passive: false });
+  cv.addEventListener('dblclick', e => { const [x, y] = local(e); zoomAt(2, x, y); }); }
+$('zin').onclick = () => zoomAt(1.6, W / 2, H / 2); $('zout').onclick = () => zoomAt(1 / 1.6, W / 2, H / 2);
+$('mini').onclick = () => setFree({ ...WIDE });
+try { new ResizeObserver(() => { const box = $('mini'); box.dataset.b = ''; miniFrame(SEGS[cur].y); }).observe($('sub')); } catch (e) {}  // 字幕变高时小地图立即上移
+$('backcam').onclick = () => { if (!FREE) return; backFrom = { ...FREE }; FREE = null; backT0 = nowT; $('backcam').classList.remove('on'); };
+$('modbtn').classList.toggle('on', MODON); if (!GEO.MODERN) $('modbtn').style.display = 'none';
+$('modbtn').onclick = () => { MODON = !MODON; $('modbtn').classList.toggle('on', MODON); try { localStorage.setItem('ming-modern', MODON ? '1' : '0'); } catch (e) {} BK = ''; MK = ''; $('maplegend').dataset.k = ''; };
+function baseMap(yr) {  // 底图：海、陆地、疆域、地形、经纬网、海岸、河流、明朝边界、今日国界
+  ctx.fillStyle = '#c9cdbf'; ctx.fillRect(0, 0, W, H);
+  const LP = landPath(); ctx.lineJoin = 'round';
+  ctx.strokeStyle = 'rgba(240,236,224,.55)'; ctx.lineWidth = 16; ctx.stroke(LP); ctx.lineWidth = 7; ctx.strokeStyle = 'rgba(240,236,224,.7)'; ctx.stroke(LP);
+  ctx.fillStyle = '#eadfc6'; ctx.fill(LP);
+  ctx.save(); ctx.clip(LP); terr(yr); ctx.restore();  // 疆域只画在陆地上
+  drawRelief(ctx, LP, DPR, .9);
+  ctx.strokeStyle = 'rgba(120,104,84,.25)'; ctx.lineWidth = 1;
+  for (let lo = 20; lo <= 170; lo += 5) { const x = X([lo, 0]); if (x > 0 && x < W) { ctx.beginPath(); ctx.moveTo(x, 0); ctx.lineTo(x, H); ctx.stroke(); } }
+  for (let la = -30; la <= 70; la += 5) { const y = Yp([0, la]); if (y > 0 && y < H) { ctx.beginPath(); ctx.moveTo(0, y); ctx.lineTo(W, y); ctx.stroke(); } }
+  ctx.strokeStyle = '#2a1f19'; ctx.lineWidth = 1.6; ctx.stroke(LP);
+  ctx.lineWidth = clamp(ZM / 30, 1.5, 4.5); ctx.strokeStyle = '#b08a48'; ctx.stroke(path(GEO.HUANGHE, false)); ctx.strokeStyle = '#5c7a8c'; ctx.stroke(path(GEO.CHANGJIANG, false));
+  if (yr >= 1368) { ctx.setLineDash([10, 7]); ctx.strokeStyle = '#9a3328'; ctx.lineWidth = 2.5; ctx.stroke(path(GEO.MING_BORDER, false)); ctx.setLineDash([]); }
+  modernLine(ctx, 2.6);
+}
 function render(now) {
   requestAnimationFrame(render);
   if (!W) return;
   if (!pattern) pattern = ctx.createPattern(noise, 'repeat');
   const t = now / 1000;
   const s = SEGS[cur], d = dur(cur), u = clamp(el / d);
-  const ce = ezio(clamp((t - segT0) / 1.7));
-  C = { lon: camFrom.lon + (s.cam[0] - camFrom.lon) * ce, lat: camFrom.lat + (s.cam[1] - camFrom.lat) * ce, span: Math.exp(Math.log(camFrom.span) + (Math.log(s.cam[2]) - Math.log(camFrom.span)) * ce) };
-  const sy = syncFor(cur);
-  { // 镜头：整段缓慢推近 6%，并向刚念到、且在画面内的地点偏移 28%
-    const d = dur(cur), hw = C.span * (W > H ? 16 / 9 : 1.2) / 2 / KX, hh = C.span / 2;
-    let ox = 0, oy = 0;
-    sy.beats.forEach(b => { if (u < b.u) return; const dx = b.q[0] - s.cam[0], dy = b.q[1] - s.cam[1]; if (Math.abs(dx) > hw * 1.1 || Math.abs(dy) > hh * 1.1) return;
-      const k = ezio(clamp((u - b.u) * d / 1.6)); ox += (dx * .28 - ox) * k; oy += (dy * .28 - oy) * k; });
-    C.lon += ox * ce; C.lat += oy * ce; C.span *= 1 - .06 * ez(clamp(u)) * ce;
+  const tt = t - segT0, target = { lon: s.cam[0], lat: s.cam[1], span: s.cam[2] }; let ce;
+  if (s.si === 0 && cur > 0 && openCh === cur) {  // 新的一章：先拉到全图（配合章节标题），再飞进本段
+    if (tt < 1) C = lerpCam(camFrom, WIDE, ezio(tt)); else if (tt < 2.3) C = { ...WIDE }; else C = lerpCam(WIDE, target, ezio(clamp((tt - 2.3) / 1.6)));
+    ce = clamp((tt - 2.3) / 1.6);
+  } else {
+    const need = Math.hypot((target.lon - camFrom.lon) * KX, target.lat - camFrom.lat) * 1.15 + Math.min(camFrom.span, target.span) * .6;
+    const hop = need > Math.max(camFrom.span, target.span) * 1.2, dn = hop ? 2.6 : 1.7; ce = ezio(clamp(tt / dn));
+    C = lerpCam(camFrom, target, ce);
+    if (hop) { const k = clamp(tt / dn); C.span = Math.exp(Math.log(C.span) + Math.max(0, Math.log(need / C.span)) * Math.sin(Math.PI * k)); }  // 远距离：中途拉远，看清从哪到哪
   }
+  const sy = syncFor(cur);
+  { // 镜头：整段缓慢推近 6%，并向刚念到、且在画面内的事件发生地偏移 28%（只是提到的地名不动镜头）
+    const hw = C.span * (W > H ? 16 / 9 : 1.2) / 2 / KX, hh = C.span / 2; let ox = 0, oy = 0;
+    sy.beats.forEach(b => { if (!b.ev || u < b.u || !b.q || !isFinite(b.q[0] + b.q[1])) return; const dx = b.q[0] - s.cam[0], dy = b.q[1] - s.cam[1]; if (Math.abs(dx) > hw * 1.1 || Math.abs(dy) > hh * 1.1) return;
+      const k = ezio(clamp((u - b.u) * d / 1.6)); ox += (dx * .28 - ox) * k; oy += (dy * .28 - oy) * k; });
+    if (isFinite(ox + oy)) { C.lon += ox * ce; C.lat += oy * ce; } C.span *= 1 - .06 * ez(clamp(u)) * ce;
+  }
+  if (FREE) C = { ...FREE }; else if (backT0) { const k = ezio(clamp((t - backT0) / 1.1)); C = lerpCam(backFrom, C, k); if (k >= 1) backT0 = 0; }
+  if (!isFinite(C.lon + C.lat + C.span) || C.span <= 0) C = { ...target };
+  nowT = t; camSet();
   const yr = s.y2 ? (u < .15 ? yearFrom + (s.y - yearFrom) * ezio(u / .15) : s.y + (s.y2 - s.y) * ezio((u - .15) / .8)) : yearFrom + (s.y - yearFrom) * ezio(u / .15);
   { let sp = null; sy.years.forEach(m => { if (u >= m.u) sp = m.y; });  // 念到的年份
-    setYear(sp ?? yr); if (sp !== lastSpokenY) { lastSpokenY = sp; if (sp) { const el = document.querySelector('.now'); el.classList.remove('tick'); void el.offsetWidth; el.classList.add('tick'); } } }
+    setYear(sp ?? yr); miniFrame(yr); if (sp !== lastSpokenY) { lastSpokenY = sp; if (sp) { const el = document.querySelector('.now'); el.classList.remove('tick'); void el.offsetWidth; el.classList.add('tick'); } } }
   showChapter(s.ci); showEvent(s.ev);
 
-  ctx.setTransform(DPR, 0, 0, DPR, 0, 0);
-  ctx.fillStyle = '#c9cdbf'; ctx.fillRect(0, 0, W, H);
-  const lands = GEO.LANDS.map(l => path(l));
-  landAll = () => { const all = new Path2D(); lands.forEach(p => all.addPath(p)); return all; };
+  ctx.setTransform(DPR, 0, 0, DPR, 0, 0); LB = []; LN = new Set();
+  { // 底图缓存：带一圈边距绘制一次；镜头只是缓慢推近、轻微偏移时，直接平移缩放旧底图，不再重绘
+    const MG = Math.round(Math.max(W, H) * .14), yk = [W, H, DPR, Math.round(yr * 4), MODON].join();
+    const kz = BZ ? ZM / BZ : 0, tx = W / 2 - kz * (W + 2 * MG) / 2 + (BX - CX) * ZM, ty = H / 2 - kz * (H + 2 * MG) / 2 + (CY - BY) * ZM;
+    const reuse = BK === yk && kz > .9 && kz < 1.12 && tx <= 0 && ty <= 0 && tx + kz * (W + 2 * MG) >= W && ty + kz * (H + 2 * MG) >= H;
+    if (!reuse) { BN++; BK = yk; BX = CX; BY = CY; BZ = ZM; const W0 = W, H0 = H; W += 2 * MG; H += 2 * MG;
+      try { const bw = Math.round(W * DPR), bh = Math.round(H * DPR); if (BC.width !== bw || BC.height !== bh) { BC.width = bw; BC.height = bh; }
+        if (!BPAT) BPAT = bctx.createPattern(noise, 'repeat');
+        ctx = bctx; ctx.setTransform(DPR, 0, 0, DPR, 0, 0); ctx.globalAlpha = 1; ctx.globalCompositeOperation = 'source-over';
+        baseMap(yr); ctx.globalAlpha = .55; ctx.fillStyle = BPAT; ctx.fillRect(0, 0, W, H); ctx.globalAlpha = 1;
+      } finally { W = W0; H = H0; ctx = MCTX; } }
+    const k2 = ZM / BZ, x2 = W / 2 - k2 * (W + 2 * MG) / 2 + (BX - CX) * ZM, y2 = H / 2 - k2 * (H + 2 * MG) / 2 + (CY - BY) * ZM;
+    ctx.setTransform(DPR * k2, 0, 0, DPR * k2, DPR * x2, DPR * y2); ctx.drawImage(BC, 0, 0, W + 2 * MG, H + 2 * MG); ctx.setTransform(DPR, 0, 0, DPR, 0, 0);
+  }
   ctx.lineJoin = 'round';
-  lands.forEach(p => { ctx.strokeStyle = 'rgba(240,236,224,.55)'; ctx.lineWidth = 16; ctx.stroke(p); ctx.lineWidth = 7; ctx.strokeStyle = 'rgba(240,236,224,.7)'; ctx.stroke(p); });
-  ctx.fillStyle = '#eadfc6'; lands.forEach(p => ctx.fill(p));
-  ctx.save(); ctx.clip(landAll()); terr(yr); ctx.restore();  // 疆域只画在陆地上
-  ctx.strokeStyle = 'rgba(120,104,84,.25)'; ctx.lineWidth = 1;
-  for (let lo = 30; lo <= 150; lo += 5) { const x = X([lo, 0]); if (x > 0 && x < W) { ctx.beginPath(); ctx.moveTo(x, 0); ctx.lineTo(x, H); ctx.stroke(); } }
-  for (let la = -30; la <= 60; la += 5) { const y = Yp([0, la]); if (y > 0 && y < H) { ctx.beginPath(); ctx.moveTo(0, y); ctx.lineTo(W, y); ctx.stroke(); } }
-  ctx.strokeStyle = '#2a1f19'; ctx.lineWidth = 1.6; lands.forEach(p => ctx.stroke(p));
-  ctx.lineWidth = clamp(zoom() / 30, 1.5, 4.5); ctx.strokeStyle = '#b08a48'; ctx.stroke(path(GEO.HUANGHE, false)); ctx.strokeStyle = '#5c7a8c'; ctx.stroke(path(GEO.CHANGJIANG, false));
-  if (yr >= 1368) { ctx.setLineDash([10, 7]); ctx.strokeStyle = '#9a3328'; ctx.lineWidth = 2.5; ctx.stroke(path(GEO.MING_BORDER, false)); ctx.setLineDash([]); }
   const hiW = s.a.some(a => a.wall) ? ezio(u * 2) : 0;
   wallPath(GEO.WALL, hiW > .3);
   const canalNow = s.a.some(a => a.canal);
   if (yr >= 1411 || canalNow) { const f = canalNow ? ez((u - .05) / .5) : 1; ctx.strokeStyle = '#3f7ea6'; ctx.lineWidth = 3.5; ctx.stroke(partial(canalW, canalC, f).p); }
   ctx.globalAlpha = 1;
-  [['东 海', [125.5, 29]], ['南 海', [114.5, 16]], ['印 度 洋', [76, -2]], ['阿 拉 伯 海', [64, 14.5]], ['孟 加 拉 湾', [88, 14.5]], ['朝 鲜', [127.3, 39.2]], ['日 本', [138.2, 37.2]], ['蒙 古 高 原', [108, 45.5]]].forEach(([n, q]) => region(n, q, 1, 22, 'rgba(92,96,96,.7)'));
-
-  ctx.globalAlpha = .55; ctx.fillStyle = pattern; ctx.fillRect(0, 0, W, H); ctx.globalAlpha = 1;
+  [['东 海', [125.5, 29]], ['南 海', [114.5, 16]], ['印 度 洋', [76, -2]], ['阿 拉 伯 海', [64, 14.5]], ['孟 加 拉 湾', [88, 14.5]]].forEach(([n, q]) => region(n, q, 1, 22, 'rgba(92,96,96,.7)'));
+  NEIGH.forEach(([n, q, y0, y1]) => { if (yr >= y0 && yr < y1) region(n, q, clamp((yr - y0) * 2), C.span > 22 ? 18 : 21, 'rgba(92,96,96,.72)'); });
 
   // capital seal
-  if (yr >= 1368 && yr < 1644.2) { const c = yr < 1421 ? P['应天'] : P['北京']; const x = X(c) - 30, y = Yp(c) - 30; ctx.fillStyle = '#a8281e'; ctx.fillRect(x - 13, y - 13, 26, 26); ctx.strokeStyle = '#f3e8d2'; ctx.lineWidth = 1.5; ctx.strokeRect(x - 10, y - 10, 20, 20); ctx.fillStyle = '#f3e8d2'; ctx.font = `900 15px ${FONT()}`; ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.fillText('京', x, y + 1); }
+  if (yr >= 1368 && yr < 1644.2) { const c = yr < 1421 ? P['应天'] : P['北京']; const x = X(c) - 30, y = Yp(c) - 30; LB.push([x - 15, y - 15, x + 15, y + 15]); ctx.fillStyle = '#a8281e'; ctx.fillRect(x - 13, y - 13, 26, 26); ctx.strokeStyle = '#f3e8d2'; ctx.lineWidth = 1.5; ctx.strokeRect(x - 10, y - 10, 20, 20); ctx.fillStyle = '#f3e8d2'; ctx.font = `900 15px ${FONT()}`; ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.fillText('京', x, y + 1); }
 
   // 后金 → 大清 region name follows the year
   if (yr >= 1616) {
@@ -812,6 +1061,7 @@ function render(now) {
       }
     });
   });
+  atlasLabels(yr); legendFrame(yr); scsFrame();
   { const d = dur(cur);  // 河流、运河、长城发亮
     sy.feats.forEach(f => { if (u < f.u) return; const age = (u - f.u) * d; if (age > 3.5) return; const a = Math.sin(Math.min(1, age / 3.5) * Math.PI);
       ctx.save(); ctx.globalAlpha = .75 * a; ctx.lineCap = ctx.lineJoin = 'round'; ctx.strokeStyle = f.g === 'WALL' ? '#c9a25a' : f.g === 'HUANGHE' ? '#d9a441' : '#4d9cc8';
@@ -833,7 +1083,7 @@ function render(now) {
   const fage = (t - segT0);
   if (fq && fage > 1.2 && fage < 4.2) { const x = X(fq), y = Yp(fq), ph = (fage - 1.2) / 3; ctx.strokeStyle = `rgba(201,162,90,${1 - ph})`; ctx.lineWidth = 3; ctx.setLineDash([6, 6]); ctx.lineDashOffset = -t * 20; ctx.beginPath(); ctx.arc(x, y, 26 + 10 * Math.sin(t * 5), 0, 7); ctx.stroke(); ctx.setLineDash([]); }
   const wh = $('who');
-  let who = s.who || null; sy.people.forEach(m => { if (u >= m.u) who = m.p; });  // 念到谁就显示谁
+  let who = sy.whoStart; sy.people.forEach(m => { if (u >= m.u) who = m.p; });  // 念到谁就显示谁
   if (who) { const wk = s.key + '|' + who[0]; if (wh.dataset.k !== wk) { const fresh = !!wh.dataset.k && wh.dataset.k.startsWith(s.key + '|'); wh.dataset.k = wk; { const av = wh.querySelector('.av'), e = EMP.find(e => who[0] === e[1] || who[0] === e[0] + '帝' || who[0] === '明' + e[2] || (who[2] || '').startsWith(e[1])), k = e && faceKey(e[0]); av.textContent = k ? '' : who[0][0]; av.style.backgroundImage = k ? `url(${faceUrl(k)})` : ''; av.classList.toggle('ph', !!k); } wh.querySelector('b').textContent = who[0]; wh.querySelector('small').textContent = who[1]; wh.querySelector('span').textContent = who[2]; if (fresh) { wh.classList.remove('swap'); void wh.offsetWidth; wh.classList.add('swap'); } } wh.classList.toggle('on', u > .04 || !s.who); } else wh.classList.remove('on');
   { const tc = $('termchip'), d = dur(cur), tm = [...sy.terms].reverse().find(m => u >= m.u && (u - m.u) * d < 4.5);  // 名词卡
     if (tm) { if (tc.dataset.w !== tm.w) { tc.dataset.w = tm.w; tc.querySelector('b').textContent = tm.w; const g = (GL[tm.w] || '').split('。')[0]; tc.querySelector('span').textContent = g.length > 40 ? g.slice(0, 40) + '…' : g; } tc.classList.add('on'); } else tc.classList.remove('on'); }
@@ -928,6 +1178,7 @@ function showPrev(i) {  // 从某一章中途开始看时，先提示上一章�
 }
 
 function startSeg(i, t, keepEl) {
+  if (i !== cur) { openCh = SEGS[i].si === 0 ? i : -1; if (FREE) { backFrom = { ...FREE }; FREE = null; backT0 = t; $('backcam').classList.remove('on'); } }
   hideRecap(); if (i !== cur && Math.abs(i - lastStarted) !== 0) { if (i !== lastStarted + 1) showPrev(i); else $('prevcap').classList.remove('on'); } lastStarted = i;
   token++; const my = token; stopAll();
   const prev = SEGS[cur]; yearFrom = (i === cur) ? yearFrom : (prev.y2 || prev.y);
@@ -1102,7 +1353,12 @@ new ResizeObserver(drawCurve).observe($('curve'));
 function fitEra() { eraEl.querySelectorAll('span').forEach(sp => { const n = sp.title.split(' ')[0]; sp.textContent = sp.getBoundingClientRect().width > n.length * 14 + 6 ? n : ''; }); }
 new ResizeObserver(fitEra).observe(eraEl);
 requestAnimationFrame(render);
-window.__j = jump; window.__t = { speed: v => { speed = v; }, st: () => ({ cur, el, playing, mode: eng.mode, done: eng.done, started }) };
+// 测试用：停在第 i 段第 sec 秒（暂停播放、镜头已到位），供逐段截图检查
+function seekTest(i, sec) { if (playing) { playing = false; try { audio.pause(); synth.cancel(); } catch (e) {} } startSeg(i, nowT);
+  const T = TIMES[SEGS[i].key]; if (T && !realDur[SEGS[i].key]) realDur[SEGS[i].key] = T[T.length - 1] + .4;
+  yearFrom = SEGS[i].y; segT0 = nowT - 10; el = Math.min(sec, dur(i)); }
+window.__j = jump; window.__t = { seek: seekTest, speed: v => { speed = v; }, st: () => ({ cur, el, playing, mode: eng.mode, done: eng.done, started, cam: C, rebuilds: BN }),
+  sync: i => { const sy = syncFor(i); return { beats: sy.beats, fx: sy.fx.map(f => ({ k: f.k, w: f.w, u: f.u })), years: sy.years, people: sy.people.map(p => [p.u, p.p[0]]), whoStart: sy.whoStart && sy.whoStart[0], terms: sy.terms, quotes: sy.quotes } } };
 }
 </script>
 </body>

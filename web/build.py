@@ -39,6 +39,15 @@ print('segs',n,'chars',c,'est min',round(c*0.235/60,1))
 _pj = HERE.parent / 'data' / 'portraits.json'
 if _pj.exists():  # 有头像的皇帝（年号 → 来源页），由“下载外部素材”流程生成
     story['portraits'] = {k: v['page'] for k, v in json.loads(_pj.read_text(encoding='utf-8')).items() if (HERE / 'img' / 'emperors' / f'{k}_face.jpg').exists()}
+# 今日中国国界、南海诸岛、地形晕渲（与清朝页面共用 data/ 里的素材；没有就不画）
+for _k, _f in (('MODERN', 'modern_china.json'), ('SCS', 'scs_china.json')):
+    _p = HERE.parent / 'data' / _f
+    if _p.exists():
+        _d = json.loads(_p.read_text(encoding='utf-8'))
+        geo[_k] = _d['rings'] if _k == 'MODERN' else {'dashes': _d['dashes'], 'islands': _d['islands']}
+_rm = HERE.parent / 'data' / 'relief_ming.json'
+if _rm.exists() and (HERE / 'img' / 'relief.webp').exists():
+    story['relief'] = dict(json.loads(_rm.read_text(encoding='utf-8')), src='img/relief.webp')
 html=open(HERE / 'template.html', encoding='utf-8').read().replace('/*GEO*/null',json.dumps(geo,ensure_ascii=False,separators=(',',':'))).replace('/*STORY*/null',json.dumps(story,ensure_ascii=False,separators=(',',':')))
 open(HERE / 'index.html', 'w', encoding='utf-8').write(html); print(len(html))
 
