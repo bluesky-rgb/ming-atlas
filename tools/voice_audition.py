@@ -32,17 +32,24 @@ CFG = tts.load_cfg()
 STORY = json.loads((ROOT / "web" / "story.json").read_text(encoding="utf-8"))
 
 CANDIDATES = [
-    # (编号, 模型, 音色, 说明)
-    ("mini-cedar", "gpt-4o-mini-tts", "cedar", "官方推荐的高质量音色之一，男声"),
-    ("mini-marin", "gpt-4o-mini-tts", "marin", "官方推荐的高质量音色之一，女声"),
+    # (编号, 模型, 音色, 说明)；男声 / 女声只是大致听感
+    ("mini-cedar", "gpt-4o-mini-tts", "cedar", "官方推荐的高质量音色，男声"),
+    ("mini-marin", "gpt-4o-mini-tts", "marin", "官方推荐的高质量音色，女声"),
     ("mini-onyx", "gpt-4o-mini-tts", "onyx", "低沉男声"),
     ("mini-ash", "gpt-4o-mini-tts", "ash", "男声"),
+    ("mini-ballad", "gpt-4o-mini-tts", "ballad", "男声"),
     ("mini-echo", "gpt-4o-mini-tts", "echo", "男声"),
+    ("mini-verse", "gpt-4o-mini-tts", "verse", "男声"),
+    ("mini-fable", "gpt-4o-mini-tts", "fable", "男声"),
+    ("mini-alloy", "gpt-4o-mini-tts", "alloy", "中性"),
     ("mini-sage", "gpt-4o-mini-tts", "sage", "女声"),
     ("mini-coral", "gpt-4o-mini-tts", "coral", "女声"),
     ("mini-nova", "gpt-4o-mini-tts", "nova", "女声"),
-    ("rt-cedar", "gpt-realtime-2.1-mini", "cedar", "新一代实时模型（2027 年 1 月 6 日后唯一可用的接口），男声"),
+    ("mini-shimmer", "gpt-4o-mini-tts", "shimmer", "女声"),
+    ("rt-cedar", "gpt-realtime-2.1-mini", "cedar", "新一代实时模型（2027-01-06 后唯一可用），男声"),
+    ("rt-ash", "gpt-realtime-2.1-mini", "ash", "新一代实时模型，男声"),
     ("rt-marin", "gpt-realtime-2.1-mini", "marin", "新一代实时模型，女声"),
+    ("rt-sage", "gpt-realtime-2.1-mini", "sage", "新一代实时模型，女声"),
 ]
 
 
@@ -79,19 +86,58 @@ def ffmetrics(path):
             "lufs": float(lufs[-1]) if lufs else None, "peak": float(peak[-1]) if peak else None}
 
 
+NUM = set("〇零一二两三四五六七八九十百千万亿0123456789")
+
+
+def pinyin_seq(text):
+    """去掉标点和数字后转成不带声调的拼音。识别结果常把同音字、繁体字、阿拉伯数字写得和原稿不同，比拼音才公平。"""
+    from pypinyin import lazy_pinyin
+    chars = [c for c in text if "一" <= c <= "鿿" and c not in NUM]
+    return chars, lazy_pinyin("".join(chars))
+
+
 def fidelity(client, path):
     with open(path, "rb") as f:
-        r = client.audio.transcriptions.create(model="whisper-1", file=f, language="zh", response_format="json")
+        r = client.audio.transcriptions.create(model="gpt-4o-transcribe", file=f, language="zh", response_format="json")
     heard = r.text
-    a, b = HAN(TEXT), HAN(heard)
+    ca, a = pinyin_seq(TEXT)
+    cb, b = pinyin_seq(heard)
     sm = difflib.SequenceMatcher(None, a, b, autojunk=False)
     matched = sum(m.size for m in sm.get_matching_blocks())
     diffs = []
     for op, i1, i2, j1, j2 in sm.get_opcodes():
         if op != "equal" and len(diffs) < 12:
-            diffs.append(f"{''.join(a[i1:i2]) or '∅'}→{''.join(b[j1:j2]) or '∅'}")
+            diffs.append(f"{''.join(ca[i1:i2]) or '∅'}({' '.join(a[i1:i2])})→{''.join(cb[j1:j2]) or '∅'}({' '.join(b[j1:j2])})")
     return {"faithful": round(matched / len(a), 3), "extra": round(max(0, len(b) - matched) / len(a), 3),
             "heard": heard, "diffs": diffs}
+
+
+JUDGE = """你是资深的中文纪录片配音导演。下面是一段中文历史纪录片旁白的试音，原稿如下：
+「{text}」
+请认真听音频，从以下方面打分（1～10 分，10 分最好），只输出一个 JSON 对象，不要输出其他文字：
+{{"mandarin": 普通话标准度（声调、字音是否准确）,
+ "accent": 外国口音或翻译腔的程度（10 = 完全没有，1 = 很重）,
+ "natural": 音色是否自然、不怪异、不机械,
+ "rhythm": 节奏、停顿、语速是否得当,
+ "fit": 是否适合庄重的历史纪录片旁白,
+ "misread": ["读错或读得含糊的字词，最多 8 个，没有就给空数组"],
+ "comment": "一句话评价，30 字以内"}}"""
+
+
+def judge(client, path):
+    import base64
+    data = base64.b64encode(path.read_bytes()).decode()
+    r = client.chat.completions.create(
+        model="gpt-audio-1.5", modalities=["text"],
+        messages=[{"role": "user", "content": [
+            {"type": "text", "text": JUDGE.format(text=TEXT)},
+            {"type": "input_audio", "input_audio": {"data": data, "format": "mp3"}}]}])
+    txt = r.choices[0].message.content or ""
+    m = re.search(r"\{.*\}", txt, re.S)
+    j = json.loads(m.group(0))
+    keys = ["mandarin", "accent", "natural", "rhythm", "fit"]
+    j["avg"] = round(sum(float(j[k]) for k in keys) / len(keys), 1)
+    return j
 
 
 def main():
@@ -113,6 +159,12 @@ def main():
             tts.normalize(path)          # 试听前统一响度，避免“声音大就显得好”
             res["rate"] = round(len(HAN(TEXT)) / (res["duration"] / 60)) if res["duration"] else None
             res.update(fidelity(client, path))
+            try:
+                res["judge"] = judge(client, path)
+                log(f"   AI 听感：{res['judge']}")
+            except Exception as e:
+                res["judge_error"] = tts.redact(f"{type(e).__name__}: {e}")[:300]
+                log("   AI 听感失败：", res["judge_error"])
             log(f"   忠实度 {res['faithful']:.1%}  多出 {res['extra']:.1%}  时长 {res['duration']}s  语速 {res['rate']}字/分  停顿 {res['pauses']}  响度 {res['lufs']} LUFS")
             if res["diffs"]:
                 log("   差异：", "；".join(res["diffs"]))
@@ -125,7 +177,12 @@ def main():
     ok = [r for r in results if "error" not in r]
     # 客观初筛：忠实度 ≥ 97%、没有擅自加话、语速在 190～280 之间
     for r in ok:
-        r["pass"] = r["faithful"] >= 0.97 and r["extra"] <= 0.02 and 190 <= (r["rate"] or 0) <= 280
+        jg = r.get("judge") or {}
+        r["pass"] = (r["faithful"] >= 0.96 and r["extra"] <= 0.04 and 170 <= (r["rate"] or 0) <= 270
+                     and float(jg.get("accent", 0)) >= 7 and float(jg.get("mandarin", 0)) >= 7)
+        # 综合分：AI 听感均分（满分 10）占 60%，读音忠实度占 40%
+        r["score"] = round(0.6 * float(jg.get("avg", 0)) + 0.4 * 10 * r["faithful"], 2)
+    results.sort(key=lambda r: -(r.get("score") or -1))
     report = {"text": TEXT, "parts": PARTS, "instructions": CFG["instructions"],
               "generated": time.strftime("%Y-%m-%d %H:%M UTC", time.gmtime()), "results": results}
     (ROOT / "data").mkdir(exist_ok=True)
@@ -141,12 +198,16 @@ def write_page(rep):
         if "error" in r:
             rows.append(f"<tr class='bad'><td><b>{e(r['voice'])}</b><small>{e(r['model'])}</small></td><td colspan='5'>生成失败：{e(r['error'][:160])}</td></tr>")
             continue
-        tag = "<span class='ok'>客观指标通过</span>" if r.get("pass") else "<span class='warn'>有问题，见差异</span>"
+        tag = "<span class='ok'>各项通过</span>" if r.get("pass") else "<span class='warn'>有短板，见下方</span>"
+        jg = r.get("judge") or {}
+        jtxt = (f"{jg.get('avg')}<small>普通话 {jg.get('mandarin')} · 无口音 {jg.get('accent')} · 自然 {jg.get('natural')} · 节奏 {jg.get('rhythm')} · 适配 {jg.get('fit')}</small><small>{e(str(jg.get('comment','')))}</small>"
+                if jg else f"—<small>{e(r.get('judge_error',''))}</small>")
+        mis = "、".join(map(str, jg.get("misread", []) or [])) if jg else ""
         rows.append(f"""<tr><td><b>{e(r['voice'])}</b><small>{e(r['model'])}</small><small>{e(r['note'])}</small>{tag}</td>
 <td><audio controls preload="none" src="voices/{e(r['id'])}.mp3"></audio></td>
-<td>{r['faithful']:.1%}<small>多出 {r['extra']:.1%}</small></td><td>{r['rate']}<small>字/分</small></td>
-<td>{r['pauses']}<small>最长 {r['longest_pause']}s</small></td><td>{r['lufs']}<small>LUFS</small></td></tr>
-<tr class='df'><td colspan='6'>识别差异：{e('；'.join(r['diffs']) or '无')}</td></tr>""")
+<td>{jtxt}</td><td>{r['faithful']:.1%}<small>多出 {r['extra']:.1%}</small></td><td>{r['rate']}<small>字/分</small></td>
+<td>{r['pauses']}<small>最长 {r['longest_pause']}s</small></td></tr>
+<tr class='df'><td colspan='6'>综合 {r.get('score')} 分 · AI 听出的问题字：{e(mis or '无')} · 拼音比对差异：{e('；'.join(r['diffs']) or '无')}</td></tr>""")
     page = f"""<!DOCTYPE html><html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>配音试音 · 明朝兴衰图鉴</title><style>
 @font-face{{font-family:"Ming Serif";src:url(fonts/ming-serif-500.woff) format("woff");font-weight:400 500}}
@@ -156,20 +217,21 @@ main{{max-width:1080px;margin:0 auto;padding:28px 18px 60px}}h1{{margin:0;font-s
 p,li{{color:#d9c8aa;font-size:15px}}.txt{{background:#2a201b;border-left:3px solid #c9a25a;padding:10px 14px;font-size:15px}}
 table{{width:100%;border-collapse:collapse;margin-top:8px}}td{{border-top:1px solid #4a3a30;padding:10px 8px;vertical-align:middle;font-size:15px}}
 td small{{display:block;color:#b9a88f;font-size:12.5px}}td b{{font-size:18px}}audio{{width:100%;min-width:220px}}
-tr.df td{{border-top:0;padding-top:0;color:#8f7f6a;font-size:13px}}tr.bad td{{color:#e08b7d}}
+tr.hd td{{color:#c9a25a;font-size:13px}}tr.df td{{border-top:0;padding-top:0;color:#8f7f6a;font-size:13px}}tr.bad td{{color:#e08b7d}}
 .ok,.warn{{display:inline-block;margin-top:4px;font-size:12px;padding:0 8px;border-radius:2px}}.ok{{background:#2f4a2a;color:#cfe8c2}}.warn{{background:#5a1f18;color:#f2c9b8}}
 @media(max-width:700px){{table,tbody,tr,td{{display:block}}td{{border:0;padding:4px 0}}tr{{border-top:1px solid #4a3a30;padding:10px 0}}tr.df{{border:0}}}}
 a{{color:#c9a25a}}</style></head><body><main>
 <h1>配音试音</h1><p>同一段旁白，用不同音色各读一遍。请戴耳机听，挑一个最像纪录片旁白、听着最舒服的。生成时间：{e(rep['generated'])}</p>
 <h2>试读的文字</h2><div class="txt">{''.join(f'<p>{e(x)}</p>' for x in rep['parts'])}</div>
 <h2>朗读要求</h2><div class="txt"><p>{e(rep['instructions'])}</p></div>
-<h2>候选音色</h2><table>{''.join(rows)}</table>
+<h2>候选音色（按综合分排序）</h2><table><tr class="hd"><td>音色</td><td>试听</td><td>AI 听感</td><td>读音忠实度</td><td>语速</td><td>停顿</td></tr>{''.join(rows)}</table>
 <h2>指标怎么看</h2><ul>
-<li><b>忠实度</b>：把音频用语音识别转回文字，再和原稿逐字比对。低于 97% 通常说明有读错、漏读的字，看下面的“识别差异”就知道错在哪（识别本身也可能出错，比如把数字写成阿拉伯数字，这类不算读错）。</li>
+<li><b>AI 听感</b>：让能“听”音频的模型 gpt-audio-1.5 扮演配音导演，按普通话标准度、有无外国口音、音色是否自然、节奏、是否适合纪录片打分。它是参考，最终以你的耳朵为准。</li>
+<li><b>读音忠实度</b>：用 gpt-4o-transcribe 把音频转回文字，转成拼音后和原稿逐字比对（比拼音是为了不把识别时写成同音字、繁体字算作读错）。低于 96% 通常有读错或漏读，看下方“拼音比对差异”。</li>
 <li><b>多出</b>：转写比原稿多出的字。实时模型偶尔会擅自加话，这一项高就不能用。</li>
 <li><b>语速</b>：每分钟读多少个汉字。纪录片旁白一般在 200～260。</li>
 <li><b>停顿</b>：0.35 秒以上的停顿次数，太少显得赶，太多显得拖。</li>
-<li><b>响度</b>：原始音频的响度。试听文件和正式配音都已统一调到 -16 LUFS，所以听起来音量一致，不会因为声音大而显得更好。</li></ul>
+<li><b>音量</b>：试听文件和正式配音都统一调到 -16 LUFS，不会因为声音大而显得更好。</li></ul>
 <p><a href="./">← 回到明朝兴衰图鉴</a></p></main></body></html>"""
     (ROOT / "web" / "voices.html").write_text(page, encoding="utf-8")
 
