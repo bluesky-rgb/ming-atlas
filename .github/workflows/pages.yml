@@ -3,7 +3,7 @@ name: 发布网页
 on:
   push:
     branches: [main]
-    paths: ["web/**", "geo.py", "data/**", ".github/workflows/pages.yml"]
+    paths: ["web/**", "qing/**", "portal/**", "geo.py", "data/**", ".github/workflows/pages.yml"]
   workflow_dispatch:
 
 permissions:
@@ -25,20 +25,24 @@ jobs:
         run: |
           pip install numpy
           python web/build.py
-          mkdir -p _site
-          cp web/index.html web/cover.jpg web/icon.png _site/
-          cp -r web/fonts _site/
-          mkdir -p _site/img/emperors && cp web/img/emperors/*_face.jpg _site/img/emperors/
+          # 站点结构：/ 朝代入口，/ming/ 明朝，/qing/ 清朝（各朝代同级）
+          mkdir -p _site/ming
+          cp web/index.html web/cover.jpg web/icon.png _site/ming/
+          cp -r web/fonts _site/ming/
+          mkdir -p _site/ming/img/emperors && cp web/img/emperors/*_face.jpg _site/ming/img/emperors/
+          cp -r qing _site/qing
+          cp portal/index.html portal/cover.jpg portal/icon.png _site/
+          cp -r portal/fonts _site/fonts
           touch _site/.nojekyll
       - name: 附上试音页（如果有）
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
-          if [ -f web/voices.html ]; then cp web/voices.html _site/; gh release download voice-samples -D _site/voices --clobber || true; fi
+          if [ -f web/voices.html ]; then cp web/voices.html _site/ming/; gh release download voice-samples -D _site/ming/voices --clobber || true; fi
       - name: 附上配音（如果已经生成）
         env:
           GH_TOKEN: ${{ github.token }}
-        run: gh release download audio -D _site/audio --clobber || echo "还没有配音，网页用浏览器朗读"
+        run: gh release download audio -D _site/ming/audio --clobber || echo "还没有配音，网页用浏览器朗读"
       - name: 推送到 gh-pages 分支
         uses: peaceiris/actions-gh-pages@v4
         with:
