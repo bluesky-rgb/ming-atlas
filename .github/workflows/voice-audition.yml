@@ -39,19 +39,18 @@ jobs:
             pip install -q openai websockets
             python -c "import openai, websockets; print('openai', openai.__version__, 'websockets', websockets.__version__)"
             python tools/voice_audition.py
+            ls -la out/voices || true
             gh release view voice-samples >/dev/null 2>&1 || gh release create voice-samples --title "配音试音" --notes "各候选音色的试音音频，由“配音试音”流程生成。"
             gh release upload voice-samples out/voices/*.mp3 --clobber
           } 2>&1 | tee data/voice_audition_run.log
-      - name: 提交试音报告
+      - name: 把日志和结果推到 voice-report 分支（不动 main）
         if: always()
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          if grep -q 'sk-' data/voice_audition_run.log 2>/dev/null; then : > data/voice_audition_run.log; fi  # 双保险：日志里出现疑似密钥就清空
-          git add -f data/voice_audition_run.log; git add data/voice_report.json data/voice_audition.log web/voices.html 2>/dev/null || true
-          git diff --cached --quiet && exit 0
-          git commit -m "配音试音报告（自动）"
-          git pull --rebase -q && git push
-      - name: 重新发布网页
-        if: success()
-        run: gh workflow run pages.yml
+          if grep -q 'sk-' data/voice_audition_run.log 2>/dev/null; then echo "日志含疑似密钥，已清空" > data/voice_audition_run.log; fi
+          git checkout -B voice-report
+          git add -f data/voice_audition_run.log
+          for f in data/voice_report.json data/voice_audition.log web/voices.html; do if [ -f "$f" ]; then git add -f "$f"; fi; done
+          git commit -q --allow-empty -m "配音试音结果（自动，run ${{ github.run_id }}）"
+          git push -f origin voice-report
