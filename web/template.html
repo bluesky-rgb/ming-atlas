@@ -147,7 +147,7 @@ button,select{font:inherit;color:inherit}
 .emp li:hover{background:#3a2a22}.emp li.on{background:#5a1f18;border-left-color:var(--gold)}
 .emp .nh{font-weight:900;font-size:18px;color:var(--gold);letter-spacing:.05em}.emp b{font-size:15.5px}.emp b i{font-style:normal;font-weight:400;color:var(--dim);font-size:13px;margin-left:6px}
 .emp .vd{grid-column:2/4;margin-top:-2px;padding-left:9px;border-left:2px solid rgba(201,162,90,.7);font-size:13.5px;line-height:1.7;color:#eadcc2}
-.emp small{display:block;color:#cdb99a;font-size:13px;margin-top:2px;line-height:1.5}.emp .yr{color:var(--dim);font-size:13px;white-space:nowrap;text-align:right}
+.emp small{display:block;color:#cdb99a;font-size:13px;margin-top:2px;line-height:1.5}.emp .yr{color:var(--dim);font-size:13px;white-space:nowrap;text-align:right}.emp .yr em{display:block;font-style:normal;color:var(--gold);font-weight:700;font-size:13.5px;margin-top:2px}
 .rf h4{margin:2px 0 6px;color:var(--gold);font-size:14px;letter-spacing:.15em}
 .rf dl{margin:0 0 18px}.rf dt{font-weight:700;font-size:15px;margin-top:12px}.rf dd{margin:4px 0 0;font-size:14px;line-height:1.8;color:#d9c8aa}
 .rf ul{list-style:none;padding:0;margin:0 0 16px;border-top:1px solid var(--line)}.rf li{padding:8px 2px;border-bottom:1px solid rgba(74,58,48,.6);font-size:14.5px}.rf li span{display:block;color:var(--dim);font-size:13px;margin-top:2px}
@@ -335,8 +335,8 @@ $('tabs').addEventListener('click', e => {
   document.querySelectorAll('.side .pane').forEach(p => p.classList.toggle('on', p.id === 'p-' + b.dataset.t));
 });
 // 世系
-$('emp').innerHTML = EMP.map(([nh, name, miao, a, b, rel, vd], i) =>
-  `<li data-i="${i}"><span class="nh">${nh}</span><span><b>${name}<i>明${miao}</i></b><small>${esc(rel)}</small></span><span class="yr">${a === b ? a : a + '—' + b}</span>${vd ? `<span class="vd">${esc(vd)}</span>` : ''}</li>`).join('');
+$('emp').innerHTML = EMP.map(([nh, name, miao, a, b, rel, vd, len], i) =>
+  `<li data-i="${i}"><span class="nh">${nh}</span><span><b>${name}<i>明${miao}</i></b><small>${esc(rel)}</small></span><span class="yr">${a === b ? a : a + '—' + b}${len ? `<em>${esc(len)}</em>` : ''}</span>${vd ? `<span class="vd">${esc(vd)}</span>` : ''}</li>`).join('');
 $('emp').addEventListener('click', e => {
   const li = e.target.closest('li'); if (!li) return; const [, , , a, b] = EMP[+li.dataset.i];
   let k = SEGS.findIndex(s => s.y >= a && s.y < b + 1); if (k < 0) k = SEGS.findIndex(s => s.y >= a); if (k >= 0) jump(k);
