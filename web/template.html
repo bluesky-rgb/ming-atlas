@@ -67,24 +67,26 @@ button,select{font:inherit;color:inherit}
 .mapwrap{position:relative;min-height:0;background:#cfd0c2}
 #map{position:absolute;inset:0;width:100%;height:100%;display:block}
 .sub{position:absolute;left:50%;bottom:18px;transform:translateX(-50%);width:min(92%,980px);background:rgba(29,22,19,.88);border:1px solid var(--line);padding:12px 22px;font-size:19px;line-height:1.65;text-align:center;border-radius:3px}
-.lyr{position:absolute;left:0;right:0;bottom:0;height:min(40%,290px);display:none;z-index:3;pointer-events:none;background:linear-gradient(to top,rgba(29,22,19,.95) 0%,rgba(29,22,19,.88) 55%,rgba(29,22,19,.55) 82%,rgba(29,22,19,0) 100%)}
+.lyr{position:absolute;left:0;right:0;bottom:0;height:min(40%,290px);display:none;z-index:3;pointer-events:none;background:linear-gradient(to top,rgba(29,22,19,.97) 0%,rgba(29,22,19,.93) 60%,rgba(29,22,19,.8) 85%,rgba(29,22,19,.45) 100%);-webkit-backdrop-filter:blur(6px);backdrop-filter:blur(6px)}
 .lyrOn .lyr{display:block}.lyrOn .sub{display:none}
 .lyr .sc{position:absolute;inset:0;overflow-y:auto;scrollbar-width:none;pointer-events:auto;-webkit-mask-image:linear-gradient(to bottom,transparent 0,#000 30%,#000 82%,transparent 100%);mask-image:linear-gradient(to bottom,transparent 0,#000 30%,#000 82%,transparent 100%);overscroll-behavior:contain}
 .lyr .sc::-webkit-scrollbar{display:none}.lyr .pad{height:50%}
-.lyr p{margin:0 auto;width:min(90%,880px);text-align:center;font-size:17px;line-height:1.6;padding:5px 0;color:rgba(239,228,207,.4);cursor:pointer;transition:color .35s,transform .35s;transform-origin:50% 50%}
+.lyr p{margin:0 auto;width:min(90%,880px);text-align:center;font-size:17px;line-height:1.6;padding:5px 0;color:rgba(239,228,207,.66);cursor:pointer;transition:color .35s,transform .35s;transform-origin:50% 50%}
 .lyr p:hover{color:rgba(239,228,207,.72)}
-.lyr p.on{transform:scale(1.12);font-weight:700;color:rgba(246,231,200,.5)}.lyr p.on .r{color:#ffe7b0;text-shadow:0 0 12px rgba(201,162,90,.55)}
-.lyr p.past{color:rgba(239,228,207,.32)}
+.lyr p.on{transform:scale(1.12);font-weight:700;color:rgba(246,231,200,.72)}.lyr p.on .r{color:#ffe7b0;text-shadow:0 0 12px rgba(201,162,90,.55)}
+.lyr p.past{color:rgba(239,228,207,.52)}
 .lyr h5{margin:16px auto 4px;text-align:center;color:var(--gold);font-size:13px;font-weight:700;letter-spacing:.22em;opacity:.85}
 .lyr h5 small{color:var(--dim);font-weight:400;letter-spacing:.05em;margin-left:8px}
 .lyr .back{position:absolute;right:14px;bottom:12px;pointer-events:auto;background:rgba(29,22,19,.9);border:1px solid var(--gold);color:var(--gold);font-size:13px;padding:6px 12px;border-radius:14px;cursor:pointer;display:none;z-index:2}
 .lyr .back.on{display:block}
 #lbtn[aria-pressed=true]{background:var(--gold);border-color:var(--gold);color:var(--ink);font-weight:700}
 @media(max-width:860px){.lyr{height:44%}.lyr p{font-size:14.5px;padding:3px 0;width:92%}.lyr p.on{transform:none;font-size:15.5px}.lyr h5{font-size:12px;margin-top:10px}}
-.sub .r{color:#f6e7c8}.sub .u{color:#8f7f6a}
+.sub .r{color:#f6e7c8}.sub .u{color:#b9a88c}
 .legend{margin-top:16px;border-top:1px solid var(--line);padding-top:12px;font-size:13px;display:grid;grid-template-columns:1fr 1fr;gap:6px 12px;color:var(--dim)}
 .legend i{display:inline-block;width:18px;height:0;border-top:3px solid;vertical-align:middle;margin-right:6px}
 .legend i.f{height:10px;border:0}
+.legend i.cap{width:16px;height:16px;border:0;background:#a8281e;color:#f3e8d2;font-style:normal;font-size:11px;font-weight:900;line-height:16px;text-align:center;box-shadow:inset 0 0 0 1.5px #f3e8d2}
+.legend i.wall{border-top:3px solid #2a1f19;height:4px;background:repeating-linear-gradient(90deg,#2a1f19 0 2px,transparent 2px 6px)}
 .mcard{position:absolute;right:16px;top:16px;background:#f3e8d2;color:#2a1f19;border:2px solid #2a1f19;padding:10px 18px 12px;box-shadow:0 0 0 4px #f3e8d2,0 0 0 5px #2a1f19;opacity:0;transform:translateY(-6px);transition:.4s}
 .mcard.on{opacity:1;transform:none}.mcard b{display:block;color:var(--red);font-size:26px;font-weight:900}.mcard span{font-size:15px}
 .who{position:absolute;left:16px;top:16px;display:flex;gap:12px;align-items:center;background:rgba(29,22,19,.9);border:1px solid var(--gold);padding:10px 16px 10px 10px;opacity:0;transform:translateX(-8px);transition:.45s;max-width:min(360px,70%)}
@@ -133,12 +135,12 @@ button,select{font:inherit;color:inherit}
 .backcam.on{display:block}.zoombtns{position:absolute;right:14px;bottom:150px;display:flex;flex-direction:column;gap:4px;z-index:2}
 .zoombtns button{width:32px;height:32px;border:1px solid rgba(42,31,25,.5);background:rgba(243,232,210,.92);color:#2a1f19;font:900 18px/1 inherit;font-family:inherit;cursor:pointer;border-radius:3px}
 #map{touch-action:none;cursor:grab}#map.drag{cursor:grabbing}
-@media(max-width:600px){.mini{left:auto;right:8px;width:118px;height:84px}.zoombtns{right:134px;bottom:calc(33% + 8px)}#zin,#zout{display:none}.backcam{top:6px;padding:5px 12px;font-size:12.5px}}
+@media(max-width:600px){.mini{left:auto;right:8px;width:118px;height:84px}.zoombtns{right:134px;bottom:calc(33% + 8px)}#zin,#zout{width:30px;height:30px;font-size:16px}.backcam{top:6px;padding:5px 12px;font-size:12.5px}}
 .scsbox{position:absolute;right:14px;bottom:150px;width:132px;height:152px;border:1.5px solid #2a1f19;box-shadow:0 4px 14px rgba(0,0,0,.25);z-index:2;display:none;pointer-events:none}
 .scsbox.on{display:block}.scsbox canvas{width:100%;height:100%;display:block}
 @media(max-width:600px){.scsbox{right:8px;bottom:calc(33% + 8px);width:96px;height:111px}}
 .maplegend{position:absolute;left:16px;bottom:300px;background:rgba(243,232,210,.94);border:1px solid rgba(42,31,25,.5);padding:6px 10px 7px;font-size:12.5px;line-height:1.7;color:#2a1f19;z-index:2;opacity:0;transition:opacity .4s;pointer-events:none;box-shadow:0 3px 10px rgba(0,0,0,.18)}
-.maplegend.on{opacity:1}.maplegend b{display:block;color:#a8281e;font-size:13px;letter-spacing:.06em}.maplegend i{display:inline-block;width:18px;height:10px;margin-right:6px;vertical-align:-1px;border:1px solid rgba(0,0,0,.25)}
+.maplegend.on{opacity:1}.introOn .maplegend.on,.introOn .prevcap.on{opacity:0!important}.maplegend b{display:block;color:#a8281e;font-size:13px;letter-spacing:.06em}.maplegend i{display:inline-block;width:18px;height:10px;margin-right:6px;vertical-align:-1px;border:1px solid rgba(0,0,0,.25)}
 .maplegend i.ln2{height:0;border:0;border-top:2.5px dashed #1f6f7a;vertical-align:3px}.maplegend small{display:block;color:#6b5a48;font-size:11px;line-height:1.4}
 .zoombtns button.on{background:#1f6f7a;color:#fff;border-color:#1f6f7a}#modbtn{font-size:15px}
 .maplegend .it{display:grid;grid-template-columns:auto auto;column-gap:14px}.maplegend .it span{white-space:nowrap}
@@ -181,11 +183,11 @@ button,select{font:inherit;color:inherit}
 .chead h2{margin:0;font-size:30px;font-weight:900;line-height:1.15;letter-spacing:.06em}.chead p{margin:2px 0 0;color:var(--gold);font-size:15px;font-weight:700}
 .sum{font-size:15.5px;line-height:1.8;color:#e6d8bd;margin:0 0 14px}
 .actl{color:var(--gold);font-size:13px;font-weight:700;letter-spacing:.12em;margin-bottom:6px}
-.curve{position:relative;height:118px;margin:0 0 16px;background:#231a16;border:1px solid var(--line)}.curve svg{position:absolute;inset:0;width:100%;height:100%}
+.curve{position:relative;height:118px;margin:0 0 20px;background:#231a16;border:1px solid var(--line)}.curve svg{position:absolute;inset:0;width:100%;height:100%}
 .curve .cap{position:absolute;left:8px;top:4px;font-size:12px;color:var(--dim)}
 .link{margin-top:14px;background:#33241d;border-left:3px solid var(--gold);padding:10px 12px;font-size:14.5px;line-height:1.75;color:#eadcc2}
 .link b{color:var(--gold)}.link .nx{display:block;margin-top:6px;color:var(--gold);font-weight:700;cursor:pointer}
-.tabs{display:flex;margin:0 0 14px;border-bottom:1px solid var(--line)}
+.tabs{display:flex;margin:-20px 0 14px;padding-top:20px;border-bottom:1px solid var(--line);position:sticky;top:-20px;z-index:3;background:var(--ink2)}
 .tabs button{flex:1;background:none;border:0;border-bottom:2px solid transparent;color:var(--dim);font:inherit;font-size:15px;font-weight:700;letter-spacing:.2em;padding:8px 0;min-height:42px;cursor:pointer}
 .tabs button.on{color:var(--paper);border-bottom-color:var(--gold)}.tabs button:focus-visible{outline:2px solid var(--gold);outline-offset:-2px}
 .pane{display:none}.pane.on{display:block}
@@ -219,12 +221,7 @@ button,select{font:inherit;color:inherit}
     <p class="sum" id="csum"></p>
     <ul class="evs" id="evs"></ul>
     <div class="link" id="link"></div>
-    <div class="legend" id="legend">
-      <span><i class="f" style="background:rgba(214,150,80,.55)"></i>明朝疆域</span><span><i style="border-color:#b3261e"></i>明军行军</span>
-      <span><i class="f" style="background:rgba(70,96,120,.45)"></i>后金 / 清</span><span><i style="border-color:#3f5f7a"></i>北方 / 后金军</span>
-      <span><i style="border-color:#d06a24"></i>起义军</span><span><i style="border-color:#b3261e;border-top-style:dashed"></i>航线</span>
-      <span><i style="border-color:#7a6aa8"></i>日军</span><span><i style="border-color:#9aa0a8;border-top-style:dotted"></i>白银流向</span>
-    </div>
+    <div class="legend" id="legend"></div>
     </div>
     <div class="pane" id="p-em"><p class="emhint">明朝十六帝 · 十七个年号 · 一句话功过　点击跳到对应时期</p><ol class="emp" id="emp"></ol></div>
     <div class="pane rf" id="p-rf"></div>
@@ -241,17 +238,21 @@ button,select{font:inherit;color:inherit}
 .cbar select{background:#2d221d;border:1px solid var(--line);min-height:44px;padding:0 8px;border-radius:3px}
 .time{font-variant-numeric:tabular-nums;color:var(--dim);white-space:nowrap;font-size:15px}
 .pop{position:absolute;right:14px;bottom:70px;width:min(420px,94vw);background:var(--ink);border:1px solid var(--gold);padding:16px 18px;z-index:9;display:none;font-size:15px}
-.pop.on{display:block}.pop h3{margin:0 0 8px;font-size:18px}.pop label{display:flex;gap:8px;align-items:center;margin:6px 0;cursor:pointer}
+.pop.on{display:block}.popx{position:absolute;right:6px;top:4px;background:none;border:0;color:var(--dim);font-size:22px;min-width:40px;min-height:40px;cursor:pointer}.popx:hover{color:var(--paper)}.pop h3{margin:0 0 8px;font-size:18px}.pop label{display:flex;gap:8px;align-items:center;margin:6px 0;cursor:pointer}
 .pop .hint{color:var(--dim);font-size:13.5px;margin:6px 0}.pop code{background:#3a2a22;padding:1px 5px;font-size:13px}
 .pop select,.pop input[type=file]{width:100%;margin:4px 0 8px;background:#2d221d;border:1px solid var(--line);padding:8px;border-radius:3px;font-size:14px}
 @media(max-width:860px){
   .top{grid-template-columns:1fr auto;gap:8px 12px;padding:8px 12px}.era{grid-column:1/-1;order:3;height:28px}.brand h1{font-size:19px}.seal{width:36px;height:36px;font-size:20px}
   .mid{grid-template-columns:1fr;grid-template-rows:minmax(0,1fr) 34%}.side{border-left:0;border-top:1px solid var(--line);padding:12px 14px}
-  .chead h2{font-size:22px}.cnum{min-width:44px;height:44px;font-size:20px}.legend{display:none}
-  .sub{font-size:14px;line-height:1.55;padding:6px 10px;bottom:6px;width:96%}.cbar{gap:6px;padding:6px 8px}.time{display:none}
+  .tabs{margin-top:-12px;padding-top:12px;top:-12px}.curve{margin-bottom:12px}
+  .chead h2{font-size:22px}.cnum{min-width:44px;height:44px;font-size:20px}
+  .sub{font-size:14px;line-height:1.55;padding:6px 10px;bottom:6px;width:96%}.cbar{gap:6px;padding:6px 8px;flex-wrap:wrap}.time{font-size:12.5px;margin-left:auto}
+  .chips{order:9;flex:1 0 100%;padding:0 2px;-webkit-mask-image:linear-gradient(90deg,transparent 0,#000 18px,#000 calc(100% - 18px),transparent 100%);mask-image:linear-gradient(90deg,transparent 0,#000 18px,#000 calc(100% - 18px),transparent 100%)}
+  .chips button{min-height:38px}
   .now .yr{display:none}.now b{font-size:28px}.now .reign{font-size:13px;padding:1px 6px}
 }
-@media(max-width:480px){.intro p{white-space:nowrap;font-size:14px}.chips{display:none}.cbar{justify-content:space-between}.brand h1{display:none}.steps{top:8px;right:8px;width:64%;padding:6px 10px}.hasSteps .who{display:none}.steps li{font-size:12px;padding:2px 0}.steps h4{font-size:13px;margin-bottom:2px}.who{transform:scale(.85);transform-origin:0 0;left:8px;top:8px}.who.on{transform:scale(.85)}.mcard{right:8px;top:8px;transform:scale(.85);transform-origin:100% 0}.intro h3{font-size:30px}.curve{height:92px}
+@media(max-width:380px){.time{display:none}}
+@media(max-width:480px){.intro p{white-space:nowrap;font-size:14px}.brand h1{display:none}.steps{top:8px;right:8px;width:64%;padding:6px 10px}.hasSteps .who{display:none}.steps li{font-size:12px;padding:2px 0}.steps h4{font-size:13px;margin-bottom:2px}.who{transform:scale(.85);transform-origin:0 0;left:8px;top:8px}.who.on{transform:scale(.85)}.mcard{right:8px;top:8px;transform:scale(.85);transform-origin:100% 0}.intro h3{font-size:30px}.curve{height:92px}
 }
 </style>
 <div class="seek" id="seek" title="点击跳转"></div>
@@ -263,8 +264,9 @@ button,select{font:inherit;color:inherit}
   <span class="time" id="time">0:00 / 0:00</span>
 </footer>
 <div class="gloss" id="gloss" role="dialog" aria-live="polite"><button id="glx" aria-label="关闭">×</button><b></b><p></p></div>
-<div class="pop" id="pop">
-  <h3>配音来源</h3>
+<div class="pop" id="pop" role="dialog" aria-modal="false" aria-labelledby="poph">
+  <button class="popx" id="popx" aria-label="关闭">×</button>
+  <h3 id="poph">配音来源</h3>
   <label><input type="radio" name="vm" value="tts" checked> 浏览器朗读</label>
   <select id="voices"></select>
   <label><input type="radio" name="vm" value="files"> 导入配音文件（OpenAI 生成的 mp3）</label>
@@ -378,7 +380,7 @@ document.addEventListener('pointerdown', e => {
   if (!e.target.closest('#gloss')) hideGloss();
 }, true);
 $('glx').onclick = hideGloss;
-document.addEventListener('keydown', e => { if (e.key === 'Escape') hideGloss(); });
+document.addEventListener('keydown', e => { if (e.key === 'Escape') { hideGloss(); if ($('pop').classList.contains('on')) { popSet(false); $('vbtn').focus(); } } });
 // 标签页
 $('tabs').addEventListener('click', e => {
   const b = e.target.closest('button'); if (!b) return;
@@ -411,10 +413,33 @@ function showChapter(ci) {
   $('link').innerHTML = `<b>承上启下</b>　${esc(c.link || '')}` + (c.next ? `<span class="nx" id="nx">下一章 → ${esc(c.next)}</span>` : '');
   if (c.next) $('nx').onclick = () => $('next').onclick();
   $('evs').innerHTML = c.events.map((e, i) => `<li data-e="${i}"><b>${e[0]}</b><span>${e[1]}</span></li>`).join('');
+  { // 图例：只列本章地图上会出现的元素
+    const sg = SEGS.filter(x => x.ci === ci), y1 = Math.max(...sg.map(x => x.y2 || x.y)), ks = new Set(); sg.forEach(x => x.a.forEach(a => { if (a.r) ks.add(a.ship ? 'sea' : a.k === 'silver' ? 'silver' : a.dash ? 'sea' : a.k || 'ming'); }));
+    const it = [[`<i class="f" style="background:rgba(214,150,80,.55)"></i>`, ci === 0 ? '明（朱元璋）疆域' : '明朝疆域'], ['<i class="f" style="background:linear-gradient(90deg,rgba(120,96,160,.5),rgba(70,140,80,.5),rgba(190,110,120,.5))"></i>', '其他势力（各色块）']];
+    if (y1 >= 1616) it.push(['<i class="f" style="background:rgba(70,96,120,.45)"></i>', '后金 / 清']);
+    it.push(['<i class="cap">京</i>', '都城'], ['<i class="wall"></i>', '长城 / 边墙']);
+    if (y1 >= 1411 || sg.some(x => x.a.some(a => a.canal))) it.push(['<i style="border-color:#3f7ea6"></i>', '大运河']);
+    const RK = { ming: ['#b3261e', '', '明军行军'], enemy: ['#3f5f7a', '', '北方 / 后金军'], rebel: ['#d06a24', '', '起义军'], sea: ['#b3261e', 'dashed', '航线'], jp: ['#7a6aa8', '', '日军'], silver: ['#9aa0a8', 'dotted', '白银流向'] };
+    Object.keys(RK).forEach(k => { if (ks.has(k)) it.push([`<i style="border-color:${RK[k][0]}${RK[k][1] ? ';border-top-style:' + RK[k][1] : ''}"></i>`, RK[k][2]]); });
+    if (MODON && GEO.MODERN) it.push(['<i style="border-color:#1f6f7a;border-top-style:dashed"></i>', '今日中国国界']);
+    $('legend').innerHTML = it.map(([i, n]) => `<span>${i}${n}</span>`).join('');
+  }
   document.querySelectorAll('.chips button').forEach((b, i) => { b.classList.toggle('on', i === ci); b.classList.toggle('done', i < ci); });
   document.querySelector(`.chips button[data-c="${ci}"]`).scrollIntoView({ block: 'nearest', inline: 'center', behavior: 'smooth' });
 }
-$('evs').addEventListener('click', e => { const li = e.target.closest('li'); if (!li) return; const s = SEGS.findIndex(x => x.ci === shownCh && x.ev === +li.dataset.e); if (s >= 0) jump(s); });
+// 时间轴节点在旁白里的位置：先找年份，再找事件名，再找事件名里的词
+function evFind(txt, e) { const keys = [e[0].slice(0, 4), e[1], ...e[1].split(/[，、]/)]; for (const k of keys) { if (k && k.length >= 2) { const j = txt.indexOf(k); if (j >= 0) return j; } } return -1; }
+const evOwn = (ci, e) => SEGS.findIndex(x => x.ci === ci && x.ev === e);
+function evTarget(ci, e) {
+  const own = evOwn(ci, e); if (own >= 0) return [own, 0];
+  const ev = STORY.chapters[ci].events[e]; let best = null;
+  SEGS.forEach((x, i) => { if (best || x.ci !== ci) return; const j = evFind(x.text, ev); if (j >= 0) best = [i, j]; });
+  if (!best) return null; const [i, j] = best, T = eng.mode === 'files' && TIMES[SEGS[i].key], d = dur(i);
+  return [i, Math.max(0, (T ? T[Math.min(j, T.length - 1)] : j / (SEGS[i].text.length * 1.04) * d) - .4)];
+}
+function jumpAt(i, sec) { if (!sec) return jump(i); if (!started) begin(); else if (!playing) { playing = true; $('play').textContent = '❚❚'; }
+  const t = performance.now() / 1000; if (i !== cur) startSeg(i, t); yearFrom = SEGS[i].y; el = sec; startSeg(i, t, true); }
+$('evs').addEventListener('click', e => { const li = e.target.closest('li'); if (!li) return; const tg = evTarget(shownCh, +li.dataset.e); if (tg) jumpAt(tg[0], tg[1]); });
 let shownEv = -2;
 function showEvent(ev) { if (ev === shownEv) return; shownEv = ev; document.querySelectorAll('#evs li').forEach((li, i) => li.classList.toggle('on', i === ev)); }
 
@@ -434,7 +459,7 @@ const noise = document.createElement('canvas'); noise.width = noise.height = 256
 let pattern = null, landAll = null;
 let C = { lon: 111.5, lat: 33, span: 30 }, camFrom = { ...C };
 // 投影坐标：x = 经度 × cos32°，y = 纬度；ZM 为每单位像素数，由 camSet() 按当前镜头 C 和画布尺寸算出
-let CX = 0, CY = 0, ZM = 1, nowT = 0;
+let CX = 0, CY = 0, ZM = 1, nowT = 0, shownY = 1351;  // shownY：顶部显示的年份（念到的年份优先）
 const zoomCalc = () => Math.min(H / C.span, W / (C.span * (W > H ? 16 / 9 : 1.2))), zoom = () => ZM;
 function camSet() { CX = C.lon * KX; CY = C.lat; ZM = zoomCalc(); }
 const PJI = (x, y) => [x / KX, y];
@@ -468,7 +493,7 @@ function partial(w, cum, f) {
 }
 function seeded(seed) { let s = seed; return () => (s = (s * 16807) % 2147483647) / 2147483647; }
 
-let LB = [], LN = new Set();  // 本帧已占用的文字框、已标注的地名（全图标识避开它们）
+let LB = [], LN = new Set(), LBev = 0;  // LBev：事件标注在 LB 里的条数（之后是全图地名）  // 本帧已占用的文字框、已标注的地名（全图标识避开它们）
 function label(txt, q, side = 'r', a = 1, big = true, col = '#2a1f19') {
   const x = X(q), y = Yp(q); if (!isFinite(x + y) || x < -80 || x > W + 80 || y < -40 || y > H + 40) return;
   ctx.globalAlpha = a;
@@ -514,8 +539,11 @@ function drawRoute(a, f, t, isCur, thin) {
   if (a.ship && isCur && f < 1) ship(x, y - 10 + Math.sin(t * 3) * 2, .9);
   else if (!a.dash && !sil) { ctx.fillStyle = col; ctx.beginPath(); ctx.moveTo(x + 12 * Math.cos(ang), y + 12 * Math.sin(ang)); ctx.lineTo(x + 13 * Math.cos(ang + 2.5), y + 13 * Math.sin(ang + 2.5)); ctx.lineTo(x + 13 * Math.cos(ang - 2.5), y + 13 * Math.sin(ang - 2.5)); ctx.fill(); }
   if (a.lab && !thin && f > .35) {
-    const mi = Math.floor(a.w.length * Math.min(f, 1) * .5), q = a.w[Math.max(1, mi)], lx = X(q), ly = Yp(q);
-    ctx.font = `700 ${W < 600 ? 12 : 14}px ${FONT()}`; const tw = ctx.measureText(a.lab).width + 14; ctx.globalAlpha = clamp((f - .35) * 4);
+    ctx.font = `700 ${W < 600 ? 12 : 14}px ${FONT()}`; const tw = ctx.measureText(a.lab).width + 14;
+    const spot = k => { const q = a.w[Math.max(1, Math.min(a.w.length - 1, Math.floor(a.w.length * Math.min(f, 1) * k)))], x = X(q), y = Yp(q); return [x, y, [x - tw / 2, y - 23, x + tw / 2, y - 1]]; };
+    const free = b => !LB.some(c => b[0] < c[2] && b[2] > c[0] && b[1] < c[3] && b[3] > c[1]);
+    const [lx, ly, lb] = [.5, .35, .65, .2, .8].map(spot).find(v => free(v[2])) || spot(.5); LB.push(lb);  // 标牌不压地名、不压叉号
+    ctx.globalAlpha = clamp((f - .35) * 4);
     ctx.fillStyle = sil ? '#5d6168' : col; ctx.fillRect(lx - tw / 2, ly - 22, tw, 20); ctx.fillStyle = '#fff'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.fillText(a.lab, lx, ly - 12); ctx.globalAlpha = 1;
   }
   if (a.flow && f >= 1 && !thin) {
@@ -666,7 +694,9 @@ function syncFor(i) {
   fx.forEach(f => { if (f.k === 'quote' || f.k === 'theme') quotes.push({ u: f.u, u2: f.u + (f.dur || 4.5) / d, q: f.text, theme: f.k === 'theme' }); });
   quotes.sort((a, b) => a.u - b.u);
   beats.sort((a, b) => a.u - b.u);
-  return (syncCache = { ck, acts, ments, beats, years, feats, quotes, people, terms, idle, fx, whoStart });
+  // 没有单独一段的时间轴节点：旁白讲到它时右栏高亮跟着移过去
+  const evm = []; STORY.chapters[sg.ci].events.forEach((e, k) => { if (evOwn(sg.ci, k) >= 0) return; const j = evFind(txt, e); if (j >= 0) evm.push({ u: uAt(j), ev: k }); });
+  return (syncCache = { ck, acts, ments, beats, years, feats, quotes, people, terms, idle, fx, whoStart, evm });
 }
 const actD = (a, sy) => { const v = sy && sy.acts.get(a); return v ? v.d : (a.d ?? 0.05); };
 
@@ -696,6 +726,18 @@ function seal(txt, x, y, c, k, age = 0) {  // 印章落下：先放大再压下�
   ctx.fillStyle = '#fff'; ctx.font = `900 ${fs}px ${FONT()}`; ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.fillText(txt, 0, 1); ctx.restore(); ctx.globalAlpha = 1;
 }
 const chipA = (age, start, life = 3.2) => Math.min(1, (age - start) * 3) * (age > start + life ? Math.max(0, 1 - (age - start - life) / .6) : 1);
+// 图示浮层的位置：右上、左上、右下、左下里挑一个最不挡东西的（事件标注、人物卡、图例、小地图等），换位置有迟滞，避免来回跳
+function panelPos(f, cw, ch) {
+  if (f._pos && nowT - f._pt < .6 && f._W === W) return f._pos;
+  const top = W < 600 ? 60 : 90, sb = $('sub'), bot = Math.max(top, (sb && sb.offsetParent ? sb.offsetTop : H) - ch - 12);
+  const cand = [[W - cw - 18, top], [18, top], [W - cw - 18, bot], [18, bot]], cr = cv.getBoundingClientRect(), obs = LB.slice(0, LBev || LB.length);
+  ['who', 'steps', 'mcard', 'termchip', 'prevcap', 'maplegend', 'scsbox', 'quote', 'mini', 'zoombtns'].forEach(id => { const e = $(id); if (!e || (e.classList.contains('on') === false && !['mini', 'zoombtns'].includes(id)) || e.style.visibility === 'hidden' || !e.offsetWidth) return;
+    const r = e.getBoundingClientRect(); obs.push([r.left - cr.left, r.top - cr.top, r.right - cr.left, r.bottom - cr.top]); });
+  const score = ([x, y]) => obs.reduce((a, c) => a + Math.max(0, Math.min(x + cw, c[2]) - Math.max(x, c[0])) * Math.max(0, Math.min(y + ch, c[3]) - Math.max(y, c[1])), 0);
+  let best = cand[0], bs = score(best); cand.forEach(c => { const v = score(c); if (v < bs - 1) { best = c; bs = v; } });
+  if (f._pos && f._W === W && score(f._pos) <= bs * 1.6 + 60) best = f._pos;
+  f._pos = best; f._pt = nowT; f._W = W; return best;
+}
 function drawFx(sy, u, d, t, yr) {
   if (!sy.fx.length) return;
   const flags = {};  // 城市 → 旗色（本段内持续）
@@ -774,7 +816,7 @@ function drawFx(sy, u, d, t, yr) {
     } else if (f.k === 'tree') {  // 人物关系图：父子、兄弟、叔侄
       const dn = f.dur || 8, a0 = Math.min(1, age * 2) * (age > dn ? Math.max(0, 1 - (age - dn) / .8) : 1); if (a0 <= 0) return;
       const fs = W < 600 ? 11.5 : 14, nw = fs * 6.8, nh = fs * 2.1, rh = nh + fs * 1.6, rows = Math.max(...f.nodes.map(n => n[2])) + 1, cols = Math.max(...f.nodes.map(n => n[3])) + 1;
-      const cw = cols * nw + (cols - 1) * fs + 28, chH = rows * rh - fs * 1.6 + (f.title ? fs * 2.1 : 0) + (f.note ? fs * 1.8 : 0) + 22, x0 = W - cw - 18, y0 = W < 600 ? 60 : 90, ty = y0 + 10 + (f.title ? fs * 2.1 : 0);
+      const cw = cols * nw + (cols - 1) * fs + 28, chH = rows * rh - fs * 1.6 + (f.title ? fs * 2.1 : 0) + (f.note ? fs * 1.8 : 0) + 22, [x0, y0] = panelPos(f, cw, chH), ty = y0 + 10 + (f.title ? fs * 2.1 : 0);
       const pos = {}; f.nodes.forEach(([id, , r, c]) => { pos[id] = [x0 + 14 + c * (nw + fs), ty + r * rh]; });
       ctx.globalAlpha = a0; ctx.fillStyle = 'rgba(243,232,210,.97)'; ctx.fillRect(x0, y0, cw, chH); ctx.strokeStyle = '#2a1f19'; ctx.lineWidth = 1.5; ctx.strokeRect(x0, y0, cw, chH);
       ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
@@ -796,7 +838,7 @@ function drawFx(sy, u, d, t, yr) {
     } else if (f.k === 'diagram') {  // 制度图：一层层的方框，划掉的一层表示被废除
       const a0 = Math.min(1, age * 2) * (age > (f.dur || 7) ? Math.max(0, 1 - (age - (f.dur || 7)) / .8) : 1); if (a0 <= 0) return;
       const fs = W < 600 ? 12 : 15, rows = f.rows, bw = fs * 4.2, bh = fs * 1.9, gap = fs * .5, rh = bh + fs * 1.4, maxN = Math.max(...rows.map(r => r.length));
-      const cw = Math.max(maxN * (fs * 2.6 + gap), bw) + 30, ch = rows.length * rh + (f.title ? fs * 2 : 0) + 10, x0 = W - cw - 18, y0 = (W < 600 ? 60 : 90);
+      const cw = Math.max(maxN * (fs * 2.6 + gap), bw) + 30, ch = rows.length * rh + (f.title ? fs * 2 : 0) + 10, [x0, y0] = panelPos(f, cw, ch);
       ctx.globalAlpha = a0; ctx.fillStyle = 'rgba(243,232,210,.96)'; ctx.fillRect(x0, y0, cw, ch); ctx.strokeStyle = '#2a1f19'; ctx.lineWidth = 1.5; ctx.strokeRect(x0, y0, cw, ch);
       ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; let y = y0 + 8;
       if (f.title) { ctx.font = `900 ${fs}px ${FONT()}`; ctx.fillStyle = '#a8281e'; ctx.fillText(f.title, x0 + cw / 2, y + fs * .7); y += fs * 2; }
@@ -864,7 +906,7 @@ function atlasLabels(yr) {
 }
 function legendFrame(yr) {  // 全图图例：只在看得到全国时出现，内容随年份变
   const lg = $('maplegend'), on = C.span >= 22; lg.classList.toggle('on', on); if (!on) return;
-  const y = Math.floor(yr), items = yr < 1368 && !zhuAt(yr) ? [] : [['rgba(214,150,80,.55)', yr < 1368 ? '朱元璋控制区' : yr > 1644.4 ? '明 / 南明' : '明朝疆域']];
+  const y = Math.floor(shownY), items = yr < 1368 && !zhuAt(yr) ? [] : [['rgba(214,150,80,.55)', yr < 1368 ? '朱元璋控制区' : yr > 1644.4 ? '明 / 南明' : '明朝疆域']];
   if (yr >= 1616) items.push(['rgba(70,96,120,.5)', yr < 1636 ? '后金' : '清']);
   const inView = q => { const x = X(q), y = Yp(q); return x > 0 && x < W && y > 0 && y < H; };
   const dc = q => Math.hypot(X(q) - W / 2, Yp(q) - H / 2);  // 主要势力优先，其次离画面中心近的；最多 10 项，免得遮住地图
@@ -941,7 +983,7 @@ function miniFrame(yr) {
   m.strokeStyle = '#a8281e'; m.lineWidth = 2; m.fillStyle = 'rgba(168,40,30,.12)'; m.beginPath(); pts.forEach((q, j) => j ? m.lineTo(q[0], q[1]) : m.moveTo(q[0], q[1])); m.closePath(); m.fill(); m.stroke();
   { const w = Math.hypot(pts[1][0] - pts[0][0], pts[1][1] - pts[0][1]); if (w < 10) { const cx = (pts[0][0] + pts[2][0]) / 2, cy = (pts[0][1] + pts[2][1]) / 2; m.beginPath(); m.arc(cx, cy, 6 + 2 * Math.sin(nowT * 5), 0, 7); m.stroke(); } }
   // 年份、今日国界图例
-  m.font = `900 ${mw < 150 ? 10 : 12}px ${FONT()}`; m.textAlign = 'left'; m.textBaseline = 'top'; m.fillStyle = 'rgba(243,232,210,.9)'; const ys = Math.floor(yr) + ' 年', tw = m.measureText(ys).width;
+  m.font = `900 ${mw < 150 ? 10 : 12}px ${FONT()}`; m.textAlign = 'left'; m.textBaseline = 'top'; m.fillStyle = 'rgba(243,232,210,.9)'; const ys = Math.floor(shownY) + ' 年', tw = m.measureText(ys).width;
   m.fillRect(3, 3, tw + 8, mw < 150 ? 14 : 17); m.fillStyle = '#a8281e'; m.fillText(ys, 7, 5);
   if (MODON && GEO.MODERN && mw >= 150) { m.font = `500 10px ${FONT()}`; m.textBaseline = 'bottom'; m.fillStyle = 'rgba(243,232,210,.85)'; m.fillRect(3, mh - 16, 82, 13); m.strokeStyle = '#1f6f7a'; m.setLineDash([4, 2.5]); m.lineWidth = 1.5;
     m.beginPath(); m.moveTo(6, mh - 9.5); m.lineTo(20, mh - 9.5); m.stroke(); m.setLineDash([]); m.fillStyle = '#1f6f7a'; m.fillText('今日国界', 23, mh - 4); }
@@ -1015,8 +1057,8 @@ function render(now) {
   nowT = t; camSet();
   const yr = s.y2 ? (u < .15 ? yearFrom + (s.y - yearFrom) * ezio(u / .15) : s.y + (s.y2 - s.y) * ezio((u - .15) / .8)) : yearFrom + (s.y - yearFrom) * ezio(u / .15);
   { let sp = null; sy.years.forEach(m => { if (u >= m.u) sp = m.y; });  // 念到的年份
-    setYear(sp ?? yr); miniFrame(yr); if (sp !== lastSpokenY) { lastSpokenY = sp; if (sp) { const el = document.querySelector('.now'); el.classList.remove('tick'); void el.offsetWidth; el.classList.add('tick'); } } }
-  showChapter(s.ci); showEvent(s.ev);
+    shownY = sp ?? yr; setYear(shownY); miniFrame(yr); if (sp !== lastSpokenY) { lastSpokenY = sp; if (sp) { const el = document.querySelector('.now'); el.classList.remove('tick'); void el.offsetWidth; el.classList.add('tick'); } } }
+  showChapter(s.ci); { let ev = s.ev; sy.evm.forEach(m => { if (u >= m.u && m.ev > ev) ev = m.ev; }); showEvent(ev); }
 
   ctx.setTransform(DPR, 0, 0, DPR, 0, 0); LB = []; LN = new Set();
   { // 底图缓存：带一圈边距绘制一次；镜头只是缓慢推近、轻微偏移时，直接平移缩放旧底图，不再重绘
@@ -1059,11 +1101,12 @@ function render(now) {
   if (!chLab.has('北京') && yr >= 1368) label(yr < 1403 ? '北平' : '北京', P['北京'], 'r', .95);
   if (!chLab.has('应天') && yr >= 1356) label(yr < 1421 ? '应天' : '南京', P['应天'], 'r', .95);
   // chapter actions
-  let card = null;
+  let card = null; LBev = 0;
+  s.a.forEach(a => { if (a.x && u >= actD(a, sy)) { const q = pt(a.x); if (q) { const x = X(q), y = Yp(q); LB.push([x - 13, y - 13, x + 13, y + 13]); } } });
   const rng = seeded(7);
   SEGS.forEach((sg, i) => {
     if (sg.ci !== s.ci || i > cur) return;
-    const isCur = i === cur, su = isCur ? u : 1, sd = dur(i), old = i < cur - 1;
+    const isCur = i === cur, su = isCur ? u : 1, sd = dur(i), old = i < cur;  // 本章前面各段：淡化保留，作为铺垫
     sg.a.forEach(a => {
       const dl = isCur ? actD(a, sy) : (a.d ?? 0.05), k = isCur ? clamp((su - dl) * sd / .45) : 1;
       if (su < dl) return;
@@ -1078,7 +1121,7 @@ function render(now) {
         ctx.fillStyle = '#a8281e'; ctx.fillRect(x0, y - 14, w1, 28); ctx.fillStyle = '#1d1613'; ctx.fillRect(x0 + w1, y - 14, 26, 28); ctx.fillStyle = '#3f5f7a'; ctx.fillRect(x0 + w1 + 26, y - 14, w2, 28);
         ctx.fillStyle = '#fff'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.fillText(a.vs[0], x0 + w1 / 2, y + 1); ctx.fillText(a.vs[1], x0 + w1 + 26 + w2 / 2, y + 1); ctx.fillStyle = '#c9a25a'; ctx.fillText('VS', x0 + w1 + 13, y + 1); ctx.globalAlpha = 1; }
       else if (a.b) { if (!isCur) return; const q = pt(a.b), x = X(q), y = Yp(q), age = isCur ? (su - dl) * sd : 9; ctx.strokeStyle = '#a3241a'; ctx.lineWidth = 3.5; const g = ez(age / .35); for (let j = 0; j < 10; j++) { const an = j * Math.PI / 5 + .3; ctx.beginPath(); ctx.moveTo(x + 10 * Math.cos(an), y + 10 * Math.sin(an)); ctx.lineTo(x + (10 + 22 * g) * Math.cos(an), y + (10 + 22 * g) * Math.sin(an)); ctx.stroke(); } if (age < 1.4) { ctx.globalAlpha = 1 - age / 1.4; ctx.beginPath(); ctx.arc(x, y, 14 + 70 * age / 1.4, 0, 7); ctx.stroke(); ctx.globalAlpha = 1; } }
-      else if (a.x) { if (old) return; const q = pt(a.x), x = X(q), y = Yp(q), z = 11 * (1.6 - .6 * k); ctx.globalAlpha = k; ctx.strokeStyle = '#5e130d'; ctx.lineWidth = 5; ctx.beginPath(); ctx.moveTo(x - z, y - z); ctx.lineTo(x + z, y + z); ctx.moveTo(x - z, y + z); ctx.lineTo(x + z, y - z); ctx.stroke(); ctx.globalAlpha = 1; }
+      else if (a.x) { if (old) return; const q = pt(a.x), x = X(q), y = Yp(q), z = 11 * (1.6 - .6 * k); LB.push([x - 13, y - 13, x + 13, y + 13]); ctx.globalAlpha = k; ctx.strokeStyle = '#5e130d'; ctx.lineWidth = 5; ctx.beginPath(); ctx.moveTo(x - z, y - z); ctx.lineTo(x + z, y + z); ctx.moveTo(x - z, y + z); ctx.lineTo(x + z, y - z); ctx.stroke(); ctx.globalAlpha = 1; }
       else if (a.ring) { const q = pt(a.ring); ctx.globalAlpha = k; ctx.strokeStyle = '#c9a25a'; ctx.lineWidth = 5; ctx.beginPath(); ctx.arc(X(q), Yp(q), 30 + 4 * Math.sin(t * 4), 0, 7); ctx.stroke(); ctx.globalAlpha = 1; }
       else if (a.dots) { if (old) return;
         const [x0, y0, x1, y1] = a.dots, r = seeded(a.n * 31 + i); const n = a.n;
@@ -1092,7 +1135,7 @@ function render(now) {
       }
     });
   });
-  atlasLabels(yr); polLabels(yr, true); legendFrame(yr); scsFrame();
+  LBev = LB.length; atlasLabels(yr); polLabels(yr, true); legendFrame(yr); scsFrame();
   { const d = dur(cur);  // 河流、运河、长城发亮
     sy.feats.forEach(f => { if (u < f.u) return; const age = (u - f.u) * d; if (age > 3.5) return; const a = Math.sin(Math.min(1, age / 3.5) * Math.PI);
       ctx.save(); ctx.globalAlpha = .75 * a; ctx.lineCap = ctx.lineJoin = 'round'; ctx.strokeStyle = f.g === 'WALL' ? '#c9a25a' : f.g === 'HUANGHE' ? '#d9a441' : '#4d9cc8';
@@ -1120,7 +1163,7 @@ function render(now) {
     if (tm) { if (tc.dataset.w !== tm.w) { tc.dataset.w = tm.w; tc.querySelector('b').textContent = tm.w; const g = (GL[tm.w] || '').split('。')[0]; tc.querySelector('span').textContent = g.length > 40 ? g.slice(0, 40) + '…' : g; } tc.classList.add('on'); } else tc.classList.remove('on'); }
   const ib = $('intro'), chStart = s.si === 0 && (t - segT0) < 3.2 && playing;
   if (chStart && ib.dataset.c !== String(s.ci)) { ib.dataset.c = s.ci; const c = STORY.chapters[s.ci], act = STORY.acts.find(a => a.chs.includes(s.ci)); ib.querySelector('.act').textContent = act ? act.name : ''; ib.querySelector('h3').textContent = `${c.num}　${c.title}`; ib.querySelector('p').textContent = c.sub; }
-  ib.classList.toggle('on', chStart && (t - segT0) > .15);
+  ib.classList.toggle('on', chStart && (t - segT0) > .15); $('mapwrap').classList.toggle('introOn', chStart);
   if (!chStart && s.si !== 0) ib.dataset.c = '';
   curveMark(yr);
   const stp = $('steps');
@@ -1205,14 +1248,14 @@ $('recap').addEventListener('click', () => { if (recapCi >= 0) gapUntil = perfor
 function showPrev(i) {  // 从某一章中途开始看时，先提示上一章讲了什么
   const s = SEGS[i]; if (s.si !== 0 || s.ci === 0 || lastStarted === i - 1) return; const pc = STORY.chapters[s.ci - 1]; if (!pc.recap) return;
   const el = $('prevcap'); el.querySelector('h5').textContent = `上一章：${pc.num} · ${pc.title}`; el.querySelector('ul').innerHTML = pc.recap.map(x => `<li>${esc(x)}</li>`).join('');
-  el.classList.add('on'); clearTimeout(prevTimer); prevTimer = setTimeout(() => el.classList.remove('on'), 9000);
+  el.classList.add('on'); clearTimeout(prevTimer); prevTimer = setTimeout(() => el.classList.remove('on'), 12000);
 }
 
 function startSeg(i, t, keepEl) {
   if (i !== cur) { openCh = SEGS[i].si === 0 ? i : -1; if (FREE) { backFrom = { ...FREE }; FREE = null; backT0 = t; $('backcam').classList.remove('on'); } }
   hideRecap(); if (i !== cur && Math.abs(i - lastStarted) !== 0) { if (i !== lastStarted + 1) showPrev(i); else $('prevcap').classList.remove('on'); } lastStarted = i;
   token++; const my = token; stopAll();
-  const prev = SEGS[cur]; yearFrom = (i === cur) ? yearFrom : (prev.y2 || prev.y);
+  const prev = SEGS[cur]; yearFrom = keepEl && i === cur ? yearFrom : i === cur + 1 ? (prev.y2 || prev.y) : SEGS[i].y;  // 跳转时直接从目标段的年份开始
   if (i !== cur) camFrom = { ...C };
   cur = i; el = keepEl ? el : 0; segT0 = keepEl ? segT0 : t; gapUntil = 0;
   try { localStorage.setItem('ming-pos', String(i)); } catch (e) {}
@@ -1251,7 +1294,7 @@ function tick(t) {
 }
 let toastT = 0;
 function toast(msg) { const el2 = $('toast'); el2.textContent = msg; el2.classList.add('on'); clearTimeout(toastT); toastT = setTimeout(() => el2.classList.remove('on'), 4200); }
-function jump(i) { if (i < 0 || i >= SEGS.length) return; if (!started) begin(); else if (!playing) { playing = true; $('play').textContent = '❚❚'; } startSeg(i, performance.now() / 1000); }
+function jump(i) { if (i < 0 || i >= SEGS.length) return; if (!started) begin(); else if (!playing) { playing = true; $('play').textContent = '❚❚'; } startSeg(i, performance.now() / 1000); yearFrom = SEGS[i].y; }  // 手动跳转：年份直接从目标段开始
 function begin() { started = true; $('start').style.display = 'none'; playing = true; $('play').textContent = '❚❚'; }
 $('go').onclick = () => { begin(); startSeg(0, performance.now() / 1000); };
 $('play').onclick = () => {
@@ -1267,8 +1310,11 @@ $('prev').onclick = () => { const c = SEGS[cur].ci, back = (SEGS[cur].si === 0 &
 $('next').onclick = () => { const c = SEGS[cur].ci; if (c < STORY.chapters.length - 1) jump(SEGS.findIndex(s => s.ci === c + 1)); };
 $('speed').onchange = e => { speed = +e.target.value; audio.playbackRate = speed; if (playing && eng.mode === 'tts') startSeg(cur, performance.now() / 1000, true); };
 $('voices').onchange = () => { if (playing && eng.mode === 'tts') startSeg(cur, performance.now() / 1000, true); };
-$('vbtn').onclick = () => $('pop').classList.toggle('on');
-document.addEventListener('click', e => { if (!e.target.closest('#pop') && e.target.id !== 'vbtn') $('pop').classList.remove('on'); });
+function popSet(on) { $('pop').classList.toggle('on', on); $('vbtn').setAttribute('aria-expanded', on); if (on) $('popx').focus(); }
+$('vbtn').setAttribute('aria-haspopup', 'dialog'); $('vbtn').setAttribute('aria-expanded', 'false');
+$('vbtn').onclick = () => popSet(!$('pop').classList.contains('on'));
+$('popx').onclick = () => { popSet(false); $('vbtn').focus(); };
+document.addEventListener('click', e => { if (!e.target.closest('#pop') && e.target.id !== 'vbtn' && $('pop').classList.contains('on')) popSet(false); });
 document.querySelectorAll('input[name=vm]').forEach(r => r.onchange = () => { mode = r.value; if (playing) startSeg(cur, performance.now() / 1000, true); });
 const TIMES = {};
 // 第 i 个字开始读的时刻 ≤ t 的最大 i，再 +1：正在读的字也算已读
@@ -1356,6 +1402,7 @@ const totalMin = Math.round(SEGS.reduce((a, _, i) => a + dur(i), 0) / 60);
 $('go').textContent = `▶ 播放全部（约 ${totalMin} 分钟）`;
 let saved = 0; try { saved = +localStorage.getItem('ming-pos') || 0; } catch (e) {}
 const hm = /^#c(\d{1,2})$/.exec(location.hash); if (hm) { const ci = +hm[1] - 1, si = SEGS.findIndex(x => x.ci === ci); if (si >= 0) saved = si; }
+if (saved > 0 && saved < SEGS.length) { cur = saved; yearFrom = SEGS[saved].y; const c0 = SEGS[saved].cam; C = { lon: c0[0], lat: c0[1], span: c0[2] }; camFrom = { ...C }; segT0 = -1e4; }  // 开始画面背后先摆好要续播的那一段
 if (saved > 0 && saved < SEGS.length) { const sc = STORY.chapters[SEGS[saved].ci]; $('resume').innerHTML = `<button class="ghost" id="cont">从第${sc.num}章「${esc(sc.title)}」继续</button>`; $('cont').onclick = () => { begin(); startSeg(saved, performance.now() / 1000); }; }
 function finished() {
   $('start').style.display = 'grid'; started = false;
@@ -1370,8 +1417,8 @@ function drawCurve() {
   const xs = y => (y - cy0) / (cy1 - cy0) * (w - 16) + 8, ys = v => h - 18 - v / 100 * (h - 54);
   const bands = STORY.acts.map(a => { const ys0 = SEGS.find(q => q.ci === a.chs[0]).y, last = STORY.chapters[a.chs[a.chs.length - 1]].segs; const ye = a.name === '尾声' ? 1645 : Math.max(...last.map(q => q.y2 || q.y)); return `<rect x="${xs(Math.max(cy0, ys0))}" y="${h - 14}" width="${Math.max(2, xs(Math.min(cy1, ye + 1)) - xs(Math.max(cy0, ys0)))}" height="10" fill="${a.col}"><title>${a.name}</title></rect>`; }).join('');
   const d = CV.map((p, i) => `${i ? 'L' : 'M'}${xs(p[0]).toFixed(1)},${ys(p[1]).toFixed(1)}`).join('');
-  const marks = [[1424, '永乐'], [1449, '土木'], [1582, '张居正'], [1644, '甲申']].map(([y, n]) => { const v = CV.reduce((a, p, i) => p[0] <= y ? p : a, CV[0]); return `<text x="${xs(y)}" y="${ys(v[1]) - 7}" font-size="11" fill="#cdb68f" text-anchor="middle">${n}</text>`; }).join('');
-  sv.innerHTML = `${bands}<path d="${d} L${xs(1644)},${h - 18} L${xs(1351)},${h - 18}Z" fill="rgba(168,40,30,.28)"/><path d="${d}" fill="none" stroke="#d9573f" stroke-width="2.2"/>${marks}<line id="cm" x1="0" x2="0" y1="18" y2="${h - 16}" stroke="#f3e8d2" stroke-width="1.5" stroke-dasharray="3 3"/><circle id="cd" r="5" fill="#f3e8d2" stroke="#a8281e" stroke-width="2"/>`;
+  const marks = [[1424, '永乐'], [1449, '土木'], [1582, '张居正'], [1644, '甲申']].map(([y, n]) => { const v = CV.reduce((a, p, i) => p[0] <= y ? p : a, CV[0]); const x = xs(y), an = x > w - 24 ? 'end' : x < 24 ? 'start' : 'middle'; return `<text x="${an === 'end' ? w - 4 : x}" y="${ys(v[1]) - 9}" font-size="11" fill="#e0c99c" text-anchor="${an}" stroke="#231a16" stroke-width="3.5" paint-order="stroke" stroke-linejoin="round">${n}</text>`; }).join('');
+  sv.innerHTML = `${bands}<path d="${d} L${xs(1644)},${h - 18} L${xs(1351)},${h - 18}Z" fill="rgba(168,40,30,.28)"/><path d="${d}" fill="none" stroke="#d9573f" stroke-width="2.2"/><line id="cm" x1="0" x2="0" y1="18" y2="${h - 16}" stroke="#f3e8d2" stroke-width="1.5" stroke-dasharray="3 3"/>${marks}<circle id="cd" r="5" fill="#f3e8d2" stroke="#a8281e" stroke-width="2"/>`;
   sv.dataset.w = w; sv.dataset.h = h;
 }
 function curveMark(y) {
@@ -1389,7 +1436,7 @@ function seekTest(i, sec) { if (playing) { playing = false; try { audio.pause();
   const T = TIMES[SEGS[i].key]; if (T && !realDur[SEGS[i].key]) realDur[SEGS[i].key] = T[T.length - 1] + .4;
   yearFrom = SEGS[i].y; segT0 = nowT - 10; el = Math.min(sec, dur(i)); }
 window.__j = jump; window.__t = { seek: seekTest, speed: v => { speed = v; }, st: () => ({ cur, el, playing, mode: eng.mode, done: eng.done, started, cam: C, rebuilds: BN }),
-  sync: i => { const sy = syncFor(i); return { beats: sy.beats, fx: sy.fx.map(f => ({ k: f.k, w: f.w, u: f.u })), years: sy.years, people: sy.people.map(p => [p.u, p.p[0]]), whoStart: sy.whoStart && sy.whoStart[0], terms: sy.terms, quotes: sy.quotes } } };
+  sync: i => { const sy = syncFor(i); return { beats: sy.beats, fx: sy.fx.map(f => ({ k: f.k, w: f.w, u: f.u })), years: sy.years, people: sy.people.map(p => [p.u, p.p[0]]), whoStart: sy.whoStart && sy.whoStart[0], terms: sy.terms, quotes: sy.quotes, evm: sy.evm } } };
 }
 </script>
 </body>
