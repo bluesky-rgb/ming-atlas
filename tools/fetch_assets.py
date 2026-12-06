@@ -9,6 +9,7 @@
 """
 import io
 import json
+import re
 import time
 import urllib.parse
 import urllib.request
@@ -62,9 +63,9 @@ EMPERORS = [
 ]
 
 
-def wiki_image(key, title):
-    """英文维基条目主图 → (图片字节, 来源信息)；没有或许可不是公有领域时返回 None。"""
-    q = "https://en.wikipedia.org/w/api.php?" + urllib.parse.urlencode(
+def wiki_image(key, title, lang="en", allow_cc=False):
+    """维基条目主图 → (图片字节, 来源信息)。默认只要公有领域；allow_cc 时也接受署名类知识共享许可（网页上注明作者与许可）。"""
+    q = f"https://{lang}.wikipedia.org/w/api.php?" + urllib.parse.urlencode(
         {"action": "query", "format": "json", "redirects": 1, "prop": "pageimages", "piprop": "name", "titles": title})
     pages = json.loads(get(q))["query"]["pages"]
     name = next(iter(pages.values())).get("pageimage")
@@ -79,9 +80,13 @@ def wiki_image(key, title):
         print(key, name, "不在共享资源"); return None
     info = info[0]; meta = info.get("extmetadata", {})
     lic = meta.get("LicenseShortName", {}).get("value", "")
-    if "public domain" not in lic.lower() and lic.upper() not in ("PD", "CC0"):
-        print(key, name, "许可不是公有领域：", lic); return None
-    return get(info["thumburl"]), {"file": name, "page": info["descriptionurl"], "license": lic,
+    pd = "public domain" in lic.lower() or lic.upper() in ("PD", "CC0")
+    cc = allow_cc and re.match(r"CC[ -]BY(-SA)?[ -]\d", lic.upper().replace("CC-BY", "CC BY"))
+    if not (pd or cc):
+        print(key, name, "许可不可用：", lic); return None
+    artist = re.sub(r"<[^>]+>", "", meta.get("Artist", {}).get("value", "")).strip()[:80]
+    return get(info["thumburl"]), {"file": name, "page": info["descriptionurl"], "license": lic, "pd": bool(pd),
+                                   "artist": artist, "licenseUrl": meta.get("LicenseUrl", {}).get("value", ""),
                                    "credit": meta.get("Credit", {}).get("value", "")[:200]}
 
 
@@ -175,6 +180,8 @@ def qing_portraits():
         src = full / f"{key}.jpg"
         if not src.exists():
             r = wiki_image(key, title)
+            if not r:   # 英文维基没有可用的公有领域画像：再试中文维基，并接受署名许可
+                time.sleep(1); r = wiki_image(key, key, lang="zh", allow_cc=True)
             if not r:
                 continue
             im = Image.open(io.BytesIO(r[0])).convert("RGB")

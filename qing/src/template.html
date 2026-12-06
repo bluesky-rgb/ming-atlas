@@ -122,6 +122,9 @@ button,select{font:inherit;color:inherit}
 .zoombtns button{width:32px;height:32px;border:1px solid rgba(42,31,25,.5);background:rgba(243,232,210,.92);color:#2a1f19;font:900 18px/1 inherit;font-family:inherit;cursor:pointer;border-radius:3px}
 #map{touch-action:none;cursor:grab}#map.drag{cursor:grabbing}
 @media(max-width:600px){.mini{left:auto;right:8px;width:118px;height:84px}.zoombtns{right:134px;bottom:calc(33% + 8px)}#zin,#zout{display:none}.backcam{top:6px;padding:5px 12px;font-size:12.5px}}
+.scsbox{position:absolute;right:14px;bottom:150px;width:132px;height:152px;border:1.5px solid #2a1f19;box-shadow:0 4px 14px rgba(0,0,0,.25);z-index:2;display:none;pointer-events:none}
+.scsbox.on{display:block}.scsbox canvas{width:100%;height:100%;display:block}
+@media(max-width:600px){.scsbox{right:8px;bottom:calc(33% + 8px);width:96px;height:111px}}
 .maplegend{position:absolute;left:16px;bottom:300px;background:rgba(243,232,210,.94);border:1px solid rgba(42,31,25,.5);padding:6px 10px 7px;font-size:12.5px;line-height:1.7;color:#2a1f19;z-index:2;opacity:0;transition:opacity .4s;pointer-events:none;box-shadow:0 3px 10px rgba(0,0,0,.18)}
 .maplegend.on{opacity:1}.maplegend b{display:block;color:#a8281e;font-size:13px;letter-spacing:.06em}.maplegend i{display:inline-block;width:18px;height:10px;margin-right:6px;vertical-align:-1px;border:1px solid rgba(0,0,0,.25)}
 .maplegend i.ln2{height:0;border:0;border-top:2.5px dashed #1f6f7a;vertical-align:3px}.maplegend small{display:block;color:#6b5a48;font-size:11px;line-height:1.4}
@@ -153,6 +156,7 @@ button,select{font:inherit;color:inherit}
 
     <div class="toast" id="toast"></div>
     <div class="maplegend" id="maplegend"></div>
+    <div class="scsbox" id="scsbox" aria-label="南海诸岛插图"><canvas id="scscv"></canvas></div>
     <div class="mini" id="mini" title="点一下看全图"><canvas id="minicv"></canvas></div>
     <div class="zoombtns" id="zoombtns"><button id="modbtn" class="on" title="今日中国国界（示意）" aria-label="显示今日中国国界">今</button><button id="zin" aria-label="放大">＋</button><button id="zout" aria-label="缩小">－</button></div>
     <button class="backcam" id="backcam">回到讲解视角</button>
@@ -286,7 +290,7 @@ button,select{font:inherit;color:inherit}
 (NG => {
 const GEO = /*GEO*/null;
 const STORY = /*STORY*/null;
-Object.assign(GEO, NG.G, { LANDS: NG.LANDS, LAKES: NG.LAKES, RIVERS: NG.RIVERS, MODERN: NG.MODERN || null });
+Object.assign(GEO, NG.G, { LANDS: NG.LANDS, LAKES: NG.LAKES, RIVERS: NG.RIVERS, MODERN: NG.MODERN || null, SCS: NG.SCS || null });
 const KX = Math.cos(32 * Math.PI / 180);
 const $ = id => document.getElementById(id);
 const clamp = (x, a = 0, b = 1) => Math.max(a, Math.min(b, x));
@@ -442,7 +446,7 @@ $('emp').addEventListener('click', e => {
 });
 $('p-rf').innerHTML = `<h4>本片的处理说明</h4><dl>${(STORY.notes || []).map(([a, d]) => `<dt>${esc(a)}</dt><dd>${esc(d)}</dd>`).join('')}</dl>
   <h4>可对照查阅的史料与著作</h4><ul>${(STORY.refs || []).map(([a, d]) => `<li>${esc(a)}<span>${esc(d)}</span></li>`).join('')}</ul>
-  <p class="fine">人物画像经维基共享资源取得，均为公有领域；没有可用公有领域画像的人物只显示姓氏。海岸线、河湖与行政区界：Natural Earth（公有领域）。逐条史实的网络来源见右下角“资料”。</p>
+  <p class="fine">人物画像经维基共享资源取得，多为公有领域${Object.values(PORT).some(Array.isArray) ? '；以下几幅采用知识共享署名许可：' + Object.entries(PORT).filter(([, v]) => Array.isArray(v)).map(([k, v]) => `<a href="${esc(v[0])}" target="_blank" rel="noopener">${esc(k)}</a>（${esc(v[2] || '佚名')}，<a href="${esc(v[3] || v[0])}" target="_blank" rel="noopener">${esc(v[1])}</a>）`).join('、') : ''}；没有可用画像的人物只显示姓氏。海岸线、河湖与行政区界：Natural Earth（公有领域）。逐条史实的网络来源见右下角“资料”。</p>
   <p class="fine" style="margin-top:8px">旁白中带虚线下划线的词，点一下可以看简短解释。旁白由 AI 协助撰写，关键史实逐条核对过；如发现错误，欢迎指正。</p>`;
 
 /* ---------- side panel & chips ---------- */
@@ -1034,7 +1038,7 @@ function render(now) {
       }
     });
   });
-  atlasLabels(yr); legendFrame(yr);
+  atlasLabels(yr); legendFrame(yr); scsFrame();
   { // 长城、运河、河流：念到时发亮
     sy.feats.forEach(f => { if (u < f.u) return; const age = (u - f.u) * d; if (age > 3.5) return; const a = Math.sin(Math.min(1, age / 3.5) * Math.PI);
       if (f.riv) { const x = X(f.riv.l), y = Yp(f.riv.l); ctx.save(); ctx.globalAlpha = a; ctx.font = `900 ${W < 600 ? 16 : 20}px ${FONT()}`; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
@@ -1211,6 +1215,31 @@ function legendFrame(yr) {  // 全图图例：只在看得到全国时出现，�
   const k = y + '|' + MODON + '|' + items.map(i => i[1]).join(); if (lg.dataset.k === k) return; lg.dataset.k = k;
   lg.innerHTML = `<b>${y} 年</b>` + items.map(([c, n]) => `<span style="display:block"><i style="background:${c.replace('rgb', 'rgba').replace(')', ',.55)')}"></i>${n}</span>`).join('') + '<span style="display:block"><i class="ln"></i>当年疆域界线</span>' + (MODON ? '<span style="display:block"><i class="ln2"></i>今日中国国界</span><small>示意，未标示南海诸岛</small>' : '');
 }
+/* ---------- 南海诸岛插图：全国视角时显示于右下角（数据：Natural Earth 中国视角海上界线与岛屿） ---------- */
+// 群岛名：[名称, 岛群位置, 文字中心]
+const SCSB = [105, 2.5, 124.5, 24], SCSN = [['东沙群岛', [116.72, 20.7], [119.6, 21.0]], ['西沙群岛', [112.0, 16.5], [110.6, 15.0]], ['中沙群岛', [114.6, 15.6], [115.4, 13.7]], ['黄岩岛', [117.75, 15.15], [120.4, 16.2]], ['南沙群岛', [114.4, 9.6], [115.2, 7.6]], ['曾母暗沙', [112.3, 4.0], [114.6, 3.9]]];
+let SCSK = '';
+function scsDraw(c, x0, y0, w, h, fine) {  // 在 c 上 (x0,y0,w,h) 范围内画南海诸岛插图
+  const [a0, b0, a1, b1] = SCSB, sx = q => x0 + (q[0] - a0) / (a1 - a0) * w, sy = q => y0 + (b1 - q[1]) / (b1 - b0) * h;
+  c.save(); c.beginPath(); c.rect(x0, y0, w, h); c.clip(); c.fillStyle = '#c9cdbf'; c.fillRect(x0, y0, w, h);
+  const poly = (list, close) => { c.beginPath(); list.forEach(r => { if (!r.some(q => q[0] > a0 - 4 && q[0] < a1 + 4 && q[1] > b0 - 4 && q[1] < b1 + 4)) return; r.forEach((q, j) => j ? c.lineTo(sx(q), sy(q)) : c.moveTo(sx(q), sy(q))); if (close) c.closePath(); }); };
+  poly(GEO.LANDS, true); c.fillStyle = '#eadfc6'; c.fill(); c.strokeStyle = '#5a4a3a'; c.lineWidth = .7; c.stroke();
+  if (GEO.MODERN) { poly(GEO.MODERN, true); c.fillStyle = 'rgba(214,166,60,.35)'; c.fill(); }
+  if (GEO.SCS) {
+    c.strokeStyle = '#1f6f7a'; c.lineWidth = fine ? 1.8 : 1.3; c.lineCap = 'round'; GEO.SCS.dashes.forEach(l => { c.beginPath(); l.forEach((q, j) => j ? c.lineTo(sx(q), sy(q)) : c.moveTo(sx(q), sy(q))); c.stroke(); });
+    c.fillStyle = '#2a1f19'; GEO.SCS.islands.forEach(q => { c.beginPath(); c.arc(sx(q), sy(q), fine ? 1.3 : .9, 0, 7); c.fill(); });
+  }
+  if (fine) { c.font = `500 ${w < 110 ? 8 : 9.5}px ${FONT()}`; c.textAlign = 'center'; c.textBaseline = 'middle'; c.fillStyle = '#3a2c20';
+    SCSN.forEach(([n, q, l]) => { c.beginPath(); c.arc(sx(q), sy(q), 1.4, 0, 7); c.fill(); c.lineWidth = 2.5; c.strokeStyle = 'rgba(201,205,191,.9)'; c.strokeText(n, sx(l), sy(l)); c.fillText(n, sx(l), sy(l)); });
+    c.font = `900 ${w < 110 ? 10 : 12}px ${FONT()}`; c.textAlign = 'left'; c.textBaseline = 'top'; c.fillStyle = 'rgba(243,232,210,.92)'; const tw = c.measureText('南海诸岛').width;
+    c.fillRect(x0 + 3, y0 + 3, tw + 8, w < 110 ? 14 : 17); c.fillStyle = '#2a1f19'; c.fillText('南海诸岛', x0 + 7, y0 + 5); }
+  c.restore(); c.strokeStyle = '#2a1f19'; c.lineWidth = 1; c.strokeRect(x0 + .5, y0 + .5, w - 1, h - 1);
+}
+function scsFrame() {  // 全国视角时显示插图；内容不变，只在尺寸变化时重画
+  const box = $('scsbox'), on = C.span >= 26; box.classList.toggle('on', on); if (!on) return;
+  const w = box.clientWidth, h = box.clientHeight, s = Math.min(DPR, 2), k = [w, h, s, !!GEO.SCS].join(); if (!w || k === SCSK) return; SCSK = k;
+  const cvv = $('scscv'); cvv.width = Math.round(w * s); cvv.height = Math.round(h * s); const c = cvv.getContext('2d'); c.setTransform(s, 0, 0, s, 0, 0); scsDraw(c, 0, 0, w, h, true);
+}
 /* ---------- 全图小地图、拖动缩放 ---------- */
 const WIDE = { lon: 104, lat: 37.5, span: 44 }, MINI = { lon: 104, lat: 36.5, span: 42 };
 let openCh = -1, FREE = null, backFrom = null, backT0 = 0, MK = '';
@@ -1222,11 +1251,12 @@ function miniBase(yr) {  // 小地图底图：全国范围 + 当年疆域，按�
   W = mw; H = mh; C = { ...MINI }; camSet(); ctx = MB.getContext('2d'); ctx.setTransform(s, 0, 0, s, 0, 0); ctx.fillStyle = '#c9cdbf'; ctx.fillRect(0, 0, W, H);
   const LP = multi('lands', GEO.LANDS); ctx.save(); pt2(ctx, s); ctx.fillStyle = '#eadfc6'; ctx.fill(LP); ctx.strokeStyle = '#6b5a48'; ctx.lineWidth = .8 / ZM; ctx.stroke(LP); ctx.restore();
   terr(yr); drawRelief(ctx, LP, s, .8); modernLine(ctx, s, 1.1); ctx.setTransform(s, 0, 0, s, 0, 0);
+  if (GEO.SCS) { const iw = Math.round(mw * .17), ih = Math.round(iw * 1.15); scsDraw(ctx, mw - iw - 3, mh - ih - 3, iw, ih, false); }
   const bj = [X([116.4, 39.9]), Yp([116.4, 39.9])]; ctx.fillStyle = '#a8281e'; ctx.fillRect(bj[0] - 2.5, bj[1] - 2.5, 5, 5);
   ({ W, H, CX, CY, ZM, ctx, C } = save); TK = '';
 }
 function miniFrame(yr) {
-  const box = $('mini'); box.style.visibility = C.span >= 30 ? 'hidden' : '';  // 已经是全图时不必再显示小地图
+  const box = $('mini'); box.style.visibility = C.span >= 30 || (W < 600 && C.span >= 26) ? 'hidden' : '';  // 已经是全图时不必再显示小地图（手机上让位给南海插图）
   if (!box.offsetWidth) return; miniBase(yr); const mw = box.clientWidth, mh = box.clientHeight, s = Math.min(DPR, 2);
   if (MCV.width !== Math.round(mw * s)) { MCV.width = Math.round(mw * s); MCV.height = Math.round(mh * s); }
   const m = MCV.getContext('2d'); m.setTransform(1, 0, 0, 1, 0, 0); m.drawImage(MB, 0, 0); m.setTransform(s, 0, 0, s, 0, 0);
@@ -1257,8 +1287,9 @@ function miniFrame(yr) {
     if (MODON && mw >= 150) { m.font = `500 10px ${FONT()}`; m.textBaseline = 'bottom'; m.fillStyle = 'rgba(243,232,210,.85)'; m.fillRect(3, mh - 16, 82, 13); m.strokeStyle = '#1f6f7a'; m.setLineDash([4, 2.5]); m.lineWidth = 1.5;
       m.beginPath(); m.moveTo(6, mh - 9.5); m.lineTo(20, mh - 9.5); m.stroke(); m.setLineDash([]); m.fillStyle = '#1f6f7a'; m.fillText('今日国界', 23, mh - 4); } }
   const w = Math.hypot(pts[1][0] - pts[0][0], pts[1][1] - pts[0][1]); if (w < 10) { const cx = (pts[0][0] + pts[2][0]) / 2, cy = (pts[0][1] + pts[2][1]) / 2; m.beginPath(); m.arc(cx, cy, 6 + 2 * Math.sin(nowT * 5), 0, 7); m.stroke(); }
-  const sb = $('sub'); if (sb && sb.offsetParent && W >= 600) { const b = (cv.clientHeight - sb.offsetTop) + 12; if (box.dataset.b !== String(b)) { box.dataset.b = b; box.style.bottom = b + 'px'; $('zoombtns').style.bottom = b + 'px'; $('maplegend').style.bottom = (b + mh + 8) + 'px'; } }
-  else if (W < 600 && box.dataset.b !== 'm') { box.dataset.b = 'm'; $('maplegend').style.bottom = `calc(33% + ${mh + 14}px)`; }
+  const sb = $('sub'); if (sb && sb.offsetParent && W >= 600) { const b = (cv.clientHeight - sb.offsetTop) + 12; if (box.dataset.b !== String(b)) { box.dataset.b = b; box.style.bottom = b + 'px'; $('zoombtns').style.bottom = b + 'px'; $('scsbox').style.bottom = b + 'px'; $('maplegend').style.bottom = (b + mh + 8) + 'px'; } }
+  $('zoombtns').style.right = $('scsbox').classList.contains('on') && W >= 600 ? '158px' : '';
+  if (W < 600) { const lb = $('scsbox').classList.contains('on') ? 111 : mh, k2 = 'm' + lb; if (box.dataset.b !== k2) { box.dataset.b = k2; $('maplegend').style.bottom = `calc(33% + ${lb + 14}px)`; } }
 }
 function setFree(c) { FREE = { lon: clamp(c.lon, 40, 175), lat: clamp(c.lat, -5, 70), span: clamp(c.span, 1.5, 80) }; $('backcam').classList.add('on'); }
 function zoomAt(f, sx, sy) {  // 以屏幕上某一点为中心缩放

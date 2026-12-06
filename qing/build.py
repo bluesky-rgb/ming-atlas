@@ -24,7 +24,8 @@ problems = []
 # 人物画像：tools/fetch_assets.py 在 GitHub 上下载，有头像文件的才登记
 pf = HERE.parent / 'data' / 'portraits_qing.json'
 if pf.exists():
-    story['portraits'] = {k: v['page']  # 只放来源链接（已转义），文件名里的繁体字不进网页
+    # 公有领域只放来源链接；署名许可的另带许可名与作者，网页“参考”里注明（文件名里的繁体字不进网页）
+    story['portraits'] = {k: (v['page'] if v.get('pd', True) else [v['page'], v['license'], v.get('artist', ''), v.get('licenseUrl', '')])
                           for k, v in json.loads(pf.read_text(encoding='utf-8')).items()
                           if (HERE / 'img' / 'faces' / f'{k}_face.jpg').exists()}
 print('人物画像:', len(story.get('portraits', {})))
@@ -38,6 +39,10 @@ mf = HERE.parent / 'data' / 'modern_china.json'
 if mf.exists():
     mp['MODERN'] = json.loads(mf.read_text(encoding='utf-8'))['rings']
 print('今日国界:', '有' if 'MODERN' in mp else '无（用省界外缘代替）')
+sf = HERE.parent / 'data' / 'scs_china.json'
+if sf.exists():
+    d = json.loads(sf.read_text(encoding='utf-8')); mp['SCS'] = {'dashes': d['dashes'], 'islands': d['islands']}
+print('南海诸岛:', '有' if 'SCS' in mp else '无')
 
 # 地名引用检查：旁白里的地图动作只能用 geo.json 或 story.json 里登记过的地名
 places = {**geo['P'], **story['places']}
