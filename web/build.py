@@ -57,6 +57,15 @@ try:
 except ImportError:
     pass
 
+# 用 node 检查页面脚本有没有语法错误（装了 node 才检查）
+import shutil as _sh, subprocess as _sp, tempfile as _tf, re as _re2
+if _sh.which('node'):
+    _js = _re2.findall(r'<script>([\s\S]*?)</script>', html)[-1]
+    with _tf.NamedTemporaryFile('w', suffix='.js', delete=False, encoding='utf-8') as _f: _f.write(_js)
+    _r = _sp.run(['node', '--check', _f.name], capture_output=True, text=True)
+    print('脚本语法:', '正常' if _r.returncode == 0 else _r.stderr.strip().splitlines()[-1])
+    if _r.returncode: problems.append('脚本语法错误')
+
 # --strict：有问题时以非零状态退出（自动测试用）
 if '--strict' in sys.argv and problems:
     sys.exit('构建检查未通过：' + '、'.join(problems))
