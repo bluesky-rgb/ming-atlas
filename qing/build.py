@@ -24,7 +24,7 @@ problems = []
 # 人物画像：tools/fetch_assets.py 在 GitHub 上下载，有头像文件的才登记
 pf = HERE.parent / 'data' / 'portraits_qing.json'
 if pf.exists():
-    story['portraits'] = {k: {'file': v['file'], 'page': v['page'], 'license': v['license']}
+    story['portraits'] = {k: v['page']  # 只放来源链接（已转义），文件名里的繁体字不进网页
                           for k, v in json.loads(pf.read_text(encoding='utf-8')).items()
                           if (HERE / 'img' / 'faces' / f'{k}_face.jpg').exists()}
 print('人物画像:', len(story.get('portraits', {})))
