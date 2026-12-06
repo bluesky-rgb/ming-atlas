@@ -3,7 +3,7 @@ name: 下载外部素材
 on:
   push:
     branches: [main]
-    paths: ["tools/fetch_assets.py", ".github/workflows/fetch-assets.yml"]
+    paths: ["tools/fetch_assets.py", "tools/relief.py", ".github/workflows/fetch-assets.yml"]
   workflow_dispatch:
     inputs:
       target:
@@ -24,11 +24,13 @@ jobs:
       - uses: actions/setup-python@v5
         with:
           python-version: "3.12"
-      - run: pip install shapely pillow
+      - run: pip install shapely pillow numpy
       - name: 下载地图轮廓和画像
         # 推送触发时只下载清朝画像（明朝素材早已入库）；手动运行可选“全部”
         run: python tools/fetch_assets.py ${{ inputs.target == '全部' && '' || '--qing' }}
-      - name: 重新生成清朝网页（登记新画像）
+      - name: 地形晕渲（Natural Earth 1:1000 万，已有则跳过）
+        run: python tools/relief.py
+      - name: 重新生成清朝网页（登记新画像与地形）
         run: python qing/build.py
       - name: 提交结果
         run: |
@@ -36,7 +38,8 @@ jobs:
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
           git add data web/img qing/img qing/index.html
           git diff --cached --quiet && exit 0
-          git commit -m "下载地图轮廓与人物画像（自动）"
+          git commit -m "下载地图素材：轮廓、人物画像、地形晕渲（自动）"
+          git pull --rebase
           git push
           # 机器人提交不会触发其他流程，手动重新发布网页
           gh workflow run pages.yml -R ${{ github.repository }}

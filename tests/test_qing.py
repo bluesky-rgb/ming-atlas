@@ -11,6 +11,8 @@ for f in ('index.html', 'cover.jpg', 'icon.png'):
 shutil.copytree(ROOT / 'qing' / 'fonts', site / 'fonts')
 if (ROOT / 'qing' / 'img' / 'faces').exists():
     shutil.copytree(ROOT / 'qing' / 'img' / 'faces', site / 'img' / 'faces')
+if (ROOT / 'qing' / 'img' / 'relief.webp').exists():
+    shutil.copy(ROOT / 'qing' / 'img' / 'relief.webp', site / 'img' / 'relief.webp')
 (site / 'audio').mkdir()
 story = json.loads((ROOT / 'qing' / 'src' / 'story.json').read_text(encoding='utf-8'))
 timing = {}

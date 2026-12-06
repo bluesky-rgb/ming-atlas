@@ -35,6 +35,7 @@ jobs:
           cp qing/index.html qing/cover.jpg qing/icon.png _site/qing/
           cp -r qing/fonts _site/qing/
           if [ -d qing/img/faces ]; then mkdir -p _site/qing/img && cp -r qing/img/faces _site/qing/img/; fi
+          if [ -f qing/img/relief.webp ]; then mkdir -p _site/qing/img && cp qing/img/relief.webp _site/qing/img/; fi
           cp portal/index.html portal/cover.jpg portal/icon.png _site/
           cp -r portal/fonts _site/fonts
           touch _site/.nojekyll

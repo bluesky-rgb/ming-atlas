@@ -28,6 +28,11 @@ if pf.exists():
                           for k, v in json.loads(pf.read_text(encoding='utf-8')).items()
                           if (HERE / 'img' / 'faces' / f'{k}_face.jpg').exists()}
 print('人物画像:', len(story.get('portraits', {})))
+# 地形晕渲：tools/relief.py 在 GitHub 上生成；本地没有时网页照常用平面底图
+rf = HERE.parent / 'data' / 'relief_qing.json'
+if rf.exists() and (HERE / 'img' / 'relief.webp').exists():
+    m = json.loads(rf.read_text(encoding='utf-8')); story['relief'] = {k: m[k] for k in ('x0', 'y0', 'x1', 'y1')}
+print('地形晕渲:', '有' if 'relief' in story else '无')
 
 # 地名引用检查：旁白里的地图动作只能用 geo.json 或 story.json 里登记过的地名
 places = {**geo['P'], **story['places']}
