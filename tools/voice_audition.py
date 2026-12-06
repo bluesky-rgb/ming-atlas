@@ -216,10 +216,9 @@ def main():
     write_page(report)
 
 
-def write_page(rep):
-    e = html.escape
+def table_rows(results, e):
     rows = []
-    for r in rep["results"]:
+    for r in results:
         if "error" in r:
             rows.append(f"<tr class='bad'><td><b>{e(r['voice'])}</b><small>{e(r['model'])}</small></td><td colspan='5'>生成失败：{e(r['error'][:160])}</td></tr>")
             continue
@@ -233,6 +232,15 @@ def write_page(rep):
 <td>{jtxt}</td><td>{r['faithful']:.1%}<small>多出 {r['extra']:.1%}</small></td><td>{r['rate']}<small>字/分</small></td>
 <td>{r['pauses']}<small>最长 {r['longest_pause']}s</small></td></tr>
 <tr class='df'><td colspan='6'>综合 {r.get('score')} 分 · AI 听出的问题字：{e(mis or '无')} · 拼音比对差异：{e('；'.join(r['diffs']) or '无')}</td></tr>""")
+    return rows
+
+
+HEAD = '<tr class="hd"><td>音色</td><td>试听</td><td>AI 听感</td><td>读音忠实度</td><td>语速</td><td>停顿</td></tr>'
+
+
+def write_page(rep, round1=None, chosen=None):
+    e = html.escape
+    rows = table_rows(rep["results"], e)
     page = f"""<!DOCTYPE html><html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>配音试音 · 明朝兴衰图鉴</title><style>
 @font-face{{font-family:"Ming Serif";src:url(fonts/ming-serif-500.woff) format("woff");font-weight:400 500}}
@@ -249,7 +257,9 @@ a{{color:#c9a25a}}</style></head><body><main>
 <h1>配音试音{'（决选）' if rep.get('round') == 2 else ''}</h1><p>同一段旁白，用不同音色各读一遍。{'这是决选轮：第 1 轮 17 个音色里综合分最高的几个，换了三段更难读的文字，AI 听感评三次取平均。' if rep.get('round') == 2 else ''}请戴耳机听，挑一个最像纪录片旁白、听着最舒服的。生成时间：{e(rep['generated'])}</p>
 <h2>试读的文字</h2><div class="txt">{''.join(f'<p>{e(x)}</p>' for x in rep['parts'])}</div>
 <h2>朗读要求</h2><div class="txt"><p>{e(rep['instructions'])}</p></div>
-<h2>候选音色（按综合分排序）</h2><table><tr class="hd"><td>音色</td><td>试听</td><td>AI 听感</td><td>读音忠实度</td><td>语速</td><td>停顿</td></tr>{''.join(rows)}</table>
+{f'<div class="txt"><p><b>已选定：{e(chosen)}</b>。正式配音用它生成。想换成别的音色，告诉我名字即可，会自动全部重录。</p></div>' if chosen else ''}
+<h2>候选音色（按综合分排序）</h2><table>{HEAD}{''.join(rows)}</table>
+{f"<h2>第 1 轮海选（17 个音色，另一段文字）</h2><table>{HEAD}{''.join(table_rows(round1['results'], e))}</table>" if round1 else ''}
 <h2>指标怎么看</h2><ul>
 <li><b>AI 听感</b>：让能“听”音频的模型 gpt-audio-1.5 扮演配音导演，按普通话标准度、有无外国口音、音色是否自然、节奏、是否适合纪录片打分。它是参考，最终以你的耳朵为准。</li>
 <li><b>读音忠实度</b>：用 gpt-4o-transcribe 把音频转回文字，转成拼音后和原稿逐字比对（比拼音是为了不把识别时写成同音字、繁体字算作读错）。低于 96% 通常有读错或漏读，看下方“拼音比对差异”。</li>
