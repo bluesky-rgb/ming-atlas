@@ -26,7 +26,8 @@ jobs:
           pip install numpy
           python web/build.py
           mkdir -p _site
-          cp web/index.html _site/
+          cp web/index.html web/cover.jpg web/icon.png _site/
+          cp -r web/fonts _site/
           touch _site/.nojekyll
       - name: 推送到 gh-pages 分支
         uses: peaceiris/actions-gh-pages@v4

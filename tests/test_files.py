@@ -1,6 +1,9 @@
 from pathlib import Path
 ROOT = Path(__file__).resolve().parent.parent
-PAGE = (ROOT / 'web' / 'index.html').as_uri()
+import functools, http.server, threading
+_srv = http.server.ThreadingHTTPServer(('127.0.0.1', 0), functools.partial(type('Q', (http.server.SimpleHTTPRequestHandler,), {'log_message': lambda *a: None}), directory=str(ROOT / 'web')))
+threading.Thread(target=_srv.serve_forever, daemon=True).start()
+PAGE = f'http://127.0.0.1:{_srv.server_address[1]}/index.html'  # 用本地服务器打开，字体等资源才能正常加载
 FIX = ROOT / 'tests' / 'fixtures'
 OUTDIR = ROOT / 'tests' / 'out'; OUTDIR.mkdir(exist_ok=True)
 import asyncio, time

@@ -1,0 +1,29 @@
+"""把思源宋体（Noto Serif CJK SC）裁剪成只含页面用到的字，输出 web/fonts/*.woff。
+
+改了旁白、出现新字时运行一次（build.py 会提示缺字）：
+    python web/build.py && python web/make_fonts.py && python web/build.py
+需要 fontTools，以及系统里装有 Noto Serif CJK（Debian/Ubuntu: apt install fonts-noto-cjk-extra）。
+字体许可：SIL Open Font License 1.1，允许裁剪后随网页分发。
+"""
+import sys
+from pathlib import Path
+from fontTools.ttLib import TTFont, TTCollection
+from fontTools import subset
+
+HERE = Path(__file__).resolve().parent
+SRC = Path(sys.argv[1]) if len(sys.argv) > 1 else Path('/usr/share/fonts/opentype/noto')
+WEIGHTS = [(500, 'NotoSerifCJK-Medium.ttc'), (700, 'NotoSerifCJK-Bold.ttc'), (900, 'NotoSerifCJK-Black.ttc')]
+EXTRA = '，。、；：？！“”‘’（）《》—…·「」【】〔〕'
+
+html = (HERE / 'index.html').read_text(encoding='utf-8')
+chars = {c for c in html if ord(c) > 127} | {chr(i) for i in range(32, 127)} | set(EXTRA)
+(HERE / 'fonts').mkdir(exist_ok=True)
+for w, name in WEIGHTS:
+    col = TTCollection(SRC / name)
+    idx = next(i for i, f in enumerate(col.fonts) if ' SC' in f['name'].getDebugName(1))
+    opts = subset.Options(); opts.flavor = 'woff'; opts.layout_features = ['*']; opts.notdef_outline = True
+    font = TTFont(SRC / name, fontNumber=idx, lazy=False)
+    sub = subset.Subsetter(opts); sub.populate(text=''.join(chars)); sub.subset(font)
+    out = HERE / 'fonts' / f'ming-serif-{w}.woff'
+    subset.save_font(font, str(out), opts)
+    print(f'{out.name}: {len(chars)} 字, {out.stat().st_size // 1024} KB')

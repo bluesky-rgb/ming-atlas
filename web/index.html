@@ -4,15 +4,31 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>明朝兴衰图鉴</title>
-<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Noto+Serif+SC:wght@500;700;900&display=swap" rel="stylesheet">
+<meta name="description" content="一张会说话的明代地图：14 章、约 26 分钟，跟着旁白从元末群雄走到甲申国变，看懂明朝二百七十六年的兴衰。">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="明朝兴衰图鉴">
+<meta property="og:title" content="明朝兴衰图鉴 · 一张会说话的明代地图">
+<meta property="og:description" content="14 章、约 26 分钟，跟着旁白从元末群雄走到甲申国变，看懂明朝二百七十六年的兴衰。">
+<meta property="og:url" content="https://bluesky-rgb.github.io/ming-atlas/">
+<meta property="og:image" content="https://bluesky-rgb.github.io/ming-atlas/cover.jpg">
+<meta property="og:image:width" content="1200"><meta property="og:image:height" content="630">
+<meta property="og:locale" content="zh_CN">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="theme-color" content="#1d1613">
+<link rel="icon" type="image/png" href="icon.png"><link rel="apple-touch-icon" href="icon.png">
+<link rel="preload" href="fonts/ming-serif-500.woff" as="font" type="font/woff" crossorigin>
+<style>
+@font-face{font-family:"Ming Serif";src:url(fonts/ming-serif-500.woff) format("woff");font-weight:400 500;font-display:swap}
+@font-face{font-family:"Ming Serif";src:url(fonts/ming-serif-700.woff) format("woff");font-weight:600 700;font-display:swap}
+@font-face{font-family:"Ming Serif";src:url(fonts/ming-serif-900.woff) format("woff");font-weight:800 900;font-display:swap}
+</style>
 <style>
 /* VOICE: 纪录片解说，庄重而有温度
    IDEA: 一张会说话的明代舆图，镜头随旁白在地图上移动
    PICTURE: 宣纸舆图占满中央，红色行军线、蓝灰敌军线、航线随时间画出
    COLOUR and TYPE: 墨色外框 #1d1613、宣纸地图、明红 #a8281e、金 #c9a25a；Noto Serif SC
    LAYOUT: 上为年号时代轴，中为地图+右侧章节卡，下为字幕与播放控制 */
-:root{color-scheme:dark;--ink:#1d1613;--ink2:#2a201b;--line:#4a3a30;--paper:#efe4cf;--dim:#b9a88f;--red:#a8281e;--red2:#c23b2c;--gold:#c9a25a;--serif:"Noto Serif SC","Songti SC","STSong",serif}
+:root{color-scheme:dark;--ink:#1d1613;--ink2:#2a201b;--line:#4a3a30;--paper:#efe4cf;--dim:#b9a88f;--red:#a8281e;--red2:#c23b2c;--gold:#c9a25a;--serif:"Ming Serif","Noto Serif SC","Songti SC","STSong",serif}
 *{box-sizing:border-box;min-width:0}
 html,body{margin:0;height:100%;background:var(--ink);color:var(--paper);font:16px/1.6 var(--serif);overflow:hidden}
 button,select{font:inherit;color:inherit}
@@ -76,7 +92,7 @@ button,select{font:inherit;color:inherit}
 .intro{position:absolute;left:50%;top:18%;transform:translate(-50%,-10px);text-align:center;pointer-events:none;opacity:0;transition:opacity .5s,transform .5s}
 .intro.on{opacity:1;transform:translate(-50%,0)}.intro .act{display:inline-block;background:var(--ink);color:var(--gold);border:1px solid var(--gold);padding:2px 14px;font-size:15px;font-weight:700;letter-spacing:.1em}
 .intro h3{white-space:nowrap;margin:10px 0 0;font-size:clamp(34px,4.6vw,60px);font-weight:900;color:#2a1f19;letter-spacing:.12em;line-height:1.1;text-shadow:0 0 18px #f3e8d2,0 0 6px #f3e8d2}
-.intro p{margin:6px 0 0;font-size:18px;font-weight:700;color:#7a2018;text-shadow:0 0 8px #f3e8d2}
+.intro p{display:inline-block;background:rgba(243,232,210,.9);padding:0 12px;margin:6px 0 0;font-size:18px;font-weight:700;color:#7a2018;text-shadow:0 0 8px #f3e8d2}
 .sub .pos{display:inline-block;margin-right:10px;padding:0 8px;background:var(--red);color:#fff;font-size:13px;border-radius:2px;vertical-align:2px}
 .steps{position:absolute;right:16px;top:16px;width:min(330px,46%);background:rgba(29,22,19,.92);border:1px solid var(--gold);padding:10px 14px 8px;opacity:0;transition:opacity .4s}
 .steps.on{opacity:1}.steps h4{margin:0 0 6px;font-size:15px;color:var(--gold);letter-spacing:.1em}
@@ -162,7 +178,7 @@ button,select{font:inherit;color:inherit}
   .sub{font-size:14px;line-height:1.55;padding:6px 10px;bottom:6px;width:96%}.cbar{gap:6px;padding:6px 8px}.time{display:none}
   .now .yr{display:none}.now b{font-size:28px}.now .reign{font-size:13px;padding:1px 6px}
 }
-@media(max-width:480px){.chips{display:none}.cbar{justify-content:space-between}.brand h1{display:none}.steps{top:8px;right:8px;width:64%;padding:6px 10px}.hasSteps .who{display:none}.steps li{font-size:12px;padding:2px 0}.steps h4{font-size:13px;margin-bottom:2px}.who{transform:scale(.85);transform-origin:0 0;left:8px;top:8px}.who.on{transform:scale(.85)}.mcard{right:8px;top:8px;transform:scale(.85);transform-origin:100% 0}.intro h3{font-size:30px}.curve{height:92px}
+@media(max-width:480px){.intro p{white-space:nowrap;font-size:14px}.chips{display:none}.cbar{justify-content:space-between}.brand h1{display:none}.steps{top:8px;right:8px;width:64%;padding:6px 10px}.hasSteps .who{display:none}.steps li{font-size:12px;padding:2px 0}.steps h4{font-size:13px;margin-bottom:2px}.who{transform:scale(.85);transform-origin:0 0;left:8px;top:8px}.who.on{transform:scale(.85)}.mcard{right:8px;top:8px;transform:scale(.85);transform-origin:100% 0}.intro h3{font-size:30px}.curve{height:92px}
 }
 </style>
 <div class="seek" id="seek" title="点击跳转"></div>

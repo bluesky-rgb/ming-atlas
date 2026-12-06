@@ -4,7 +4,9 @@
 
 在线观看：https://bluesky-rgb.github.io/ming-atlas/
 
-单文件网页，也可以直接打开 `web/index.html` 播放：
+本地预览：在 `web` 目录运行 `python -m http.server`，再打开 http://localhost:8000 。直接双击 `index.html` 也能播放，但浏览器会拦截本地字体，标题会退回系统字体。
+
+功能：
 
 - 地图随旁白移动镜头，显示疆域变化、行军与航海路线、战役步骤、人物卡
 - 顶部年号时间轴，右侧章节卡、事件列表与国力曲线（示意）
@@ -19,7 +21,10 @@
 | `web/story.json` | **全部内容**：章节、旁白文字、年份、镜头、地图动作 |
 | `web/template.html` | 页面、地图渲染与播放引擎 |
 | `web/build.py` | 把地理数据和 story.json 注入模板，生成 `index.html`，并检查地名引用 |
-| `web/index.html` | 生成好的页面（可直接打开） |
+| `web/index.html` | 生成好的页面 |
+| `web/fonts/` | 裁剪后的思源宋体（只含页面用到的约 1400 个字），国内也能加载 |
+| `web/make_fonts.py` | 重新裁剪字体；`build.py` 提示缺字时运行 |
+| `web/cover.jpg`、`web/icon.png` | 分享卡片封面与网站图标 |
 | `web/gen_audio.py` | 用 OpenAI 文字转语音批量生成旁白 mp3 |
 | `geo.py` | 手绘的海岸线、疆域、长城、黄河长江运河与地名坐标 |
 | `video/` | 早期的 MP4 版本（`make.py` 卷轴版，`film.py` 地图版）与配乐合成脚本 |

@@ -34,3 +34,12 @@ n=sum(len(ch['segs']) for ch in story['chapters']); c=sum(len(s['text']) for ch 
 print('segs',n,'chars',c,'est min',round(c*0.235/60,1))
 html=open(HERE / 'template.html', encoding='utf-8').read().replace('/*GEO*/null',json.dumps(geo,ensure_ascii=False,separators=(',',':'))).replace('/*STORY*/null',json.dumps(story,ensure_ascii=False,separators=(',',':')))
 open(HERE / 'index.html', 'w', encoding='utf-8').write(html); print(len(html))
+
+# 检查裁剪字体是否覆盖了页面上所有的字
+try:
+    from fontTools.ttLib import TTFont
+    cmap = TTFont(HERE / 'fonts' / 'ming-serif-500.woff').getBestCmap()
+    miss = sorted({c for c in html if (0x3000 <= ord(c) <= 0x9FFF or 0xFF00 <= ord(c) <= 0xFFEF) and ord(c) not in cmap})
+    print('字体缺字:', ''.join(miss) + '  → 运行 python web/make_fonts.py' if miss else '无')
+except ImportError:
+    pass
