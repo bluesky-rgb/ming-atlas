@@ -42,11 +42,16 @@ if _pj.exists():  # 有头像的皇帝（年号 → 来源页），由“下载�
 html=open(HERE / 'template.html', encoding='utf-8').read().replace('/*GEO*/null',json.dumps(geo,ensure_ascii=False,separators=(',',':'))).replace('/*STORY*/null',json.dumps(story,ensure_ascii=False,separators=(',',':')))
 open(HERE / 'index.html', 'w', encoding='utf-8').write(html); print(len(html))
 
-# 检查裁剪字体是否覆盖了页面上所有的字
+# 检查裁剪字体是否覆盖了页面上所有的字（注释里的字不算）
+import re as _re
+def visible_text(h):
+    """去掉 CSS/JS 注释后的页面文字（注释里的字不会显示，不必放进字体）。"""
+    h = _re.sub(r"/\*[\s\S]*?\*/", "", h)
+    return _re.sub(r"(?<![:'\"\\])//[^\n]*", "", h)
 try:
     from fontTools.ttLib import TTFont
     cmap = TTFont(HERE / 'fonts' / 'ming-serif-500.woff').getBestCmap()
-    miss = sorted({c for c in html if (0x3000 <= ord(c) <= 0x9FFF or 0xFF00 <= ord(c) <= 0xFFEF) and ord(c) not in cmap})
+    miss = sorted({c for c in visible_text(html) if (0x3000 <= ord(c) <= 0x9FFF or 0xFF00 <= ord(c) <= 0xFFEF) and ord(c) not in cmap})
     print('字体缺字:', ''.join(miss) + '  → 运行 python web/make_fonts.py' if miss else '无')
     if miss: problems.append('字体缺字')
 except ImportError:

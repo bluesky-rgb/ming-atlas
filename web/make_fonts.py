@@ -15,7 +15,12 @@ SRC = Path(sys.argv[1]) if len(sys.argv) > 1 else Path('/usr/share/fonts/opentyp
 WEIGHTS = [(500, 'NotoSerifCJK-Medium.ttc'), (700, 'NotoSerifCJK-Bold.ttc'), (900, 'NotoSerifCJK-Black.ttc')]
 EXTRA = '，。、；：？！“”‘’（）《》—…·「」【】〔〕'
 
-html = (HERE / 'index.html').read_text(encoding='utf-8')
+import re as _re
+def visible_text(h):
+    """去掉 CSS/JS 注释后的页面文字（注释里的字不会显示，不必放进字体）。"""
+    h = _re.sub(r"/\*[\s\S]*?\*/", "", h)
+    return _re.sub(r"(?<![:'\"\\])//[^\n]*", "", h)
+html = visible_text((HERE / 'index.html').read_text(encoding='utf-8'))
 chars = {c for c in html if ord(c) > 127} | {chr(i) for i in range(32, 127)} | set(EXTRA)
 (HERE / 'fonts').mkdir(exist_ok=True)
 for w, name in WEIGHTS:

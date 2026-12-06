@@ -53,7 +53,8 @@ button,select{font:inherit;color:inherit}
 .era .ph{position:absolute;top:-3px;bottom:-3px;width:3px;background:#fff;box-shadow:0 0 0 1px rgba(0,0,0,.4);pointer-events:none;transition:left .25s linear}
 .now{display:flex;align-items:baseline;gap:10px;white-space:nowrap}
 .now .reign{border:1px solid var(--gold);color:var(--gold);padding:2px 10px;font-size:15px;font-weight:700}
-.now .yr{font-size:15px;color:var(--dim)}.now b{font-size:clamp(30px,3.2vw,46px);font-weight:900;color:var(--paper);line-height:1}
+.now .yr{font-size:15px;color:var(--dim)}
+.now.tick b{animation:tick .8s ease-out}@keyframes tick{0%{color:var(--gold);transform:scale(1.12)}100%{color:var(--paper);transform:none}}.now b{display:inline-block}.now b{font-size:clamp(30px,3.2vw,46px);font-weight:900;color:var(--paper);line-height:1}
 </style>
 <header class="top">
   <div class="brand"><div class="seal">明</div><h1>明朝兴衰图鉴</h1></div>
@@ -99,6 +100,13 @@ button,select{font:inherit;color:inherit}
 .steps ol{margin:0;padding:0;list-style:none;counter-reset:st}.steps li{counter-increment:st;display:flex;gap:8px;padding:4px 0;font-size:14px;color:#8f7f6a;transition:color .3s}
 .steps li::before{content:counter(st);flex:none;width:20px;height:20px;border-radius:50%;background:#3a2a22;color:#cdb68f;display:grid;place-items:center;font-size:12px;font-weight:700}
 .steps li.on{color:#f6e7c8}.steps li.on::before{background:var(--red);color:#fff}.steps li.cur{font-weight:700}
+.termchip{position:absolute;left:16px;top:118px;max-width:min(300px,60%);background:rgba(243,232,210,.95);color:#2a1f19;border-left:4px solid #a8281e;padding:7px 12px 8px;box-shadow:0 4px 14px rgba(0,0,0,.18);opacity:0;transform:translateX(-8px);transition:.4s;pointer-events:none;z-index:2}
+.termchip.on{opacity:1;transform:none}.termchip b{display:block;color:#a8281e;font-size:16px;font-weight:900;letter-spacing:.08em}.termchip span{display:block;font-size:13.5px;line-height:1.6}
+.who.swap{animation:swap .6s ease-out}@keyframes swap{0%{transform:translateX(-10px);opacity:.3}100%{transform:none;opacity:1}}
+@media(max-width:600px){.termchip{top:auto;bottom:calc(33% + 8px);left:8px;max-width:70%}.termchip span{font-size:12.5px}}
+.quote{position:absolute;left:50%;top:22%;transform:translate(-50%,8px);max-width:min(720px,86%);text-align:center;pointer-events:none;opacity:0;transition:opacity .5s,transform .5s;z-index:2}
+.quote.on{opacity:1;transform:translate(-50%,0)}.quote p{display:inline-block;margin:0;padding:10px 22px;background:rgba(243,232,210,.93);border-top:2px solid #7a2018;border-bottom:2px solid #7a2018;color:#3a1712;font-size:clamp(18px,2.2vw,28px);font-weight:900;line-height:1.6;letter-spacing:.06em;box-shadow:0 6px 20px rgba(0,0,0,.18)}
+@media(max-width:600px){.quote{top:30%}.quote p{font-size:16px;padding:6px 12px}}
 .toast{position:absolute;left:50%;top:14px;transform:translateX(-50%);background:#5a1f18;border:1px solid var(--gold);padding:8px 16px;font-size:14px;opacity:0;transition:.3s;pointer-events:none;z-index:6;max-width:90%}.toast.on{opacity:1}
 .start{position:absolute;inset:0;display:grid;place-items:center;background:rgba(29,22,19,.55);z-index:5}
 .start .box{background:var(--ink);border:1px solid var(--gold);padding:30px 38px;text-align:center;max-width:min(520px,90%)}
@@ -117,6 +125,8 @@ button,select{font:inherit;color:inherit}
     <div class="intro" id="intro"><span class="act"></span><h3></h3><p></p></div>
 
     <div class="toast" id="toast"></div>
+    <div class="quote" id="quote" aria-hidden="true"><p></p></div>
+    <div class="termchip" id="termchip" aria-hidden="true"><b></b><span></span></div>
     <div class="lyr" id="lyr" aria-label="全文稿"><div class="sc" id="lsc"></div><button class="back" id="lback">回到当前 ↓</button></div>
     <div class="sub" id="sub">点击开始，跟随旁白走完明朝二百七十六年。</div>
     <div class="start" id="start"><div class="box">
@@ -490,6 +500,63 @@ function terr(y) {
   }
 }
 
+/* ---------- 画面跟着旁白走 ----------
+   地图上的动作（地名、战役、路线、标签）在旁白念到对应词时出现；旁白提到的其他地名闪一下；
+   镜头缓慢推近，并向正在讲的地方偏移；念到年份时顶部年份跟着跳。有逐字时间表时按真实读音时刻，否则按字数估算。 */
+const PLACE_KEYS = Object.keys(P).filter(k => k.length >= 2).sort((a, b) => b.length - a.length);
+const ALIAS = { '北京': ['北平', '北京'], '应天': ['应天', '集庆', '南京'] };
+const names = k => (typeof k === 'string' ? (ALIAS[k] || [k]) : []);
+let syncCache = null, lastSpokenY = null;
+// 人物表：各段人物卡 + 十六帝（年号帝、年号皇帝、姓名、庙号都能认出）
+const PEOPLE = {};
+SEGS.forEach(sg => { if (sg.who && !PEOPLE[sg.who[0]]) PEOPLE[sg.who[0]] = sg.who; });
+EMP.forEach(([nh, name, miao, a, b]) => { const p = Object.values(PEOPLE).find(w => w[0] === name || w[0] === nh + '帝' || w[0] === '明' + miao) || [nh + '帝', `${a}—${b} 在位`, `${name}，明${miao}`];
+  [nh + '帝', nh + '皇帝', name, '明' + miao, miao].forEach(w => { if (!PEOPLE[w]) PEOPLE[w] = p; }); });
+const PEOPLE_KEYS = Object.keys(PEOPLE).filter(w => w.length >= 2).sort((a, b) => b.length - a.length);
+function syncFor(i) {
+  const sg = SEGS[i], T = eng.mode === 'files' && TIMES[sg.key], d = dur(i), txt = sg.text, L = txt.length;
+  const ck = `${i}|${T ? 1 : 0}|${d.toFixed(2)}`; if (syncCache && syncCache.ck === ck) return syncCache;
+  const uAt = idx => clamp(T ? T[Math.min(idx, T.length - 1)] / d : idx / (L * 1.04));
+  const first = list => { let best = -1; list.forEach(w => { if (!w) return; const j = txt.indexOf(w); if (j >= 0 && (best < 0 || j < best)) best = j; }); return best; };
+  const acts = new Map(), beats = [];
+  sg.a.forEach(a => {
+    let cand = [], endIdx = -1;
+    if (a.c) cand = [a.as, ...names(a.c)];
+    else if (a.b) cand = names(a.b); else if (a.x) cand = names(a.x); else if (a.ring) cand = names(a.ring);
+    else if (a.t) cand = [a.t, ...names(a.at)]; else if (a.vs) cand = names(a.at); else if (a.reg) cand = [a.reg];
+    else if (a.r) { cand = [a.lab, ...a.r.slice(1).flatMap(names)]; const last = a.r.slice(1).flatMap(names).map(w => txt.lastIndexOf(w)).filter(j => j >= 0); if (last.length) endIdx = Math.max(...last); }
+    const j = first(cand);
+    if (j < 0) return;  // 旁白里没提到：沿用原来设定的出场时刻
+    const du = Math.max(0, uAt(j) - .35 / d);
+    const dd = endIdx > j ? Math.max(uAt(endIdx) + .4 / d, du + 1.5 / d) : 0;
+    acts.set(a, { d: Math.min(.97, du), d2: dd });
+    const q = pt(a.c || a.b || a.x || a.ring || a.at || (a.r && a.r[a.r.length - 1]));
+    if (q) beats.push({ u: du, q });
+  });
+  // 旁白提到的地名（最长匹配，不重叠）
+  const ments = [], used = new Array(L).fill(false);
+  PLACE_KEYS.forEach(k => { let j = txt.indexOf(k); while (j >= 0) { if (!used.slice(j, j + k.length).some(Boolean)) { for (let x = j; x < j + k.length; x++) used[x] = true; ments.push({ u: uAt(j), k, q: P[k] }); } j = txt.indexOf(k, j + k.length); } });
+  ments.sort((a, b) => a.u - b.u); ments.forEach(m => beats.push({ u: m.u, q: m.q }));
+  beats.sort((a, b) => a.u - b.u);
+  const years = []; for (const m of txt.matchAll(/(1[3-6]\d\d)年/g)) years.push({ u: uAt(m.index), y: +m[1] });
+  // 河流、运河、长城：念到时整条发亮
+  const feats = []; [['黄河', 'HUANGHE'], ['长江', 'CHANGJIANG'], ['运河', 'CANAL'], ['长城', 'WALL']].forEach(([w, g]) => { const j = txt.indexOf(w); if (j >= 0) feats.push({ u: uAt(j), g }); });
+  // 引号里的原话：念的时候在地图上方显示
+  const quotes = []; for (const m of txt.matchAll(/“([^”]{4,40})”/g)) quotes.push({ u: uAt(m.index), u2: uAt(m.index + m[0].length) + 1.5 / d, q: m[1] });
+  // 人物：念到谁，人物卡就换成谁；名词：念到时弹出一句话解释
+  const pused = new Array(L).fill(false), people = [];
+  PEOPLE_KEYS.forEach(w => { let j = txt.indexOf(w); while (j >= 0) { if (!pused.slice(j, j + w.length).some(Boolean)) { for (let x = j; x < j + w.length; x++) pused[x] = true; people.push({ u: uAt(j), p: PEOPLE[w] }); } j = txt.indexOf(w, j + w.length); } });
+  people.sort((a, b) => a.u - b.u);
+  const terms = []; termsOf(txt).forEach(([j, , w]) => { if (!terms.some(x => x.w === w)) terms.push({ u: uAt(j), w }); });
+  // 兜底：句子开头前 6 秒内画面没有任何变化时，重新点亮本段的主要地点
+  const all = [...beats.map(b => b.u), ...years.map(y => y.u), ...feats.map(f => f.u), ...quotes.map(q => q.u), ...people.map(p => p.u), ...terms.map(x => x.u), ...(sg.steps || []).map(x => x[1])].sort((a, b) => a - b);
+  const fa = sg.a.find(a => a.c || a.b || a.x || a.ring || a.at || a.r), fq = fa ? pt(fa.c || fa.b || fa.x || fa.ring || fa.at || fa.r[fa.r.length - 1]) : null, idle = [];
+  if (fq) { let pos = 0; (txt.match(/[^。；！？]+[。；！？”]*/g) || []).forEach((sen, k) => { const su = uAt(pos); pos += sen.length; if (k === 0) return;
+    const lastB = Math.max(0, ...all.filter(x => x <= su), ...idle.map(x => x.u)); if ((su - lastB) * d >= 6) { idle.push({ u: su, q: fq }); beats.push({ u: su, q: [fq[0] + (k % 2 ? .6 : -.6), fq[1] + (k % 2 ? -.3 : .3)] }); } }); beats.sort((a, b) => a.u - b.u); }
+  return (syncCache = { ck, acts, ments, beats, years, feats, quotes, people, terms, idle });
+}
+const actD = (a, sy) => { const v = sy && sy.acts.get(a); return v ? v.d : (a.d ?? 0.05); };
+
 function render(now) {
   requestAnimationFrame(render);
   if (!W) return;
@@ -498,8 +565,18 @@ function render(now) {
   const s = SEGS[cur], d = dur(cur), u = clamp(el / d);
   const ce = ezio(clamp((t - segT0) / 1.7));
   C = { lon: camFrom.lon + (s.cam[0] - camFrom.lon) * ce, lat: camFrom.lat + (s.cam[1] - camFrom.lat) * ce, span: Math.exp(Math.log(camFrom.span) + (Math.log(s.cam[2]) - Math.log(camFrom.span)) * ce) };
+  const sy = syncFor(cur);
+  { // 镜头：整段缓慢推近 6%，并向刚念到、且在画面内的地点偏移 28%
+    const d = dur(cur), hw = C.span * (W > H ? 16 / 9 : 1.2) / 2 / KX, hh = C.span / 2;
+    let ox = 0, oy = 0;
+    sy.beats.forEach(b => { if (u < b.u) return; const dx = b.q[0] - s.cam[0], dy = b.q[1] - s.cam[1]; if (Math.abs(dx) > hw * 1.1 || Math.abs(dy) > hh * 1.1) return;
+      const k = ezio(clamp((u - b.u) * d / 1.6)); ox += (dx * .28 - ox) * k; oy += (dy * .28 - oy) * k; });
+    C.lon += ox * ce; C.lat += oy * ce; C.span *= 1 - .06 * ez(clamp(u)) * ce;
+  }
   const yr = s.y2 ? (u < .15 ? yearFrom + (s.y - yearFrom) * ezio(u / .15) : s.y + (s.y2 - s.y) * ezio((u - .15) / .8)) : yearFrom + (s.y - yearFrom) * ezio(u / .15);
-  setYear(yr); showChapter(s.ci); showEvent(s.ev);
+  { let sp = null; sy.years.forEach(m => { if (u >= m.u) sp = m.y; });  // 念到的年份
+    setYear(sp ?? yr); if (sp !== lastSpokenY) { lastSpokenY = sp; if (sp) { const el = document.querySelector('.now'); el.classList.remove('tick'); void el.offsetWidth; el.classList.add('tick'); } } }
+  showChapter(s.ci); showEvent(s.ev);
 
   ctx.setTransform(DPR, 0, 0, DPR, 0, 0);
   ctx.fillStyle = '#c9cdbf'; ctx.fillRect(0, 0, W, H);
@@ -538,7 +615,7 @@ function render(now) {
     } else region(yr < 1636 ? '后 金' : '大 清', RQ, clamp((yr - 1616) * 2), fs, 'rgba(50,70,92,.85)');
   }
   // base capital labels (skipped when the chapter labels the same place)
-  const chLab = new Set(); SEGS.forEach((sg, i) => { if (sg.ci === s.ci && i <= cur) sg.a.forEach(a => { if (a.c && (i < cur || u >= (a.d ?? .05))) chLab.add(a.c); }); });
+  const chLab = new Set(); SEGS.forEach((sg, i) => { if (sg.ci === s.ci && i <= cur) sg.a.forEach(a => { if (a.c && (i < cur || u >= (i === cur ? actD(a, syncFor(cur)) : (a.d ?? .05)))) chLab.add(a.c); }); });
   if (!chLab.has('北京') && yr >= 1368) label(yr < 1403 ? '北平' : '北京', P['北京'], 'r', .95);
   if (!chLab.has('应天') && yr >= 1356) label(yr < 1421 ? '应天' : '南京', P['应天'], 'r', .95);
   // chapter actions
@@ -548,10 +625,10 @@ function render(now) {
     if (sg.ci !== s.ci || i > cur) return;
     const isCur = i === cur, su = isCur ? u : 1, sd = dur(i), old = i < cur - 1;
     sg.a.forEach(a => {
-      const dl = a.d ?? 0.05, k = isCur ? clamp((su - dl) * sd / .45) : 1;
+      const dl = isCur ? actD(a, sy) : (a.d ?? 0.05), k = isCur ? clamp((su - dl) * sd / .45) : 1;
       if (su < dl) return;
       if (a.recap) { const k2 = isCur ? ez((su - dl) / .5) : 1; ctx.globalAlpha = .75; Object.values(ROUTES).forEach(r => { if (!/^L\d/.test(r.id)) drawRoute(r, k2, t, false, true); }); ctx.globalAlpha = 1; }
-      else if (a.r) { if (old) ctx.globalAlpha = .55; drawRoute(a, isCur ? ez((su - dl) / Math.min(.6, 1 - dl + .001)) : 1, t, isCur, old); ctx.globalAlpha = 1; }
+      else if (a.r) { if (old) ctx.globalAlpha = .55; drawRoute(a, isCur ? ez((su - dl) / ((sy.acts.get(a) || {}).d2 ? sy.acts.get(a).d2 - dl : Math.min(.6, 1 - dl + .001))) : 1, t, isCur, old); ctx.globalAlpha = 1; }
       else if (a.c) label(a.as && (isCur || !['北京', '应天'].includes(a.c)) ? a.as : (a.c === '北京' ? (yr < 1403 ? '北平' : '北京') : a.c === '应天' ? (yr < 1356 ? '集庆' : yr < 1421 ? '应天' : '南京') : (a.as || a.c)), P[a.c], a.s || 'r', old ? .5 : k, !old);
       else if (a.t) { if (isCur) tag(a.t, pt(a.at), k * (1 - clamp((su - .93) / .07))); }
       else if (a.reg) region(a.reg, a.at, k * .9, W < 600 ? 22 : 34, 'rgba(60,78,96,.8)');
@@ -575,13 +652,30 @@ function render(now) {
       }
     });
   });
+  { const d = dur(cur);  // 河流、运河、长城发亮
+    sy.feats.forEach(f => { if (u < f.u) return; const age = (u - f.u) * d; if (age > 3.5) return; const a = Math.sin(Math.min(1, age / 3.5) * Math.PI);
+      ctx.save(); ctx.globalAlpha = .75 * a; ctx.lineCap = ctx.lineJoin = 'round'; ctx.strokeStyle = f.g === 'WALL' ? '#c9a25a' : f.g === 'HUANGHE' ? '#d9a441' : '#4d9cc8';
+      ctx.lineWidth = 7 + 4 * Math.sin(t * 6); ctx.shadowColor = ctx.strokeStyle; ctx.shadowBlur = 14; ctx.stroke(path(GEO[f.g], false)); ctx.restore(); }); }
+  { const qc = $('quote'), qn = sy.quotes.find(m => u >= m.u && u < m.u2);  // 引语卡
+    if (qn) { if (qc.dataset.q !== qn.q) { qc.dataset.q = qn.q; qc.querySelector('p').textContent = `“${qn.q}”`; } qc.classList.add('on'); } else qc.classList.remove('on'); }
+  // 旁白提到的地名：念到时脉冲一下并短暂标出名字（已有标注的只脉冲）
+  { const d = dur(cur);
+    sy.ments.forEach(m => { if (u < m.u || !m.q) return; const age = (u - m.u) * d, x = X(m.q), y = Yp(m.q); if (x < 0 || x > W || y < 0 || y > H) return;
+      if (age < 1.3) { const ph = age / 1.3; ctx.strokeStyle = `rgba(168,40,30,${.85 * (1 - ph)})`; ctx.lineWidth = 3; ctx.beginPath(); ctx.arc(x, y, 8 + ph * 34, 0, 7); ctx.stroke(); }
+      if (!chLab.has(m.k) && age < 5) label(m.k === '北京' ? (yr < 1403 ? '北平' : '北京') : m.k === '应天' ? (yr < 1356 ? '集庆' : yr < 1421 ? '应天' : '南京') : m.k, m.q, 'r', Math.min(1, age * 3) * (age < 4 ? 1 : 5 - age), false);
+    }); }
+  sy.idle.forEach(m => { const age = (u - m.u) * dur(cur); if (age < 0 || age > 2.5) return; const x = X(m.q), y = Yp(m.q), ph = age / 2.5;
+    ctx.strokeStyle = `rgba(201,162,90,${1 - ph})`; ctx.lineWidth = 3; ctx.setLineDash([6, 6]); ctx.lineDashOffset = -t * 20; ctx.beginPath(); ctx.arc(x, y, 24 + 10 * Math.sin(t * 5), 0, 7); ctx.stroke(); ctx.setLineDash([]); });
   // focus ring guiding the eye at segment start
   const fa = s.a.find(a => a.c || a.t || a.b || a.x || a.ring || a.r || a.vs);
   const fq = fa ? pt(fa.c || fa.b || fa.x || fa.ring || fa.at || (fa.r && fa.r[fa.r.length - 1])) : null;
   const fage = (t - segT0);
   if (fq && fage > 1.2 && fage < 4.2) { const x = X(fq), y = Yp(fq), ph = (fage - 1.2) / 3; ctx.strokeStyle = `rgba(201,162,90,${1 - ph})`; ctx.lineWidth = 3; ctx.setLineDash([6, 6]); ctx.lineDashOffset = -t * 20; ctx.beginPath(); ctx.arc(x, y, 26 + 10 * Math.sin(t * 5), 0, 7); ctx.stroke(); ctx.setLineDash([]); }
   const wh = $('who');
-  if (s.who) { if (wh.dataset.k !== s.key) { wh.dataset.k = s.key; { const av = wh.querySelector('.av'), e = EMP.find(e => s.who[0] === e[1] || s.who[0] === e[0] + '帝' || s.who[0] === '明' + e[2] || (s.who[2] || '').startsWith(e[1])), k = e && faceKey(e[0]); av.textContent = k ? '' : s.who[0][0]; av.style.backgroundImage = k ? `url(${faceUrl(k)})` : ''; av.classList.toggle('ph', !!k); } wh.querySelector('b').textContent = s.who[0]; wh.querySelector('small').textContent = s.who[1]; wh.querySelector('span').textContent = s.who[2]; } wh.classList.toggle('on', u > .04); } else wh.classList.remove('on');
+  let who = s.who || null; sy.people.forEach(m => { if (u >= m.u) who = m.p; });  // 念到谁就显示谁
+  if (who) { const wk = s.key + '|' + who[0]; if (wh.dataset.k !== wk) { const fresh = !!wh.dataset.k && wh.dataset.k.startsWith(s.key + '|'); wh.dataset.k = wk; { const av = wh.querySelector('.av'), e = EMP.find(e => who[0] === e[1] || who[0] === e[0] + '帝' || who[0] === '明' + e[2] || (who[2] || '').startsWith(e[1])), k = e && faceKey(e[0]); av.textContent = k ? '' : who[0][0]; av.style.backgroundImage = k ? `url(${faceUrl(k)})` : ''; av.classList.toggle('ph', !!k); } wh.querySelector('b').textContent = who[0]; wh.querySelector('small').textContent = who[1]; wh.querySelector('span').textContent = who[2]; if (fresh) { wh.classList.remove('swap'); void wh.offsetWidth; wh.classList.add('swap'); } } wh.classList.toggle('on', u > .04 || !s.who); } else wh.classList.remove('on');
+  { const tc = $('termchip'), d = dur(cur), tm = [...sy.terms].reverse().find(m => u >= m.u && (u - m.u) * d < 4.5);  // 名词卡
+    if (tm) { if (tc.dataset.w !== tm.w) { tc.dataset.w = tm.w; tc.querySelector('b').textContent = tm.w; const g = (GL[tm.w] || '').split('。')[0]; tc.querySelector('span').textContent = g.length > 40 ? g.slice(0, 40) + '…' : g; } tc.classList.add('on'); } else tc.classList.remove('on'); }
   const ib = $('intro'), chStart = s.si === 0 && (t - segT0) < 3.2 && playing;
   if (chStart && ib.dataset.c !== String(s.ci)) { ib.dataset.c = s.ci; const c = STORY.chapters[s.ci], act = STORY.acts.find(a => a.chs.includes(s.ci)); ib.querySelector('.act').textContent = act ? act.name : ''; ib.querySelector('h3').textContent = `${c.num}　${c.title}`; ib.querySelector('p').textContent = c.sub; }
   ib.classList.toggle('on', chStart && (t - segT0) > .15);
