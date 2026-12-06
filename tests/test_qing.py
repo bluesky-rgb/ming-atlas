@@ -42,6 +42,16 @@ async def main():
             await pg.evaluate(f'window.__j({i})'); await pg.wait_for_timeout(700)
             assert (await pg.evaluate('window.__t.st()'))['cur'] == i, f'跳转到第 {i} 段失败'
         sub = await pg.text_content('#sub'); assert sub and '页面出错' not in sub, sub
+        # 画面跟着旁白走：每段的镜头目标都是有效坐标，特效触发时刻落在段内，镜头不出现非数值
+        import math
+        nfx = 0
+        for i in range(nseg):
+            sy = await pg.evaluate(f'window.__t.sync({i})'); nfx += len(sy['fx'])
+            for bt in sy['beats']:
+                q = bt['q']; assert isinstance(q, list) and len(q) == 2 and all(math.isfinite(v) for v in q + [bt['u']]), (i, bt)
+            for f in sy['fx']: assert 0 <= f['u'] <= 1, (i, f)
+        cam = (await pg.evaluate('window.__t.st()'))['cam']; assert all(math.isfinite(cam[k]) for k in ('lon', 'lat', 'span')), cam
+        print('同步检查：', nfx, '个动作特效')
         assert not errs, errs
         print('qing ok：配音自动加载，', len(firsts), '章逐章跳转无错误'); await b.close()
 asyncio.run(main())

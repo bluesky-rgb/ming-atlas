@@ -28,11 +28,13 @@ jobs:
       - name: 下载地图轮廓和画像
         # 推送触发时只下载清朝画像（明朝素材早已入库）；手动运行可选“全部”
         run: python tools/fetch_assets.py ${{ inputs.target == '全部' && '' || '--qing' }}
+      - name: 重新生成清朝网页（登记新画像）
+        run: python qing/build.py
       - name: 提交结果
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add data web/img qing/img
+          git add data web/img qing/img qing/index.html
           git diff --cached --quiet && exit 0
           git commit -m "下载地图轮廓与人物画像（自动）"
           git push
