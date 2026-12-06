@@ -21,6 +21,14 @@ geo = json.loads((SRC / 'geo.json').read_text(encoding='utf-8'))
 mp = json.loads((SRC / 'map.json').read_text(encoding='utf-8'))
 problems = []
 
+# 人物画像：tools/fetch_assets.py 在 GitHub 上下载，有头像文件的才登记
+pf = HERE.parent / 'data' / 'portraits_qing.json'
+if pf.exists():
+    story['portraits'] = {k: {'file': v['file'], 'page': v['page'], 'license': v['license']}
+                          for k, v in json.loads(pf.read_text(encoding='utf-8')).items()
+                          if (HERE / 'img' / 'faces' / f'{k}_face.jpg').exists()}
+print('人物画像:', len(story.get('portraits', {})))
+
 # 地名引用检查：旁白里的地图动作只能用 geo.json 或 story.json 里登记过的地名
 places = {**geo['P'], **story['places']}
 missing = set()

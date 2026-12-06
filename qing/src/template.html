@@ -121,6 +121,7 @@ button,select{font:inherit;color:inherit}
 
     <div class="toast" id="toast"></div>
     <div class="lyr" id="lyr" aria-label="全文稿"><div class="sc" id="lsc"></div><button class="back" id="lback">回到当前 ↓</button></div>
+    <div class="gloss" id="gloss" role="dialog" aria-live="polite"><button id="glx" aria-label="关闭">×</button><b></b><p></p></div>
     <div class="sub" id="sub">点击开始，跟随旁白走完清朝二百六十八年。</div>
     <div class="start" id="start"><div class="box">
       <h2>清朝兴衰图鉴</h2>
@@ -143,12 +144,35 @@ button,select{font:inherit;color:inherit}
 .link{margin-top:14px;background:#1e2a38;border-left:3px solid var(--gold);padding:10px 12px;font-size:14.5px;line-height:1.75;color:#eadcc2}
 .link b{color:var(--gold)}.link .nx{display:block;margin-top:6px;color:var(--gold);font-weight:700;cursor:pointer}
 .evs{list-style:none;margin:0;padding:0;border-top:1px solid var(--line)}
+.tabs{display:flex;margin:0 0 14px;border-bottom:1px solid var(--line)}
+.tabs button{flex:1;background:none;border:0;border-bottom:2px solid transparent;color:var(--dim);font:inherit;font-size:15px;font-weight:700;letter-spacing:.2em;padding:8px 0;min-height:42px;cursor:pointer}
+.tabs button.on{color:var(--paper);border-bottom-color:var(--gold)}.tabs button:focus-visible{outline:2px solid var(--gold);outline-offset:-2px}
+.pane{display:none}.pane.on{display:block}
+.emhint{margin:0 0 8px;color:var(--dim);font-size:13px}
+.emp{list-style:none;margin:0;padding:0;border-top:1px solid var(--line)}
+.emp li{display:grid;grid-template-columns:3em 44px 1fr auto;gap:10px;align-items:center;padding:9px 8px;border-bottom:1px solid rgba(52,64,79,.7);border-left:3px solid transparent;cursor:pointer}
+.emp li:hover{background:#26313e}.emp li.on{background:#5a1f18;border-left-color:var(--gold)}
+.emp .nh{font-weight:900;font-size:18px;color:var(--gold);letter-spacing:.05em}.emp b{font-size:15.5px}.emp b i{font-style:normal;font-weight:400;color:var(--dim);font-size:13px;margin-left:6px}
+.emp .fc{width:44px;height:44px;border-radius:50%;background:#26313e center/cover;box-shadow:inset 0 0 0 1.5px var(--gold);display:grid;place-items:center;color:var(--dim);font-weight:900;font-size:18px}
+.emp .vd{grid-column:3/5;margin-top:-2px;padding-left:9px;border-left:2px solid rgba(212,167,60,.7);font-size:13.5px;line-height:1.7;color:#e6dcc6}
+.emp small{display:block;color:#c3b79e;font-size:13px;margin-top:2px;line-height:1.5}.emp .yr{color:var(--dim);font-size:13px;white-space:nowrap;text-align:right}.emp .yr em{display:block;font-style:normal;color:var(--gold);font-weight:700;font-size:13.5px;margin-top:2px}
+.rf h4{margin:2px 0 6px;color:var(--gold);font-size:14px;letter-spacing:.15em}
+.rf dl{margin:0 0 18px}.rf dt{font-weight:700;font-size:15px;margin-top:12px}.rf dd{margin:4px 0 0;font-size:14px;line-height:1.8;color:#d6ccb6}
+.rf ul{list-style:none;padding:0;margin:0 0 16px;border-top:1px solid var(--line)}.rf li{padding:8px 2px;border-bottom:1px solid rgba(52,64,79,.7);font-size:14.5px}.rf li span{display:block;color:var(--dim);font-size:13px;margin-top:2px}
+.rf .fine{color:var(--dim);font-size:13px;line-height:1.75;margin:0}.rf .fine a{color:var(--gold)}
+.term{text-decoration:underline dotted rgba(212,167,60,.95);text-decoration-thickness:2px;text-underline-offset:5px;cursor:pointer}
+.gloss{position:fixed;z-index:30;max-width:min(320px,88vw);background:var(--ink);border:1px solid var(--gold);padding:10px 14px 12px;box-shadow:0 8px 24px rgba(0,0,0,.45);display:none}
+.gloss.on{display:block}.gloss b{display:block;color:var(--gold);font-size:16px;margin-bottom:4px;padding-right:24px}.gloss p{margin:0;font-size:14.5px;line-height:1.75}
+.gloss button{position:absolute;right:4px;top:2px;background:none;border:0;color:var(--dim);font-size:20px;min-width:36px;min-height:36px;cursor:pointer}
+.who .av.ph{background:#26313e center/cover}
 .evs li{display:grid;grid-template-columns:5.6em 1fr;gap:8px;padding:9px 10px;border-bottom:1px solid rgba(74,58,48,.6);cursor:pointer;font-size:15px;border-left:3px solid transparent}
 .evs li b{color:var(--gold);font-weight:700;white-space:nowrap}
 .evs li.on{background:#5a1f18;border-left-color:var(--gold)}.evs li:hover{background:#26313e}
 </style>
   <aside class="side" id="side">
     <div class="curve" id="curve"><span class="cap">国势走向（示意，非量化数据）</span><svg id="csvg"></svg></div>
+    <div class="tabs" role="tablist" id="tabs"><button role="tab" data-t="ch" class="on" aria-selected="true">本章</button><button role="tab" data-t="em" aria-selected="false">世系</button><button role="tab" data-t="rf" aria-selected="false">参考</button></div>
+    <div class="pane on" id="p-ch">
     <div class="actl" id="actl"></div>
     <div class="chead"><div class="cnum" id="cnum">壹</div><div><h2 id="ctitle"></h2><p id="csub"></p></div></div>
     <p class="sum" id="csum"></p>
@@ -160,6 +184,9 @@ button,select{font:inherit;color:inherit}
       <span><i style="border-color:#d06a24"></i>南明 / 起义军</span><span><i style="border-color:#7a6aa8"></i>日军</span>
       <span><i class="f" style="background:rgba(208,106,36,.3)"></i>明 / 南明控制区</span><span><i style="border-color:#9aa0a8;border-top-style:dotted"></i>白银流向</span>
     </div>
+    </div>
+    <div class="pane" id="p-em"><p class="emhint">清十二帝 · 一句话功过　点击跳到对应时期</p><ol class="emp" id="emp"></ol></div>
+    <div class="pane rf" id="p-rf"></div>
   </aside>
 </div>
 
@@ -295,7 +322,7 @@ const HL = SEGS.map(s => {
   if (s.who) { const n = s.who[0]; let i = T.indexOf(n); while (i >= 0) { for (let j = i; j < i + n.length; j++) c[j] = c[j] || 4; i = T.indexOf(n, i + n.length); } }
   return c;
 });
-function hlHTML(i, a, b) { const c = HL[i], T = SEGS[i].text; let out = '', k = a; while (k < b) { let e = k; while (e < b && c[e] === c[k]) e++; const tx = esc(T.slice(k, e)); out += c[k] ? `<b class="h${c[k]}">${tx}</b>` : tx; k = e; } return out; }
+function hlHTML(i, a, b) { return mk(i, a, b, true); }
 const dur = i => realDur[SEGS[i].key] || SEGS[i].est;
 
 /* ---------- top era bar ---------- */
@@ -319,7 +346,63 @@ function setYear(y) {
   let r = REIGNS[0]; REIGNS.forEach(x => { if (Y >= x[1]) r = x; });
   $('reign').textContent = Y >= 1912 ? '民国元年' : `${r[0]}${cn(Y - r[1] + 1)}年`;
   $('ph').style.left = `calc(${clamp((y - Y0) / (Y1 - Y0)) * 100}% - 1px)`;
+  let ei = -1; EMP.forEach((e, i) => { if (Y >= e[3]) ei = i; }); if (Y > 1912) ei = -1;
+  if (ei !== shownEmp) { shownEmp = ei; document.querySelectorAll('#emp li').forEach((li, i) => li.classList.toggle('on', i === ei)); }
 }
+
+/* ---------- 名词解释、世系、参考 ---------- */
+const esc = s => s.replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+const GL = STORY.glossary || {}, EMP = STORY.emperors || [], PORT = STORY.portraits || {};
+const faceUrl = k => `img/faces/${encodeURIComponent(k)}_face.jpg`;
+// 人物卡：皇帝按年号找画像，其他人物按姓名
+function faceFor(name) { const e = EMP.find(e => name === e[1] || name === e[0] + '帝'); const k = e ? e[0] : name; return PORT[k] ? k : null; }
+let shownEmp = -2, lastSubH = '';
+const GRE = Object.keys(GL).length ? new RegExp(Object.keys(GL).sort((a, b) => b.length - a.length).join('|'), 'g') : null;
+const termCache = new Map();
+function termsOf(text) { let tm = termCache.get(text); if (tm) return tm; tm = []; if (GRE) { GRE.lastIndex = 0; let m; while ((m = GRE.exec(text))) tm.push([m.index, m.index + m[0].length, m[0]]); } termCache.set(text, tm); return tm; }
+// 第 i 段 text[a:b] 的 HTML：名词加虚线下划线；hl 为真时按年份、地名、人物、数额着色
+function mk(i, a, b, hl) {
+  const c = HL[i], T = SEGS[i].text, tm = termsOf(T); let out = '', k = a;
+  while (k < b) {
+    const tt = tm.find(x => x[0] <= k && k < x[1]); let e;
+    if (tt) e = Math.min(b, tt[1]); else { const nx = tm.find(x => x[0] > k); e = Math.min(b, nx ? nx[0] : b); }
+    let s2 = '', j = k;
+    while (j < e) { let f = j; while (f < e && (!hl || c[f] === c[j])) f++; const tx = esc(T.slice(j, f)); s2 += hl && c[j] ? `<b class="h${c[j]}">${tx}</b>` : tx; j = f; }
+    out += tt ? `<span class="term" data-g="${tt[2]}">${s2}</span>` : s2; k = e;
+  }
+  return out;
+}
+function showGloss(el) {
+  const k = el.dataset.g, g = $('gloss'); if (!GL[k]) return;
+  g.querySelector('b').textContent = k; g.querySelector('p').textContent = GL[k]; g.classList.add('on');
+  const r = el.getBoundingClientRect(), gw = g.offsetWidth, gh = g.offsetHeight;
+  const left = Math.max(8, Math.min(innerWidth - gw - 8, r.left + r.width / 2 - gw / 2));
+  const top = r.top - gh - 10 > 8 ? r.top - gh - 10 : Math.min(innerHeight - gh - 8, r.bottom + 10);
+  g.style.left = left + 'px'; g.style.top = top + 'px';
+}
+function hideGloss() { $('gloss').classList.remove('on'); }
+document.addEventListener('pointerdown', e => {
+  const tm = e.target.closest && e.target.closest('.term');
+  if (tm) { e.preventDefault(); showGloss(tm); return; }
+  if (!e.target.closest('#gloss')) hideGloss();
+}, true);
+$('glx').onclick = hideGloss;
+document.addEventListener('keydown', e => { if (e.key === 'Escape') hideGloss(); });
+$('tabs').addEventListener('click', e => {
+  const b = e.target.closest('button'); if (!b) return;
+  document.querySelectorAll('#tabs button').forEach(x => { x.classList.toggle('on', x === b); x.setAttribute('aria-selected', x === b); });
+  document.querySelectorAll('.side .pane').forEach(pn => pn.classList.toggle('on', pn.id === 'p-' + b.dataset.t));
+});
+$('emp').innerHTML = EMP.map(([nh, name, miao, a, b, rel, vd, len], i) =>
+  `<li data-i="${i}"><span class="nh">${nh}</span>${PORT[nh] ? `<span class="fc" style="background-image:url(${faceUrl(nh)})"></span>` : `<span class="fc">${miao[0]}</span>`}<span><b>${name}<i>清${miao}</i></b><small>${esc(rel)}</small></span><span class="yr">${a === b ? a : a + '—' + b}${len ? `<em>${esc(len)}</em>` : ''}</span>${vd ? `<span class="vd">${esc(vd)}</span>` : ''}</li>`).join('');
+$('emp').addEventListener('click', e => {
+  const li = e.target.closest('li'); if (!li) return; const [, , , a, b] = EMP[+li.dataset.i];
+  let k = SEGS.findIndex(s => s.y >= a && s.y < b + 1); if (k < 0) k = SEGS.findIndex(s => s.y >= a); if (k >= 0) jump(k);
+});
+$('p-rf').innerHTML = `<h4>本片的处理说明</h4><dl>${(STORY.notes || []).map(([a, d]) => `<dt>${esc(a)}</dt><dd>${esc(d)}</dd>`).join('')}</dl>
+  <h4>可对照查阅的史料与著作</h4><ul>${(STORY.refs || []).map(([a, d]) => `<li>${esc(a)}<span>${esc(d)}</span></li>`).join('')}</ul>
+  <p class="fine">人物画像经维基共享资源取得，均为公有领域；没有可用公有领域画像的人物只显示姓氏。海岸线、河湖与行政区界：Natural Earth（公有领域）。逐条史实的网络来源见右下角“资料”。</p>
+  <p class="fine" style="margin-top:8px">旁白中带虚线下划线的词，点一下可以看简短解释。旁白由 AI 协助撰写，关键史实逐条核对过；如发现错误，欢迎指正。</p>`;
 
 /* ---------- side panel & chips ---------- */
 $('chips').innerHTML = STORY.chapters.map((c, i) => `<button data-c="${i}" title="${c.title}">${c.num}</button>`).join('');
@@ -380,7 +463,7 @@ function partial(w, cum, f) {
 }
 function seeded(seed) { let s = seed; return () => (s = (s * 16807) % 2147483647) / 2147483647; }
 
-let LB = [], LBoff = false, LN = new Set();
+let LB = [], LBO = [], LBoff = false, LN = new Set();  // LBO: faded labels from earlier segments; only tags avoid them
 function label(txt, q, side = 'r', a = 1, big = true, col = '#1d1a17') {
   const x = X(q), y = Yp(q); if (x < -80 || x > W + 80 || y < -40 || y > H + 40) return;
   ctx.globalAlpha = a;
@@ -390,10 +473,12 @@ function label(txt, q, side = 'r', a = 1, big = true, col = '#1d1a17') {
   const OFF = { r: [12, 0, 'left'], l: [-12, 0, 'right'], t: [0, -18, 'center'], b: [0, 22, 'center'] }, tw = ctx.measureText(txt).width;
   const box = s => { const o = OFF[s], x0 = o[2] === 'left' ? x + o[0] : o[2] === 'right' ? x + o[0] - tw : x + o[0] - tw / 2; return [x0 - 2, y + o[1] - fs / 2 - 2, x0 + tw + 2, y + o[1] + fs / 2 + 2]; };
   if (LN.has(txt)) { ctx.globalAlpha = 1; return; }
-  const hit = b => LB.some(c => b[0] < c[2] && b[2] > c[0] && b[1] < c[3] && b[3] > c[1]);
+  const hit = b => (LBoff ? LB : LB.concat(LBO)).some(c => b[0] < c[2] && b[2] > c[0] && b[1] < c[3] && b[3] > c[1]);
   let sd = [side, 'r', 'l', 't', 'b'].find(s => !hit(box(s)));
-  if (!sd) { if (!big) { ctx.globalAlpha = 1; return; } sd = side; }
-  if (!LBoff) LB.push(box(sd), [x - 7, y - 7, x + 7, y + 7]); LN.add(txt);
+  if (!sd) { if (!big) { ctx.globalAlpha = 1; return; }
+    const ov = b => (LBoff ? LB : LB.concat(LBO)).reduce((m, c) => m + Math.max(0, Math.min(b[2], c[2]) - Math.max(b[0], c[0])) * Math.max(0, Math.min(b[3], c[3]) - Math.max(b[1], c[1])), 0);
+    sd = [side, 'r', 'l', 'b', 't'].reduce((m, s) => ov(box(s)) < ov(box(m)) ? s : m, side); }
+  (LBoff ? LBO : LB).push(box(sd), [x - 7, y - 7, x + 7, y + 7]); LN.add(txt);
   const off = OFF[sd];
   ctx.textAlign = off[2]; ctx.textBaseline = 'middle';
   ctx.lineWidth = 4; ctx.strokeStyle = 'rgba(243,232,210,.9)'; ctx.strokeText(txt, x + off[0], y + off[1]); ctx.fillText(txt, x + off[0], y + off[1]);
@@ -402,7 +487,7 @@ function label(txt, q, side = 'r', a = 1, big = true, col = '#1d1a17') {
 function tag(txt, q, a) {
   const x = X(q), fz = W < 600 ? 14 : 17; let y = Yp(q) - 34; ctx.globalAlpha = a;
   ctx.font = `900 ${fz}px ${getComputedStyle(document.body).fontFamily}`; const w = ctx.measureText(txt).width + 22;
-  const tb = yy => [x - w / 2, yy - 15, x + w / 2, yy + 15], th = b => LB.some(c => b[0] < c[2] && b[2] > c[0] && b[1] < c[3] && b[3] > c[1]);
+  const tb = yy => [x - w / 2, yy - 15, x + w / 2, yy + 15], th = b => LB.concat(LBO).some(c => b[0] < c[2] && b[2] > c[0] && b[1] - 8 < c[3] && b[3] + 8 > c[1]);
   for (let k = 0; k < 4 && th(tb(y)) && y - 32 > 40; k++) y -= 32;
   if (y < Yp(q) - 40) { ctx.strokeStyle = '#9e2219'; ctx.lineWidth = 1.5; ctx.beginPath(); ctx.moveTo(x, y + 20); ctx.lineTo(x, Yp(q) - 8); ctx.stroke(); }
   if (!LBoff) LB.push(tb(y), [x - 7, Yp(q) - 7, x + 7, Yp(q) + 7]);
@@ -450,12 +535,12 @@ function drawRoute(a, f, t, isCur, thin) {
   }
 }
 function wallPath(poly, hi) {
-  const p = path(poly, false); ctx.strokeStyle = hi ? '#8a1c14' : '#1d1a17'; ctx.lineWidth = hi ? 5 : 3; ctx.stroke(p);
-  const pts = poly.map(q => [X(q), Yp(q)]); let acc = 0; ctx.lineWidth = hi ? 3 : 2;
+  const p = path(poly, false); ctx.strokeStyle = hi ? '#8a1c14' : 'rgba(40,34,28,.38)'; ctx.lineWidth = hi ? 5 : 1.8; ctx.stroke(p);
+  const pts = poly.map(q => [X(q), Yp(q)]); let acc = 0; ctx.lineWidth = hi ? 3 : 1.2; const tk = hi ? 6 : 4;
   for (let i = 1; i < pts.length; i++) {
     const [x0, y0] = pts[i - 1], [x1, y1] = pts[i], L = Math.hypot(x1 - x0, y1 - y0); if (!L) continue;
     const nx = (y1 - y0) / L, ny = -(x1 - x0) / L, sg = ny > 0 ? -1 : 1;
-    for (let d = (16 - acc % 16); d < L; d += 16) { const x = x0 + (x1 - x0) * d / L, y = y0 + (y1 - y0) * d / L; ctx.beginPath(); ctx.moveTo(x, y); ctx.lineTo(x + nx * 6 * sg, y + ny * 6 * sg); ctx.stroke(); }
+    for (let d = (16 - acc % 16); d < L; d += 16) { const x = x0 + (x1 - x0) * d / L, y = y0 + (y1 - y0) * d / L; ctx.beginPath(); ctx.moveTo(x, y); ctx.lineTo(x + nx * tk * sg, y + ny * tk * sg); ctx.stroke(); }
     acc += L;
   }
 }
@@ -564,7 +649,8 @@ const REGN = [['关 东', [127.0, 45.3], 1644.5], ['蒙 古', [103.0, 46.6], 169
 const LOSTN = [['割 予 沙 俄', [131.0, 52.3], 1858.8], ['割 予 沙 俄', [137.9, 48.9], 1860.8], ['割 予 沙 俄', [77.2, 45.2], 1864.8], ['日 占', [122.6, 22.4], 1895.8]];
 function regionNames(yr) {
   if (C.span < 9) return; const fs = W < 600 ? 16 : 24;
-  REGN.forEach(([n, q, y0]) => { if (yr >= y0) region(n, q, clamp((yr - y0) * 2) * .9, fs, 'rgba(140,96,24,.62)'); });
+  const RG = []; SEGS.forEach((sg, i) => { if (sg.ci === SEGS[cur].ci && i <= cur) sg.a.forEach(a => { if (a.reg && Array.isArray(a.at)) RG.push(a.at); }); });
+  REGN.forEach(([n, q, y0]) => { if (yr >= y0 && !RG.some(r => Math.hypot(r[0] - q[0], r[1] - q[1]) < 7)) region(n, q, clamp((yr - y0) * 2) * .9, fs, 'rgba(140,96,24,.62)'); });
   LOSTN.forEach(([n, q, y0]) => { if (yr >= y0) region(n, q, clamp((yr - y0) * 3), fs * .7, 'rgba(36,54,74,.9)'); });
 }
 function render(now) {
@@ -579,7 +665,7 @@ function render(now) {
   const yr = s.y2 ? (u < .15 ? yearFrom + (s.y - yearFrom) * ezio(u / .15) : s.y + (s.y2 - s.y) * ezio((u - .15) / .8)) : yearFrom + (s.y - yearFrom) * ezio(u / .15);
   setYear(yr); showChapter(s.ci); showEvent(s.ev);
 
-  ctx.setTransform(DPR, 0, 0, DPR, 0, 0); LB = []; LN = new Set(); LBoff = false;
+  ctx.setTransform(DPR, 0, 0, DPR, 0, 0); LB = []; LBO = []; LN = new Set(); LBoff = false;
   { const bk = [Math.round(CX * 1e3), Math.round(CY * 1e3), Math.round(ZM * 1e3), W, H, DPR, Math.round(yr * 10)].join();
   if (bk !== BK) { BK = bk; const bw = Math.round(W * DPR), bh = Math.round(H * DPR); if (BC.width !== bw || BC.height !== bh) { BC.width = bw; BC.height = bh; }
   if (!BPAT) BPAT = bctx.createPattern(noise, 'repeat');
@@ -668,7 +754,7 @@ function render(now) {
   const fage = (t - segT0);
   if (fq && fage > 1.2 && fage < 4.2) { const x = X(fq), y = Yp(fq), ph = (fage - 1.2) / 3; ctx.strokeStyle = `rgba(201,162,90,${1 - ph})`; ctx.lineWidth = 3; ctx.setLineDash([6, 6]); ctx.lineDashOffset = -t * 20; ctx.beginPath(); ctx.arc(x, y, 26 + 10 * Math.sin(t * 5), 0, 7); ctx.stroke(); ctx.setLineDash([]); }
   const wh = $('who');
-  if (s.who) { if (wh.dataset.k !== s.key) { wh.dataset.k = s.key; wh.querySelector('.av').textContent = s.who[0][0]; wh.querySelector('b').textContent = s.who[0]; wh.querySelector('small').textContent = s.who[1]; wh.querySelector('span').textContent = s.who[2]; } wh.classList.toggle('on', u > .04); } else wh.classList.remove('on');
+  if (s.who) { if (wh.dataset.k !== s.key) { wh.dataset.k = s.key; { const av = wh.querySelector('.av'), k = faceFor(s.who[0]); av.textContent = k ? '' : s.who[0][0]; av.classList.toggle('ph', !!k); av.style.backgroundImage = k ? `url(${faceUrl(k)})` : ''; } wh.querySelector('b').textContent = s.who[0]; wh.querySelector('small').textContent = s.who[1]; wh.querySelector('span').textContent = s.who[2]; } wh.classList.toggle('on', u > .04); } else wh.classList.remove('on');
   const ib = $('intro'), chStart = s.si === 0 && (t - segT0) < 3.2 && playing;
   if (chStart && ib.dataset.c !== String(s.ci)) { ib.dataset.c = s.ci; const c = STORY.chapters[s.ci], act = STORY.acts.find(a => a.chs.includes(s.ci)); ib.querySelector('.act').textContent = act ? act.name : ''; ib.querySelector('h3').textContent = `${c.num}　${c.title}`; ib.querySelector('p').textContent = c.sub; }
   ib.classList.toggle('on', chStart && (t - segT0) > .15);
@@ -693,14 +779,13 @@ function render(now) {
   let a0 = 0, a1 = s.text.length;
   if (W < 600) { const sen = s.text.match(/[^。；！？]+[。；！？”]*/g) || [s.text]; let acc = 0; for (const x of sen) { if (n < acc + x.length || acc + x.length >= s.text.length) { a0 = acc; a1 = acc + x.length; break; } acc += x.length; } }
   const rd = s.text.slice(a0, Math.max(a0, Math.min(n, a1))), ur = s.text.slice(Math.max(a0, Math.min(n, a1)), a1);
-  $('sub').innerHTML = `<span class="pos">${STORY.chapters[s.ci].num} · ${s.si + 1}/${STORY.chapters[s.ci].segs.length}</span><span class="r">${hlHTML(cur, a0, Math.max(a0, Math.min(n, a1)))}</span><span class="u">${esc(ur)}</span>`;
+  { const sp = Math.max(a0, Math.min(n, a1)), subH = `<span class="pos">${STORY.chapters[s.ci].num} · ${s.si + 1}/${STORY.chapters[s.ci].segs.length}</span><span class="r">${hlHTML(cur, a0, sp)}</span><span class="u">${mk(cur, sp, a1, false)}</span>`; if (subH !== lastSubH) { lastSubH = subH; $('sub').innerHTML = subH; } }
   lyUpdate(n);
   const tot = SEGS.reduce((a, _, i) => a + dur(i), 0), pos = SEGS.slice(0, cur).reduce((a, _, i) => a + dur(i), 0) + el;
   $('time').textContent = `${fmt(pos)} / ${fmt(tot)}`;
   $('fill').style.width = `${pos / tot * 100}%`; $('knob').style.left = `calc(${pos / tot * 100}% - 2px)`;
   if (seekCh !== s.ci) { seekCh = s.ci; document.querySelectorAll('#seek span').forEach((e, i) => e.classList.toggle('on', i === s.ci)); }
 }
-const esc = s => s.replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 const fmt = s => `${Math.floor(s / 60)}:${String(Math.floor(s % 60)).padStart(2, '0')}`;
 
 /* ---------- audio engines ----------
@@ -775,7 +860,7 @@ function tick(t) {
 }
 let toastT = 0;
 function toast(msg) { const el2 = $('toast'); el2.textContent = msg; el2.classList.add('on'); clearTimeout(toastT); toastT = setTimeout(() => el2.classList.remove('on'), 4200); }
-function jump(i) { if (i < 0 || i >= SEGS.length) return; if (!started) begin(); else if (!playing) { playing = true; $('play').textContent = '❚❚'; } startSeg(i, performance.now() / 1000); }
+function jump(i) { if (i < 0 || i >= SEGS.length) return; hideGloss(); if (!started) begin(); else if (!playing) { playing = true; $('play').textContent = '❚❚'; } startSeg(i, performance.now() / 1000); }
 function begin() { try { if (synth) { const u0 = new SpeechSynthesisUtterance(' '); u0.volume = 0; u0.lang = 'zh-CN'; synth.speak(u0); } } catch (e) {} started = true; $('start').style.display = 'none'; playing = true; $('play').textContent = '❚❚'; }
 $('go').onclick = () => { begin(); startSeg(0, performance.now() / 1000); };
 $('play').onclick = () => {
@@ -834,7 +919,7 @@ const LY = []; // {seg, a, b, el}
   const sc = $('lsc'); let html = '<div class="pad"></div>', ci = -1;
   SEGS.forEach((s, i) => {
     if (s.ci !== ci) { ci = s.ci; const c = STORY.chapters[ci]; html += `<h5>${esc(c.num)} · ${esc(c.title)}<small>${esc(c.sub || '')}</small></h5>`; }
-    let a = 0; (s.text.match(/[^。；！？]+[。；！？”」）]*/g) || [s.text]).forEach(x => { const k = LY.length; LY.push({ seg: i, a, b: a + x.length, t: x }); html += `<p data-k="${k}">${esc(x)}</p>`; a += x.length; });
+    let a = 0; (s.text.match(/[^。；！？]+[。；！？”」）]*/g) || [s.text]).forEach(x => { const k = LY.length; LY.push({ seg: i, a, b: a + x.length, t: x }); html += `<p data-k="${k}">${mk(i, a, a + x.length, false)}</p>`; a += x.length; });
   });
   sc.innerHTML = html + '<div class="pad"></div>';
   LY.forEach((L, k) => L.el = sc.querySelector(`p[data-k="${k}"]`));
@@ -848,14 +933,14 @@ function lyUpdate(n) {
   const now = performance.now();
   let k = LY.findIndex(L => L.seg === cur && n < L.b); if (k < 0) { k = LY.length - 1; while (k > 0 && LY[k].seg > cur) k--; }
   if (k !== lyCur) {
-    if (lyCur >= 0) { const o = LY[lyCur].el; o.classList.remove('on'); o.textContent = LY[lyCur].t; }
+    if (lyCur >= 0) { const o = LY[lyCur].el; o.classList.remove('on'); o.innerHTML = mk(LY[lyCur].seg, LY[lyCur].a, LY[lyCur].b, false); }
     const lo = Math.min(k, lyCur < 0 ? 0 : lyCur), hi = Math.max(k, lyCur < 0 ? LY.length - 1 : lyCur);
     for (let j = lo; j <= hi; j++) LY[j].el.classList.toggle('past', j < k);
     LY[k].el.classList.add('on'); const first = lyCur < 0; lyCur = k; lyLastN = -1;
     if (now > lyHold) lyScroll(k, !first);
   }
   const L = LY[k], m = Math.max(0, Math.min(L.b - L.a, n - L.a));
-  if (m !== lyLastN) { lyLastN = m; L.el.innerHTML = `<span class="r">${hlHTML(L.seg, L.a, L.a + m)}</span>${esc(L.t.slice(m))}`; }
+  if (m !== lyLastN) { lyLastN = m; L.el.innerHTML = `<span class="r">${hlHTML(L.seg, L.a, L.a + m)}</span>${mk(L.seg, L.a + m, L.b, false)}`; }
   $('lback').classList.toggle('on', now < lyHold);
 }
 function lyFree() { if (lyOn) lyHold = performance.now() + 5000; }
