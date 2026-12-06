@@ -29,7 +29,8 @@ for ch in story['chapters']:
                 if f in a and isinstance(a[f],str): chk(a[f])
             if 'at' in a: chk(a['at'])
             if 'r' in a: [chk(k) for k in a['r']]
-print('missing:',missing)
+print('地名引用缺失:', missing or '无')
+problems = ['地名引用缺失'] if missing else []
 n=sum(len(ch['segs']) for ch in story['chapters']); c=sum(len(s['text']) for ch in story['chapters'] for s in ch['segs'])
 print('segs',n,'chars',c,'est min',round(c*0.235/60,1))
 html=open(HERE / 'template.html', encoding='utf-8').read().replace('/*GEO*/null',json.dumps(geo,ensure_ascii=False,separators=(',',':'))).replace('/*STORY*/null',json.dumps(story,ensure_ascii=False,separators=(',',':')))
@@ -41,5 +42,10 @@ try:
     cmap = TTFont(HERE / 'fonts' / 'ming-serif-500.woff').getBestCmap()
     miss = sorted({c for c in html if (0x3000 <= ord(c) <= 0x9FFF or 0xFF00 <= ord(c) <= 0xFFEF) and ord(c) not in cmap})
     print('字体缺字:', ''.join(miss) + '  → 运行 python web/make_fonts.py' if miss else '无')
+    if miss: problems.append('字体缺字')
 except ImportError:
     pass
+
+# --strict：有问题时以非零状态退出（自动测试用）
+if '--strict' in sys.argv and problems:
+    sys.exit('构建检查未通过：' + '、'.join(problems))

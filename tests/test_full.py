@@ -46,4 +46,7 @@ async def main():
         # 5) background tab simulation: hidden visibility doesn't stop timer
         print('errors:', errs[:8])
         await b.close()
+        assert not errs, '页面报错'
+        assert last == sum(len(c['segs']) for c in __import__('json').loads((ROOT / 'web' / 'story.json').read_text(encoding='utf-8'))['chapters']) - 1 and not st['playing'] and fin != 'none', '没有完整播放到结尾'
+        assert maxstay < 10, '某一段停留过久，可能卡住了'
 asyncio.run(main())
