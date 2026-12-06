@@ -104,6 +104,16 @@ button,select{font:inherit;color:inherit}
 .termchip.on{opacity:1;transform:none}.termchip b{display:block;color:#a8281e;font-size:16px;font-weight:900;letter-spacing:.08em}.termchip span{display:block;font-size:13.5px;line-height:1.6}
 .who.swap{animation:swap .6s ease-out}@keyframes swap{0%{transform:translateX(-10px);opacity:.3}100%{transform:none;opacity:1}}
 @media(max-width:600px){.termchip{top:auto;bottom:calc(33% + 8px);left:8px;max-width:70%}.termchip span{font-size:12.5px}}
+.recap{position:absolute;inset:0;display:grid;place-items:center;background:rgba(29,22,19,.45);opacity:0;pointer-events:none;transition:opacity .45s;z-index:4}
+.recap.on{opacity:1;pointer-events:auto;cursor:pointer}.recap .box{background:#f3e8d2;color:#2a1f19;border:2px solid #2a1f19;box-shadow:0 0 0 5px #f3e8d2,0 0 0 6px #2a1f19,0 12px 40px rgba(0,0,0,.35);padding:18px 26px 16px;max-width:min(520px,88%)}
+.recap small{color:#a8281e;font-weight:900;letter-spacing:.25em;font-size:13px}.recap h4{margin:2px 0 10px;font-size:clamp(22px,2.6vw,30px);font-weight:900;letter-spacing:.08em}
+.recap ul{margin:0;padding:0;list-style:none}.recap li{position:relative;padding:5px 0 5px 22px;font-size:clamp(14px,1.5vw,17px);line-height:1.55;opacity:0;transform:translateX(-6px);transition:.4s}.recap li.on{opacity:1;transform:none}
+.recap li::before{content:'';position:absolute;left:4px;top:13px;width:8px;height:8px;background:#a8281e;transform:rotate(45deg)}
+.recap .th{margin:10px 0 0;font-size:13px;color:#6b5a48}.recap .th b{display:inline-block;margin-right:6px;padding:1px 8px;background:#2a1f19;color:#f3e8d2;font-size:12px;letter-spacing:.1em}
+.recap .nx{margin:8px 0 0;font-size:13px;color:#a8281e;font-weight:700}.recap .bar{display:block;height:3px;background:#d9c8aa;margin-top:10px}.recap .bar b{display:block;height:100%;width:0;background:#a8281e}
+.prevcap{position:absolute;left:16px;top:118px;width:min(300px,62%);background:rgba(29,22,19,.92);color:#efe4cf;border:1px solid #c9a25a;padding:8px 12px 10px;opacity:0;transform:translateX(-8px);transition:.45s;pointer-events:none;z-index:3}
+.prevcap.on{opacity:1;transform:none}.prevcap small{color:#c9a25a;font-weight:900;letter-spacing:.2em;font-size:12px}.prevcap h5{margin:2px 0 4px;font-size:15px}.prevcap ul{margin:0;padding-left:16px;font-size:13px;line-height:1.6;color:#d9c8aa}
+@media(max-width:600px){.prevcap{top:auto;bottom:calc(33% + 8px);left:8px}.recap .box{padding:14px 16px}}
 .quote{position:absolute;left:50%;top:22%;transform:translate(-50%,8px);max-width:min(720px,86%);text-align:center;pointer-events:none;opacity:0;transition:opacity .5s,transform .5s;z-index:2}
 .quote.on{opacity:1;transform:translate(-50%,0)}.quote.theme p{background:#1d1613;color:#f3e8d2;border-color:#c9a25a;letter-spacing:.2em}.quote.theme p::before{content:'主线';display:block;font-size:.5em;color:#c9a25a;letter-spacing:.4em;margin-bottom:2px}.quote p{display:inline-block;margin:0;padding:10px 22px;background:rgba(243,232,210,.93);border-top:2px solid #7a2018;border-bottom:2px solid #7a2018;color:#3a1712;font-size:clamp(18px,2.2vw,28px);font-weight:900;line-height:1.6;letter-spacing:.06em;box-shadow:0 6px 20px rgba(0,0,0,.18)}
 @media(max-width:600px){.quote{top:30%}.quote p{font-size:16px;padding:6px 12px}}
@@ -127,6 +137,8 @@ button,select{font:inherit;color:inherit}
     <div class="toast" id="toast"></div>
     <div class="quote" id="quote" aria-hidden="true"><p></p></div>
     <div class="termchip" id="termchip" aria-hidden="true"><b></b><span></span></div>
+    <div class="recap" id="recap" role="dialog" aria-live="polite"><div class="box"><small></small><h4></h4><ul></ul><p class="th"></p><p class="nx"></p><i class="bar"><b></b></i></div></div>
+    <div class="prevcap" id="prevcap" aria-live="polite"><small>前情提要</small><h5></h5><ul></ul></div>
     <div class="lyr" id="lyr" aria-label="全文稿"><div class="sc" id="lsc"></div><button class="back" id="lback">回到当前 ↓</button></div>
     <div class="sub" id="sub">点击开始，跟随旁白走完明朝二百七十六年。</div>
     <div class="start" id="start"><div class="box">
@@ -665,6 +677,28 @@ function drawFx(sy, u, d, t, yr) {
       ctx.globalAlpha = a0; ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.font = `900 ${W < 600 ? 30 : 46}px ${FONT()}`;
       ctx.lineWidth = 6; ctx.strokeStyle = 'rgba(243,232,210,.95)'; ctx.strokeText(txt, x, y); ctx.fillStyle = '#a8281e'; ctx.fillText(txt, x, y);
       if (f.label) { ctx.font = `700 ${W < 600 ? 13 : 16}px ${FONT()}`; ctx.lineWidth = 4; ctx.strokeText(f.label, x, y + (W < 600 ? 26 : 36)); ctx.fillStyle = '#2a1f19'; ctx.fillText(f.label, x, y + (W < 600 ? 26 : 36)); } ctx.globalAlpha = 1;
+    } else if (f.k === 'tree') {  // 人物关系图：父子、兄弟、叔侄
+      const dn = f.dur || 8, a0 = Math.min(1, age * 2) * (age > dn ? Math.max(0, 1 - (age - dn) / .8) : 1); if (a0 <= 0) return;
+      const fs = W < 600 ? 11.5 : 14, nw = fs * 6.8, nh = fs * 2.1, rh = nh + fs * 1.6, rows = Math.max(...f.nodes.map(n => n[2])) + 1, cols = Math.max(...f.nodes.map(n => n[3])) + 1;
+      const cw = cols * nw + (cols - 1) * fs + 28, chH = rows * rh - fs * 1.6 + (f.title ? fs * 2.1 : 0) + (f.note ? fs * 1.8 : 0) + 22, x0 = W - cw - 18, y0 = W < 600 ? 60 : 90, ty = y0 + 10 + (f.title ? fs * 2.1 : 0);
+      const pos = {}; f.nodes.forEach(([id, , r, c]) => { pos[id] = [x0 + 14 + c * (nw + fs), ty + r * rh]; });
+      ctx.globalAlpha = a0; ctx.fillStyle = 'rgba(243,232,210,.97)'; ctx.fillRect(x0, y0, cw, chH); ctx.strokeStyle = '#2a1f19'; ctx.lineWidth = 1.5; ctx.strokeRect(x0, y0, cw, chH);
+      ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+      if (f.title) { ctx.font = `900 ${fs}px ${FONT()}`; ctx.fillStyle = '#a8281e'; ctx.fillText(f.title, x0 + cw / 2, y0 + 10 + fs * .8); }
+      (f.edges || []).forEach(([a, b], j) => { const A = pos[a], B = pos[b]; if (!A || !B) return; const g = clamp((age - .4 - j * .25) / .4); if (g <= 0) return;
+        ctx.globalAlpha = a0 * g; ctx.strokeStyle = '#6b5a48'; ctx.lineWidth = 1.6; const ax = A[0] + nw / 2, ay = A[1] + nh, bx = B[0] + nw / 2, by = B[1], my = (ay + by) / 2;
+        ctx.beginPath(); ctx.moveTo(ax, ay); ctx.lineTo(ax, my); ctx.lineTo(bx, my); ctx.lineTo(bx, by); ctx.stroke(); });
+      f.nodes.forEach(([id, label, r], j) => { const [x, y] = pos[id], g = clamp((age - .2 - r * .35) / .4); if (g <= 0) return; const hl = (f.hl || []).includes(id);
+        ctx.globalAlpha = a0 * g; ctx.fillStyle = hl ? '#a8281e' : '#2a1f19'; ctx.fillRect(x, y, nw, nh); ctx.fillStyle = '#f3e8d2'; ctx.font = `900 ${label.length > 7 ? fs * .82 : fs}px ${FONT()}`; ctx.fillText(label, x + nw / 2, y + nh / 2 + 1); });
+      if (f.note) { ctx.globalAlpha = a0 * clamp((age - 1.6) / .5); ctx.font = `700 ${fs}px ${FONT()}`; ctx.fillStyle = '#a8281e'; ctx.fillText(f.note, x0 + cw / 2, y0 + chH - fs * 1.1); }
+      ctx.globalAlpha = 1;
+    } else if (f.k === 'forces') {  // 兵力对比条
+      const dn = f.dur || 6, a0 = Math.min(1, age * 3) * (age > dn ? Math.max(0, 1 - (age - dn) / .6) : 1); if (a0 <= 0) return;
+      const fs = W < 600 ? 12 : 14, mw = W < 600 ? 120 : 190, mx = Math.max(f.a[1], f.b[1]), g = ez(clamp((age - .2) / 1.2)), x = C0 ? X(C0) - mw / 2 : W / 2 - mw / 2, y = C0 ? Yp(C0) : H * .35;
+      ctx.globalAlpha = a0; ctx.fillStyle = 'rgba(243,232,210,.95)'; ctx.fillRect(x - 10, y - fs * 2.2, mw + 20, fs * 5.6); ctx.strokeStyle = '#2a1f19'; ctx.lineWidth = 1.2; ctx.strokeRect(x - 10, y - fs * 2.2, mw + 20, fs * 5.6);
+      ctx.textAlign = 'left'; ctx.textBaseline = 'middle'; ctx.font = `900 ${fs}px ${FONT()}`;
+      [[f.a, f.ca || 'ming', -fs * 1.2], [f.b, f.cb || 'gray', fs * 1.5]].forEach(([[lab, v], c, dy]) => { ctx.fillStyle = '#2a1f19'; ctx.fillText(lab, x, y + dy - fs * .55); ctx.fillStyle = col(c); ctx.fillRect(x, y + dy + fs * .3, Math.max(3, mw * v / mx * g), fs * .7); });
+      ctx.globalAlpha = 1;
     } else if (f.k === 'diagram') {  // 制度图：一层层的方框，划掉的一层表示被废除
       const a0 = Math.min(1, age * 2) * (age > (f.dur || 7) ? Math.max(0, 1 - (age - (f.dur || 7)) / .8) : 1); if (a0 <= 0) return;
       const fs = W < 600 ? 12 : 15, rows = f.rows, bw = fs * 4.2, bh = fs * 1.9, gap = fs * .5, rh = bh + fs * 1.4, maxN = Math.max(...rows.map(r => r.length));
@@ -870,7 +904,31 @@ function speakFrom(my) {
   e.wd = setTimeout(() => { if (!fired) { try { synth.cancel(); } catch (x) {} next(null); } }, (p.length * .34 / speed + 4) * 1000);
   try { synth.resume(); synth.speak(ut); } catch (x) { next(null); }
 }
+/* ---------- 章末小结与前情提要 ---------- */
+const RECAP_S = 5.5; let recapT0 = 0, recapCi = -1, prevTimer = 0, lastStarted = -1;
+const THREAD_NAME = { '北方': '北方的压力', '皇权': '高度集中的皇权', '钱粮': '钱粮的筹措' };
+function showRecap(ci, t) {
+  const c = STORY.chapters[ci], nx = STORY.chapters[ci + 1], box = $('recap'); recapCi = ci; recapT0 = t;
+  box.querySelector('small').textContent = `第${c.num}章 · 小结`; box.querySelector('h4').textContent = c.title;
+  box.querySelector('ul').innerHTML = c.recap.map(x => `<li>${esc(x)}</li>`).join('');
+  box.querySelector('.th').innerHTML = (c.threads || []).length ? '主线：' + c.threads.map(x => `<b>${esc(THREAD_NAME[x] || x)}</b>`).join('') : '';
+  box.querySelector('.nx').textContent = nx ? `下一章 → ${nx.num} · ${nx.title}` : ''; box.classList.add('on');
+}
+function hideRecap() { $('recap').classList.remove('on'); recapCi = -1; }
+function recapFrame(t) {  // 逐条亮起 + 进度条
+  if (recapCi < 0) return; const a = t - recapT0;
+  $('recap').querySelectorAll('li').forEach((li, j) => li.classList.toggle('on', a * speed > .25 + j * .55));
+  $('recap').querySelector('.bar b').style.width = `${clamp(a * speed / RECAP_S) * 100}%`;
+}
+$('recap').addEventListener('click', () => { if (recapCi >= 0) gapUntil = performance.now() / 1000; });  // 点一下跳过
+function showPrev(i) {  // 从某一章中途开始看时，先提示上一章讲了什么
+  const s = SEGS[i]; if (s.si !== 0 || s.ci === 0 || lastStarted === i - 1) return; const pc = STORY.chapters[s.ci - 1]; if (!pc.recap) return;
+  const el = $('prevcap'); el.querySelector('h5').textContent = `上一章：${pc.num} · ${pc.title}`; el.querySelector('ul').innerHTML = pc.recap.map(x => `<li>${esc(x)}</li>`).join('');
+  el.classList.add('on'); clearTimeout(prevTimer); prevTimer = setTimeout(() => el.classList.remove('on'), 9000);
+}
+
 function startSeg(i, t, keepEl) {
+  hideRecap(); if (i !== cur && Math.abs(i - lastStarted) !== 0) { if (i !== lastStarted + 1) showPrev(i); else $('prevcap').classList.remove('on'); } lastStarted = i;
   token++; const my = token; stopAll();
   const prev = SEGS[cur]; yearFrom = (i === cur) ? yearFrom : (prev.y2 || prev.y);
   if (i !== cur) camFrom = { ...C };
@@ -893,6 +951,7 @@ function startSeg(i, t, keepEl) {
   }
 }
 function tick(t) {
+  recapFrame(t);
   const dt = Math.min(2, Math.max(0, t - (lastT || t))); lastT = t;
   if (!playing) return;
   const d = dur(cur);
@@ -904,7 +963,7 @@ function tick(t) {
     el = Math.min(d, (eng.charsDone + eng.chunkLen * (eng.done ? 1 : inChunk)) / eng.total * d);
   } else { el = Math.min(d, el + dt * speed); if (el >= d) eng.done = true; }
   if (eng.done) {
-    el = d; if (!gapUntil) gapUntil = t + .5;
+    el = d; if (!gapUntil) { const endCh = cur < SEGS.length - 1 && SEGS[cur + 1].ci !== SEGS[cur].ci && STORY.chapters[SEGS[cur].ci].recap; gapUntil = t + (endCh ? RECAP_S / speed : .5); if (endCh) showRecap(SEGS[cur].ci, t); }
     if (t >= gapUntil) { gapUntil = 0; if (cur < SEGS.length - 1) startSeg(cur + 1, t); else { playing = false; $('play').textContent = '▶'; finished(); } }
   }
 }

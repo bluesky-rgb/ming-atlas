@@ -5,7 +5,7 @@ import importlib.util, json, sys
 from pathlib import Path
 ROOT = Path(__file__).resolve().parents[2]
 sys.path.insert(0, str(ROOT)); import geo as G
-KINDS = {'move', 'defect', 'attack', 'threat', 'rise', 'death', 'surrender', 'disaster', 'flow', 'capital', 'flood', 'fire', 'cross', 'count', 'diagram', 'quote', 'theme'}
+KINDS = {'move', 'defect', 'attack', 'threat', 'rise', 'death', 'surrender', 'disaster', 'flow', 'capital', 'flood', 'fire', 'cross', 'count', 'diagram', 'quote', 'theme', 'tree', 'forces'}
 p = ROOT / 'web' / 'story.json'; s = json.loads(p.read_text(encoding='utf-8'))
 P = dict(G.P); P.update(s['places'])
 def ok_place(x): return x is None or isinstance(x, list) or x in P
@@ -37,7 +37,7 @@ for n in map(int, sys.argv[1:]):
                 for a in hit: a['w'] = w
             elif e[0] == 'drop':
                 _, field, val = e; before = len(g['a']); g['a'] = [a for a in g['a'] if a.get(field) != val]
-                if len(g['a']) == before: errs.append(f'ch{n} s{si} 要删的动作不存在 {field}={val}')
+                pass  # 已经删过就跳过，可以重复运行
             elif e[0] == 'cam':
                 g['cam'] = e[1]
 if errs:
