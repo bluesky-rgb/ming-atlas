@@ -141,8 +141,9 @@ button,select{font:inherit;color:inherit}
 .maplegend.on{opacity:1}.maplegend b{display:block;color:#a8281e;font-size:13px;letter-spacing:.06em}.maplegend i{display:inline-block;width:18px;height:10px;margin-right:6px;vertical-align:-1px;border:1px solid rgba(0,0,0,.25)}
 .maplegend i.ln2{height:0;border:0;border-top:2.5px dashed #1f6f7a;vertical-align:3px}.maplegend small{display:block;color:#6b5a48;font-size:11px;line-height:1.4}
 .zoombtns button.on{background:#1f6f7a;color:#fff;border-color:#1f6f7a}#modbtn{font-size:15px}
+.maplegend .it{display:grid;grid-template-columns:auto auto;column-gap:14px}.maplegend .it span{white-space:nowrap}
 .maplegend i.ln{height:0;border:0;border-top:2.5px dashed #8a2a1c;vertical-align:3px}
-@media(max-width:600px){.maplegend{left:auto;right:8px;font-size:11px;padding:4px 7px;line-height:1.55}}
+@media(max-width:600px){.maplegend{left:auto;right:8px;font-size:11px;padding:4px 7px;line-height:1.55}.maplegend .minor{display:none!important}.maplegend .it{grid-template-columns:auto}}
 </style>
 <div class="mid">
   <div class="mapwrap" id="mapwrap">
@@ -553,7 +554,23 @@ function fillMing(rgb, a, jz, y) {
   octx.lineWidth = .7 * zoom(); octx.stroke(path(y >= 1621 ? GEO.COAST.filter(q => !(q[0] > 121 && q[1] > 38.5)) : GEO.COAST, false));  // 辽东失陷后不再沿辽东海岸加宽
   ctx.save(); ctx.setTransform(1, 0, 0, 1, 0, 0); ctx.globalAlpha = a; ctx.drawImage(occ, 0, 0); ctx.restore();
 }
+// 周边政权：web/polities.json 的示意疆域，各用一种颜色；先画在离屏画布上，再挖掉明朝（及后金）当年的范围，边界就和明朝疆域严丝合缝
+const pocc = document.createElement('canvas');
+function polities(y) {
+  const act = (GEO.POL || []).filter(p => y >= p.y0 && y < p.y1); if (!act.length) return;
+  const cw = ctx.canvas.width, chh = ctx.canvas.height, sc = ctx.getTransform().a || DPR;
+  if (pocc.width !== cw || pocc.height !== chh) { pocc.width = cw; pocc.height = chh; }
+  const c = pocc.getContext('2d'); c.setTransform(1, 0, 0, 1, 0, 0); c.clearRect(0, 0, cw, chh); c.setTransform(sc, 0, 0, sc, 0, 0); c.lineJoin = 'round';
+  act.forEach(p => { const pp = path(p.ring); c.fillStyle = `rgba(${p.c},.32)`; c.fill(pp); c.strokeStyle = `rgba(${p.c},.8)`; c.lineWidth = 1.4; c.stroke(pp); });
+  c.globalCompositeOperation = 'destination-out'; c.fillStyle = '#000';
+  if (y < 1368) { const r = y < 1356 ? 0 : .8 + (y - 1356) * .5, q = P['应天']; if (r > 0) { c.beginPath(); c.arc(X(q), Yp(q), r * ZM, 0, 7); c.fill(); } }
+  else { c.fill(path(GEO.MING)); c.fill(path(HAINAN)); if (y >= 1407 && y < 1428) c.fill(path(GEO.JIAOZHI)); }
+  if (y >= 1616) c.fill(path(GEO.JURCHEN)); if (y >= 1634.5) c.fill(path(GEO.MN));
+  c.globalCompositeOperation = 'source-over';
+  ctx.save(); ctx.setTransform(1, 0, 0, 1, 0, 0); ctx.drawImage(pocc, 0, 0); ctx.restore();
+}
 function terr(y) {
+  polities(y);
   ctx.save();
   if (y < 1368) { const r = y < 1356 ? 0 : .8 + (y - 1356) * .5; if (r <= 0) { ctx.restore(); return; } const c = P['应天']; ctx.beginPath(); ctx.arc(X(c), Yp(c), r * zoom(), 0, 7); ctx.clip(); }
   else if (y < 1388) { const r = 11 + (y - 1368) * 2; const c = P['应天']; ctx.beginPath(); ctx.arc(X(c), Yp(c), r * zoom(), 0, 7); ctx.clip(); }
@@ -806,8 +823,9 @@ const CITY = [
 const NOAUTO = new Set(['北京', '应天', '鄱阳湖', '交趾', '斡难河', '奴儿干', '盛京']);  // 不是城市、或已有专门标注
 // 周边政权与地区：[名称, 位置, 起, 止]
 const NEIGH = [
-  ['蒙 古 高 原', [108, 45.5], 0, 1368], ['北 元', [108, 45.5], 1368, 1402], ['鞑 靼', [111, 45.5], 1402, 1635], ['瓦 剌', [92, 47.5], 1402, 9999],
-  ['女 真', [129.5, 46.2], 0, 1616], ['高 丽', [127.3, 40.4], 0, 1392], ['朝 鲜', [127.3, 40.4], 1392, 9999], ['日 本', [138.2, 37.2], 0, 9999], ['琉 球', [127.8, 26.6], 0, 9999],
+  ['元', [108, 45.5], 0, 1368], ['北 元', [108, 45.5], 1368, 1402], ['鞑 靼', [111, 45.5], 1402, 1438], ['鞑 靼', [111, 45.5], 1455, 1635], ['喀 尔 喀', [108, 47.5], 1635, 9999],
+  ['瓦 剌', [92, 47.5], 1402, 1438], ['瓦 剌', [104, 46], 1438, 1455], ['瓦 剌', [92, 47.5], 1455, 9999],
+  ['女 真', [129.5, 46.2], 0, 1616], ['女 真', [134, 50.5], 1616, 1640], ['高 丽', [127.3, 40.4], 0, 1392], ['朝 鲜', [127.3, 40.4], 1392, 9999], ['日 本', [138.2, 37.2], 0, 9999], ['琉 球', [127.8, 26.6], 0, 9999],
   ['安 南', [105.6, 19.2], 0, 1407], ['安 南', [105.6, 19.2], 1428, 9999], ['暹 罗', [101.0, 15.5], 0, 9999], ['缅 甸', [96.0, 21.5], 0, 9999], ['乌 思 藏', [89.0, 31.5], 0, 9999],
   ['吐 鲁 番', [89.2, 42.9], 0, 9999], ['帖 木 儿', [64, 39], 1370, 1507], ['莫 卧 儿', [77, 25], 1526, 9999],
 ];
@@ -838,8 +856,9 @@ function legendFrame(yr) {  // 全图图例：只在看得到全国时出现，�
   const lg = $('maplegend'), on = C.span >= 22; lg.classList.toggle('on', on); if (!on) return;
   const y = Math.floor(yr), items = [['rgba(214,150,80,.55)', yr < 1368 ? '朱元璋控制区' : yr > 1644.4 ? '明 / 南明' : '明朝疆域']];
   if (yr >= 1616) items.push(['rgba(70,96,120,.5)', yr < 1636 ? '后金' : '清']);
+  (GEO.POL || []).forEach(p => { if (yr >= p.y0 && yr < p.y1 && !items.some(i => i[1] === p.n)) items.push([`rgba(${p.c},.5)`, p.n, !p.main]); });
   const k = y + '|' + MODON + '|' + items.map(i => i[1]).join(); if (lg.dataset.k === k) return; lg.dataset.k = k;
-  lg.innerHTML = `<b>${y} 年</b>` + items.map(([c, n]) => `<span style="display:block"><i style="background:${c}"></i>${n}</span>`).join('')
+  lg.innerHTML = `<b>${y} 年</b><div class="it">` + items.map(([c, n, minor]) => `<span${minor ? ' class="minor"' : ''}><i style="background:${c}"></i>${n}</span>`).join('') + '</div>'
     + (yr >= 1368 ? '<span style="display:block"><i class="ln"></i>明朝边界（示意）</span>' : '') + (MODON && GEO.MODERN ? '<span style="display:block"><i class="ln2"></i>今日中国国界</span>' : '');
 }
 /* ---------- 南海诸岛插图：全国视角时显示于右下角（数据：Natural Earth 中国视角海上界线与岛屿） ---------- */
@@ -915,7 +934,7 @@ function miniFrame(yr) {
   if (MODON && GEO.MODERN && mw >= 150) { m.font = `500 10px ${FONT()}`; m.textBaseline = 'bottom'; m.fillStyle = 'rgba(243,232,210,.85)'; m.fillRect(3, mh - 16, 82, 13); m.strokeStyle = '#1f6f7a'; m.setLineDash([4, 2.5]); m.lineWidth = 1.5;
     m.beginPath(); m.moveTo(6, mh - 9.5); m.lineTo(20, mh - 9.5); m.stroke(); m.setLineDash([]); m.fillStyle = '#1f6f7a'; m.fillText('今日国界', 23, mh - 4); }
   // 跟着字幕高度上下移动，不挡字幕
-  const sb = $('sub'); if (sb && sb.offsetParent && W >= 600) { const b = (cv.clientHeight - sb.offsetTop) + 12; if (box.dataset.b !== String(b)) { box.dataset.b = b; box.style.bottom = b + 'px'; $('zoombtns').style.bottom = b + 'px'; $('scsbox').style.bottom = b + 'px'; $('maplegend').style.bottom = (b + mh + 8) + 'px'; } }
+  const sb = $('sub'); if (sb && sb.offsetParent && W >= 600) { const b = (cv.clientHeight - sb.offsetTop) + 12; if (box.dataset.b !== String(b)) { box.dataset.b = b; box.style.bottom = b + 'px'; $('zoombtns').style.bottom = b + 'px'; $('scsbox').style.bottom = b + 'px'; } const lb = (box.style.visibility === 'hidden' ? b : b + mh + 8) + 'px'; if ($('maplegend').style.bottom !== lb) $('maplegend').style.bottom = lb; }
   $('zoombtns').style.right = $('scsbox').classList.contains('on') && W >= 600 ? '158px' : '';
   if (W < 600) { const lb = $('scsbox').classList.contains('on') ? 111 : mh, k2 = 'm' + lb; if (box.dataset.b !== k2) { box.dataset.b = k2; $('maplegend').style.bottom = `calc(33% + ${lb + 14}px)`; } }
 }

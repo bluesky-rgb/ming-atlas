@@ -45,6 +45,7 @@ for _k, _f in (('MODERN', 'modern_china.json'), ('SCS', 'scs_china.json')):
     if _p.exists():
         _d = json.loads(_p.read_text(encoding='utf-8'))
         geo[_k] = _d['rings'] if _k == 'MODERN' else {'dashes': _d['dashes'], 'islands': _d['islands']}
+geo['POL'] = json.loads((HERE / 'polities.json').read_text(encoding='utf-8'))['pol']  # 周边政权示意疆域
 _rm = HERE.parent / 'data' / 'relief_ming.json'
 if _rm.exists() and (HERE / 'img' / 'relief.webp').exists():
     story['relief'] = dict(json.loads(_rm.read_text(encoding='utf-8')), src='img/relief.webp')
