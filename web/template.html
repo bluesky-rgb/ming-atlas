@@ -1101,6 +1101,7 @@ function render(now) {
   // chapter actions
   let card = null; LBev = 0;
   s.a.forEach(a => { if (a.x && u >= actD(a, sy)) { const q = pt(a.x); if (q) { const x = X(q), y = Yp(q); LB.push([x - 13, y - 13, x + 13, y + 13]); } } });
+  s.a.forEach(a => { if (a.t && a.at) { const q = pt(a.at); if (q) { const x = X(q), y = Yp(q) - 34, w = a.t.length * 17 + 22; LB.push([x - w / 2, y - 15, x + w / 2, y + 15]); } } });  // 本段的标牌先占位，印章落下时避开
   const rng = seeded(7);
   SEGS.forEach((sg, i) => {
     if (sg.ci !== s.ci || i > cur) return;
@@ -1444,7 +1445,7 @@ requestAnimationFrame(render);
 function seekTest(i, sec) { if (playing) { playing = false; try { audio.pause(); synth.cancel(); } catch (e) {} } startSeg(i, nowT);
   const T = TIMES[SEGS[i].key]; if (T && !realDur[SEGS[i].key]) realDur[SEGS[i].key] = T[T.length - 1] + .4;
   yearFrom = SEGS[i].y; segT0 = nowT - 10; el = Math.min(sec, dur(i)); }
-window.__j = jump; window.__t = { seek: seekTest, speed: v => { speed = v; }, st: () => ({ cur, el, playing, mode: eng.mode, done: eng.done, started, cam: C, rebuilds: BN }),
+window.__j = jump; window.__t = { video: (tm, ds) => { Object.keys(tm).forEach(k => { if (k[0] !== '_') TIMES[k] = tm[k]; }); Object.assign(realDur, ds); mode = 'timer'; syncCache = null; }, seek: seekTest, speed: v => { speed = v; }, st: () => ({ cur, el, playing, mode: eng.mode, done: eng.done, started, cam: C, rebuilds: BN }),
   sync: i => { const sy = syncFor(i); return { beats: sy.beats, fx: sy.fx.map(f => ({ k: f.k, w: f.w, u: f.u })), years: sy.years, people: sy.people.map(p => [p.u, p.p[0]]), whoStart: sy.whoStart && sy.whoStart[0], terms: sy.terms, quotes: sy.quotes, evm: sy.evm } } };
 }
 </script>
