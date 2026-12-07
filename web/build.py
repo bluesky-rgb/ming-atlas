@@ -59,8 +59,9 @@ def visible_text(h):
     h = _re.sub(r"(?<![\w\"'])/\*[\s\S]*?\*/", "", h)  # 不把 accept="audio/*" 这类属性当成注释开头
     return _re.sub(r"(?<![:'\"\\])//[^\n]*", "", h)
 try:
+    sys.path.insert(0, str(HERE)); import brotli_shim  # noqa: F401  读 woff2 需要 brotli
     from fontTools.ttLib import TTFont
-    cmap = TTFont(HERE / 'fonts' / 'ming-serif-500.woff').getBestCmap()
+    cmap = TTFont(HERE / 'fonts' / 'ming-serif-500.woff2').getBestCmap()
     miss = sorted({c for c in visible_text(html) if (0x3000 <= ord(c) <= 0x9FFF or 0xFF00 <= ord(c) <= 0xFFEF) and ord(c) not in cmap})
     print('字体缺字:', ''.join(miss) + '  → 运行 python web/make_fonts.py' if miss else '无')
     if miss: problems.append('字体缺字')

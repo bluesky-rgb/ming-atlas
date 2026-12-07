@@ -16,11 +16,11 @@
 <meta name="twitter:card" content="summary_large_image">
 <meta name="theme-color" content="#1d1613">
 <link rel="icon" type="image/png" href="icon.png"><link rel="apple-touch-icon" href="icon.png">
-<link rel="preload" href="fonts/ming-serif-500.woff" as="font" type="font/woff" crossorigin>
+<link rel="preload" href="fonts/ming-serif-500.woff2" as="font" type="font/woff2" crossorigin>
 <style>
-@font-face{font-family:"Ming Serif";src:url(fonts/ming-serif-500.woff) format("woff");font-weight:400 500;font-display:swap}
-@font-face{font-family:"Ming Serif";src:url(fonts/ming-serif-700.woff) format("woff");font-weight:600 700;font-display:swap}
-@font-face{font-family:"Ming Serif";src:url(fonts/ming-serif-900.woff) format("woff");font-weight:800 900;font-display:swap}
+@font-face{font-family:"Ming Serif";src:url(fonts/ming-serif-500.woff2) format("woff2");font-weight:400 500;font-display:swap}
+@font-face{font-family:"Ming Serif";src:url(fonts/ming-serif-700.woff2) format("woff2");font-weight:600 700;font-display:swap}
+@font-face{font-family:"Ming Serif";src:url(fonts/ming-serif-900.woff2) format("woff2");font-weight:800 900;font-display:swap}
 </style>
 <style>
 /* VOICE: 纪录片解说，庄重而有温度
@@ -115,7 +115,8 @@ button,select{font:inherit;color:inherit}
 .recap .nx{margin:8px 0 0;font-size:13px;color:#a8281e;font-weight:700}.recap .bar{display:block;height:3px;background:#d9c8aa;margin-top:10px}.recap .bar b{display:block;height:100%;width:0;background:#a8281e}
 .prevcap{position:absolute;left:16px;top:118px;width:min(300px,62%);background:rgba(29,22,19,.92);color:#efe4cf;border:1px solid #c9a25a;padding:8px 12px 10px;opacity:0;transform:translateX(-8px);transition:.45s;pointer-events:none;z-index:3}
 .prevcap.on{opacity:1;transform:none}.prevcap small{color:#c9a25a;font-weight:900;letter-spacing:.2em;font-size:12px}.prevcap h5{margin:2px 0 4px;font-size:15px}.prevcap ul{margin:0;padding-left:16px;font-size:13px;line-height:1.6;color:#d9c8aa}
-@media(max-width:600px){.prevcap{top:auto;bottom:calc(33% + 8px);left:8px}.recap .box{padding:14px 16px}}
+@media(max-width:600px){.prevcap{top:8px;bottom:auto;left:8px;right:8px;width:auto;z-index:6}.recap .box{padding:14px 16px}
+  .prevOn .who,.prevOn .mini,.prevOn .scsbox,.prevOn .zoombtns,.prevOn .maplegend,.introOn .scsbox,.introOn .mini{opacity:0!important;pointer-events:none}}  /* 手机：前情提要在顶部，出现时其余浮层先让开 */
 .quote{position:absolute;left:50%;top:22%;transform:translate(-50%,8px);max-width:min(720px,86%);text-align:center;pointer-events:none;opacity:0;transition:opacity .5s,transform .5s;z-index:2}
 .quote.on{opacity:1;transform:translate(-50%,0)}.quote.theme p{background:#1d1613;color:#f3e8d2;border-color:#c9a25a;letter-spacing:.2em}.quote.theme p::before{content:'主线';display:block;font-size:.5em;color:#c9a25a;letter-spacing:.4em;margin-bottom:2px}.quote p{display:inline-block;margin:0;padding:10px 22px;background:rgba(243,232,210,.93);border-top:2px solid #7a2018;border-bottom:2px solid #7a2018;color:#3a1712;font-size:clamp(18px,2.2vw,28px);font-weight:900;line-height:1.6;letter-spacing:.06em;box-shadow:0 6px 20px rgba(0,0,0,.18)}
 @media(max-width:600px){.quote{top:30%}.quote p{font-size:16px;padding:6px 12px}}
@@ -140,7 +141,7 @@ button,select{font:inherit;color:inherit}
 .scsbox.on{display:block}.scsbox canvas{width:100%;height:100%;display:block}
 @media(max-width:600px){.scsbox{right:8px;bottom:calc(33% + 8px);width:96px;height:111px}}
 .maplegend{position:absolute;left:16px;bottom:300px;background:rgba(243,232,210,.94);border:1px solid rgba(42,31,25,.5);padding:6px 10px 7px;font-size:12.5px;line-height:1.7;color:#2a1f19;z-index:2;opacity:0;transition:opacity .4s;pointer-events:none;box-shadow:0 3px 10px rgba(0,0,0,.18)}
-.maplegend.on{opacity:1}.introOn .maplegend.on,.introOn .prevcap.on{opacity:0!important}.maplegend b{display:block;color:#a8281e;font-size:13px;letter-spacing:.06em}.maplegend i{display:inline-block;width:18px;height:10px;margin-right:6px;vertical-align:-1px;border:1px solid rgba(0,0,0,.25)}
+.maplegend.on{opacity:1}.introOn .maplegend.on,.introOn .prevcap.on{opacity:0!important}.zoombtns{transition:opacity .4s}.introOn .zoombtns{opacity:0;pointer-events:none}.maplegend b{display:block;color:#a8281e;font-size:13px;letter-spacing:.06em}.maplegend i{display:inline-block;width:18px;height:10px;margin-right:6px;vertical-align:-1px;border:1px solid rgba(0,0,0,.25)}
 .maplegend i.ln2{height:0;border:0;border-top:2.5px dashed #1f6f7a;vertical-align:3px}.maplegend small{display:block;color:#6b5a48;font-size:11px;line-height:1.4}
 .zoombtns button.on{background:#1f6f7a;color:#fff;border-color:#1f6f7a}#modbtn{font-size:15px}
 .maplegend .it{display:grid;grid-template-columns:auto auto;column-gap:14px}.maplegend .it span{white-space:nowrap}
@@ -762,7 +763,11 @@ function drawFx(sy, u, d, t, yr) {
       if (!th && age > .9) { const g = age - .9; if (g < 1) { ctx.strokeStyle = col(f.c); ctx.globalAlpha = 1 - g; ctx.lineWidth = 4; ctx.beginPath(); ctx.arc(pB[0], pB[1], 10 + g * 50, 0, 7); ctx.stroke(); ctx.globalAlpha = 1; } if (f.fall) flags[f.to] = f.fall; }
       if (f.chip !== '') chip(f.chip || f.w, (pA[0] + pB[0]) / 2, (pA[1] + pB[1]) / 2 - 22, col(f.c), chipA(age, 0, 2.6));
     } else if (f.k === 'rise') {  // 兴起：称帝、建立、即位、起兵
-      if (!C0) return; const x = X(C0), y = Yp(C0) - (f.dy ?? 34);
+      if (!C0) return; const x0 = X(C0), y0 = Yp(C0), dy = f.dy ?? 34;
+      if (!f._sp || f._W !== W) { const ev = LB.slice(0, LBev || LB.length), ov = b => ev.reduce((a, c) => a + Math.max(0, Math.min(b[2], c[2]) - Math.max(b[0], c[0])) * Math.max(0, Math.min(b[3], c[3]) - Math.max(b[1], c[1])), 0);
+        let best = null, bs = 1e9; [[0, -dy], [-70, -34], [70, -34], [64, 30]].forEach(([ox, oy]) => { const v = ov([x0 + ox - 28, y0 + oy - 28, x0 + ox + 28, y0 + oy + 28]); if (v < bs - 1) { bs = v; best = [ox, oy]; } });  // 印章不压标牌、不压“京”字印：挑重叠最少的位置
+        f._sp = best; f._W = W; }
+      const x = x0 + f._sp[0], y = y0 + f._sp[1]; LB.push([x - 28, y - 28, x + 28, y + 28]);
       if (age < 1.6) for (let j = 0; j < 3; j++) { const g = (age - j * .25) / 1.2; if (g > 0 && g < 1) { ctx.strokeStyle = col(f.c); ctx.globalAlpha = 1 - g; ctx.lineWidth = 3; ctx.beginPath(); ctx.arc(X(C0), Yp(C0), 8 + g * 46, 0, 7); ctx.stroke(); } } ctx.globalAlpha = 1;
       const gA = gone(f); if (gA <= 0) return; ctx.save(); ctx.globalAlpha = gA; seal(f.text || f.w, x, y, col(f.c), clamp(age / 1.2), age); ctx.restore();
     } else if (f.k === 'death') {  // 陨落：墨迹晕开 + 黑印
@@ -1083,19 +1088,9 @@ function render(now) {
   [['东 海', [125.5, 29]], ['南 海', [114.5, 16]], ['印 度 洋', [76, -2]], ['阿 拉 伯 海', [64, 14.5]], ['孟 加 拉 湾', [88, 14.5]]].forEach(([n, q]) => region(n, q, 1, 22, 'rgba(92,96,96,.7)'));
   polLabels(yr, false);
 
-  // capital seal
-  if (yr >= 1368 && yr < 1644.2) { const c = yr < 1421 ? P['应天'] : P['北京']; const x = X(c) - 30, y = Yp(c) - 30; LB.push([x - 15, y - 15, x + 15, y + 15]); ctx.fillStyle = '#a8281e'; ctx.fillRect(x - 13, y - 13, 26, 26); ctx.strokeStyle = '#f3e8d2'; ctx.lineWidth = 1.5; ctx.strokeRect(x - 10, y - 10, 20, 20); ctx.fillStyle = '#f3e8d2'; ctx.font = `900 15px ${FONT()}`; ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.fillText('京', x, y + 1); }
+  // capital seal（放在城市左下，上方留给标牌）
+  if (yr >= 1368 && yr < 1644.2) { const c = yr < 1421 ? P['应天'] : P['北京']; const x = X(c) - 30, y = Yp(c) + 28; LB.push([x - 15, y - 15, x + 15, y + 15]); ctx.fillStyle = '#a8281e'; ctx.fillRect(x - 13, y - 13, 26, 26); ctx.strokeStyle = '#f3e8d2'; ctx.lineWidth = 1.5; ctx.strokeRect(x - 10, y - 10, 20, 20); ctx.fillStyle = '#f3e8d2'; ctx.font = `900 15px ${FONT()}`; ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.fillText('京', x, y + 1); }
 
-  // 后金 → 大清 region name follows the year
-  if (yr >= 1616) {
-    const fs = W < 600 ? 22 : 30, RQ = [127.6, 43.6];
-    if (s.rename != null) {
-      const f = clamp((u - s.rename) * dur(cur) / .9), g = u >= s.rename ? clamp(1 - (u - s.rename) * dur(cur) / 3) : 0;
-      region('后 金', RQ, 1 - f, fs * (1 + .15 * (1 - f)), 'rgba(50,70,92,.85)');
-      region('大 清', RQ, f, fs * (1 + .25 * g), `rgba(${Math.round(50 + 120 * g)},${Math.round(70 + 40 * g)},${Math.round(92 - 50 * g)},.9)`);
-      if (g > 0) { ctx.strokeStyle = `rgba(201,162,90,${g})`; ctx.lineWidth = 3; ctx.beginPath(); ctx.arc(X(RQ), Yp(RQ), 50 + 30 * (1 - g), 0, 7); ctx.stroke(); }
-    } else region(yr < 1636 ? '后 金' : '大 清', RQ, clamp((yr - 1616) * 2), fs, 'rgba(50,70,92,.85)');
-  }
   // base capital labels (skipped when the chapter labels the same place)
   const chLab = new Set(); SEGS.forEach((sg, i) => { if (sg.ci === s.ci && i <= cur) sg.a.forEach(a => { if (a.c && (i < cur || u >= (i === cur ? actD(a, syncFor(cur)) : (a.d ?? .05)))) chLab.add(a.c); }); });
   if (!chLab.has('北京') && yr >= 1368) label(yr < 1403 ? '北平' : '北京', P['北京'], 'r', .95);
@@ -1135,6 +1130,17 @@ function render(now) {
       }
     });
   });
+  // 后金 → 大清 region name follows the year
+  if (yr >= 1616) {
+    const fs = W < 600 ? 22 : 30, hit = b => LB.some(c => b[0] < c[2] && b[2] > c[0] && b[1] < c[3] && b[3] > c[1]);
+    const RQ = [[127.6, 43.6], [128.6, 46.2], [129.8, 41.8], [126.2, 45.8]].find(q => { const x = X(q), y = Yp(q); return !hit([x - fs * 1.4, y - fs * .7, x + fs * 1.4, y + fs * .7]); }) || [127.6, 43.6];  // 后金/大清字样避开地名
+    if (s.rename != null) {
+      const f = clamp((u - s.rename) * dur(cur) / .9), g = u >= s.rename ? clamp(1 - (u - s.rename) * dur(cur) / 3) : 0;
+      region('后 金', RQ, 1 - f, fs * (1 + .15 * (1 - f)), 'rgba(50,70,92,.85)');
+      region('大 清', RQ, f, fs * (1 + .25 * g), `rgba(${Math.round(50 + 120 * g)},${Math.round(70 + 40 * g)},${Math.round(92 - 50 * g)},.9)`);
+      if (g > 0) { ctx.strokeStyle = `rgba(201,162,90,${g})`; ctx.lineWidth = 3; ctx.beginPath(); ctx.arc(X(RQ), Yp(RQ), 50 + 30 * (1 - g), 0, 7); ctx.stroke(); }
+    } else region(yr < 1636 ? '后 金' : '大 清', RQ, clamp((yr - 1616) * 2), fs, 'rgba(50,70,92,.85)');
+  }
   LBev = LB.length; atlasLabels(yr); polLabels(yr, true); legendFrame(yr); scsFrame();
   { const d = dur(cur);  // 河流、运河、长城发亮
     sy.feats.forEach(f => { if (u < f.u) return; const age = (u - f.u) * d; if (age > 3.5) return; const a = Math.sin(Math.min(1, age / 3.5) * Math.PI);
@@ -1163,7 +1169,7 @@ function render(now) {
     if (tm) { if (tc.dataset.w !== tm.w) { tc.dataset.w = tm.w; tc.querySelector('b').textContent = tm.w; const g = (GL[tm.w] || '').split('。')[0]; tc.querySelector('span').textContent = g.length > 40 ? g.slice(0, 40) + '…' : g; } tc.classList.add('on'); } else tc.classList.remove('on'); }
   const ib = $('intro'), chStart = s.si === 0 && (t - segT0) < 3.2 && playing;
   if (chStart && ib.dataset.c !== String(s.ci)) { ib.dataset.c = s.ci; const c = STORY.chapters[s.ci], act = STORY.acts.find(a => a.chs.includes(s.ci)); ib.querySelector('.act').textContent = act ? act.name : ''; ib.querySelector('h3').textContent = `${c.num}　${c.title}`; ib.querySelector('p').textContent = c.sub; }
-  ib.classList.toggle('on', chStart && (t - segT0) > .15); $('mapwrap').classList.toggle('introOn', chStart);
+  ib.classList.toggle('on', chStart && (t - segT0) > .15); $('mapwrap').classList.toggle('introOn', chStart); $('mapwrap').classList.toggle('prevOn', $('prevcap').classList.contains('on'));
   if (!chStart && s.si !== 0) ib.dataset.c = '';
   curveMark(yr);
   const stp = $('steps');
