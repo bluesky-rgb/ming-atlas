@@ -12,4 +12,10 @@ except ImportError:  # 没装 brotli 模块时借用 Node 自带的 brotli（bui
     brotli = types.ModuleType('brotli'); brotli.MODE_GENERIC, brotli.MODE_TEXT, brotli.MODE_FONT = 0, 1, 2
     brotli.compress = lambda data, mode=0, quality=11, lgwin=22, lgblock=0: _run('c', bytes(data), mode)
     brotli.decompress = lambda data: _run('d', bytes(data))
+    class _Decompressor:  # 新版 fontTools 用流式解压：一次性解完即可
+        def __init__(self): self._done = False
+        def process(self, data, output_buffer_limit=None): self._done = True; return brotli.decompress(data)
+        def is_finished(self): return self._done
+        def can_accept_more_data(self): return True
+    brotli.Decompressor = _Decompressor
     brotli.error = Exception; sys.modules['brotli'] = brotli
